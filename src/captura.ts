@@ -19,9 +19,16 @@ export interface AvisoDeCaptura {
   detalle: string;
 }
 
-/** null cuando la captura estuvo bien: no hay nada que marcar. */
+/**
+ * null cuando la captura estuvo bien, o el backend no informó nada: no hay nada que marcar. Cualquier otro
+ * estado se marca, también uno que el panel todavía no conoce: callar ahí era mostrar como completa una captura
+ * que el backend dice que no lo fue.
+ */
 export function avisoDeCaptura(captura: Captura | undefined): AvisoDeCaptura | null {
-  switch (captura?.state) {
+  if (!captura) return null;
+  switch (captura.state) {
+    case "ok":
+      return null;
     case "none":
       return {
         corto: "Captura incompleta",
@@ -67,7 +74,19 @@ export function avisoDeCaptura(captura: Captura | undefined): AvisoDeCaptura | n
         detalle:
           "Una página del examen se abrió y la captura no llegó a arrancar, así que lo que el alumno hizo en esa página no quedó registrado. Puede deberse a una falla técnica o a un bloqueo del navegador.",
       };
+    case "partial":
+      // Sin la cantidad: el número no le dice al docente qué faltó ni dónde, y el registro ya lo cuenta en la
+      // fila «Se perdió parte del registro».
+      return {
+        corto: "Captura incompleta",
+        detalle:
+          "Una parte de lo que se registró en esta sesión no llegó a guardarse. Puede deberse a una falla técnica.",
+      };
     default:
-      return null;
+      return {
+        corto: "Captura incompleta",
+        detalle:
+          "Parte de la captura de esta sesión no funcionó como se esperaba. Puede deberse a una falla técnica.",
+      };
   }
 }

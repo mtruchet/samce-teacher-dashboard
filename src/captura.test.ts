@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { avisoDeCaptura } from "./captura";
+import { ESTADOS_DE_CAPTURA } from "./niveles";
+import type { Captura } from "./services/sesionesService";
+import { choquesConLasListas } from "./test/lenguaje";
+
+/** Todos los estados que el panel conoce, menos «ok». */
+const CON_MARCA = ESTADOS_DE_CAPTURA.filter((s) => s !== "ok");
+/** Un estado que el backend podría agregar y el panel todavía no conoce. */
+const DESCONOCIDO = "otro_estado" as unknown as Captura["state"];
 
 describe("avisoDeCaptura", () => {
   it("no marca nada cuando la captura estuvo bien, o el backend no informó nada", () => {
@@ -38,21 +46,55 @@ describe("avisoDeCaptura", () => {
     expect(avisoDeCaptura({ state: "no_start" })!.detalle).toContain("no llegó a arrancar");
   });
 
+  it("eventos perdidos dicen que una parte no llegó a guardarse, sin la cantidad", () => {
+    const aviso = avisoDeCaptura({ state: "partial", dropped_events: 16, last_event_at: "2026-11-04T13:26:00Z" })!;
+    expect(aviso.corto).toBe("Captura incompleta");
+    expect(aviso.detalle).toBe(
+      "Una parte de lo que se registró en esta sesión no llegó a guardarse. Puede deberse a una falla técnica."
+    );
+    expect(aviso.detalle).not.toContain("16");
+  });
+
+  // Un estado que el backend agregue y el panel todavía no conozca no puede pasar como una captura completa.
+  it("un estado que el panel no conoce igual se marca, con un detalle general", () => {
+    const aviso = avisoDeCaptura({ state: DESCONOCIDO })!;
+    expect(aviso).not.toBeNull();
+    expect(aviso.corto).toBe("Captura incompleta");
+    expect(aviso.detalle).toBe(
+      "Parte de la captura de esta sesión no funcionó como se esperaba. Puede deberse a una falla técnica."
+    );
+  });
+
+  it("todos los estados salvo «ok» se marcan", () => {
+    for (const state of CON_MARCA) expect(avisoDeCaptura({ state, gap_minutes: 10 }), state).not.toBeNull();
+  });
+
   it("ningún texto habla de riesgo, sospecha ni trampa", () => {
-    for (const state of ["none", "gap", "js_disabled", "no_start"] as const) {
+    for (const state of [...CON_MARCA, DESCONOCIDO]) {
       const { corto, detalle } = avisoDeCaptura({ state, gap_minutes: 10 })!;
       expect(`${corto} ${detalle}`).not.toMatch(/riesgo|sospech|trampa|fraude|alerta/i);
     }
   });
 
-  // Ninguno de los cuatro puede insinuar que el alumno lo hizo a propósito: el
-  // dato no dice quién apagó nada. Y los cuatro ofrecen la otra explicación,
-  // porque el más comprometedor —JavaScript apagado— se había quedado sin ella.
-  it("ninguno insinúa intención, y los cuatro ofrecen una explicación que no es el alumno", () => {
-    for (const state of ["none", "gap", "js_disabled", "no_start"] as const) {
+  // Ninguno puede insinuar que el alumno lo hizo a propósito: el dato no dice
+  // quién apagó nada. Y todos ofrecen la otra explicación, porque el más
+  // comprometedor —JavaScript apagado— se había quedado sin ella.
+  it("ninguno insinúa intención, y todos ofrecen una explicación que no es el alumno", () => {
+    for (const state of [...CON_MARCA, DESCONOCIDO]) {
       const { corto, detalle } = avisoDeCaptura({ state, gap_minutes: 10 })!;
       expect(`${corto} ${detalle}`).not.toMatch(/a propósito|deliberad|intencional|adrede/i);
       expect(detalle).toMatch(/falla técnica/);
     }
+  });
+
+  // La palabra «captura» es la única excepción: es la de la marca «Captura incompleta», del Sprint 3, que las
+  // pruebas de pantalla también dejan afuera (`.alumno__captura`). Todo lo demás de las cinco listas vale.
+  it("los textos de todos los estados pasan las listas de las rondas, salvo la palabra de la marca", () => {
+    const textos = [...CON_MARCA, DESCONOCIDO].flatMap((state) => {
+      const { corto, detalle } = avisoDeCaptura({ state, gap_minutes: 10, last_event_at: "2026-11-04T13:26:00Z" })!;
+      return [corto, detalle];
+    });
+    const choques = choquesConLasListas(textos).filter((c) => !/\(TECNICAS: «captura»\)$/i.test(c));
+    expect(choques).toEqual([]);
   });
 });

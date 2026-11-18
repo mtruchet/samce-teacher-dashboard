@@ -1,6 +1,8 @@
 import { API_CONFIG } from "../config/api.config";
 import { getStoredSession } from "./authService";
-import { NIVELES_DE_RIESGO, type AnalisisDelFiltro, type EstadoDelFiltro, type NivelDeRiesgo } from "../niveles";
+import {
+  NIVELES_DE_RIESGO, type AnalisisDelFiltro, type EstadoDeCaptura, type EstadoDelFiltro, type NivelDeRiesgo,
+} from "../niveles";
 
 /**
  * Los exámenes monitoreados del docente y sus sesiones.
@@ -84,10 +86,14 @@ export interface Captura {
   /**
    * ok; none (no llegó ningún evento); gap (un silencio largo mientras el examen
    * seguía); js_disabled (una página se cargó con JavaScript apagado); no_start
-   * (se cargó una página y la captura no arrancó).
+   * (se cargó una página y la captura no arrancó); partial (el navegador avisó
+   * que descartó eventos sin mandarlos). La lista está en `niveles.ts`.
    */
-  state: "ok" | "none" | "gap" | "js_disabled" | "no_start";
+  state: EstadoDeCaptura;
+  /** Solo con «gap». */
   gap_minutes?: number;
+  /** Cuántos eventos se perdieron, solo con «partial». */
+  dropped_events?: number;
   last_event_at?: string;
 }
 

@@ -26,10 +26,11 @@ import { createElement } from "react";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  NIVELES_DE_RIESGO, traerAnalisis, traerSesiones,
+  NIVELES_DE_RIESGO, traerAnalisis, traerSesiones, type Captura,
   type AlertaDeSesion, type Analisis, type EntradaDelHistorial, type EstadoDelAnalisis, type Metricas,
   type ResumenDeEvaluacion, type Sesion, type SesionNumerada,
 } from "./sesionesService";
+import { ESTADOS_DE_CAPTURA } from "../niveles";
 import { ListaSesiones } from "../components/ListaSesiones";
 import { ResumenEvaluacion } from "../components/ResumenEvaluacion";
 import { AnalisisSesion } from "../components/AnalisisSesion";
@@ -65,7 +66,11 @@ const METRICAS = [
   "mouse_idle_longest_s", "question_time_median_s", "silence_longest_s",
 ] as const satisfies readonly (keyof Metricas)[];
 
+/** `state` siempre; los demás según el estado (ver `problemasDeLaCaptura`). */
+const CAPTURA = ["state", "gap_minutes", "dropped_events", "last_event_at"] as const satisfies readonly (keyof Captura)[];
+
 const LISTAS_COMPLETAS: boolean[] = [
+  true satisfies Completa<Captura, typeof CAPTURA>,
   true satisfies Completa<Sesion, [...typeof SESION_OBLIGATORIOS, ...typeof SESION_OPCIONALES]>,
   true satisfies Completa<ResumenDeEvaluacion, typeof RESUMEN>,
   true satisfies Completa<Analisis, typeof ANALISIS>,
@@ -89,24 +94,29 @@ function revisarCampos(donde: string, objeto: unknown, obligatorios: readonly st
   return [...faltan, ...sobran];
 }
 
-const ESTADOS_DE_CAPTURA = ["ok", "none", "gap", "js_disabled", "no_start"];
 const esFecha = (v: unknown) => typeof v === "string" && !Number.isNaN(Date.parse(v));
 
 /**
- * `capture` como la arma el backend (capture/state.go): `last_event_at` si llegó algún evento, y con el corte
- * («gap») siempre `gap_minutes` y `last_event_at`, que son los que el aviso del detalle usa para decir el rango.
+ * `capture` como la arma el backend (capture/state.go): `last_event_at` si llegó algún evento; con el corte
+ * («gap») siempre `gap_minutes` y `last_event_at`, que son los que el aviso del detalle usa para decir el rango; y
+ * con eventos perdidos («partial») siempre `dropped_events`, un entero de 1 o más.
  */
 function problemasDeLaCaptura(donde: string, captura: unknown): string[] {
-  const problemas = revisarCampos(donde, captura, ["state"], ["gap_minutes", "last_event_at"]);
+  const problemas = revisarCampos(donde, captura, ["state"], CAPTURA);
   if (problemas.length > 0) return problemas;
   const c = captura as Objeto;
-  if (!ESTADOS_DE_CAPTURA.includes(c.state as string)) problemas.push(`${donde}.state: valor raro`);
+  if (!(ESTADOS_DE_CAPTURA as readonly unknown[]).includes(c.state)) problemas.push(`${donde}.state: valor raro`);
   if ("last_event_at" in c && !esFecha(c.last_event_at)) problemas.push(`${donde}.last_event_at: no es una fecha`);
   if (c.state === "gap") {
     if (!Number.isInteger(c.gap_minutes) || (c.gap_minutes as number) < 1) problemas.push(`${donde}: «gap» sin gap_minutes`);
     if (!("last_event_at" in c)) problemas.push(`${donde}: «gap» sin last_event_at`);
   } else if ("gap_minutes" in c) {
     problemas.push(`${donde}: gap_minutes fuera de un corte`);
+  }
+  if (c.state === "partial") {
+    if (!Number.isInteger(c.dropped_events) || (c.dropped_events as number) < 1) problemas.push(`${donde}: «partial» sin dropped_events`);
+  } else if ("dropped_events" in c) {
+    problemas.push(`${donde}: dropped_events fuera de «partial»`);
   }
   return problemas;
 }
@@ -254,6 +264,18 @@ describe("El contrato con el backend (pendiente 16)", () => {
     expect(problemasDeLaLista(sinMinutos)).toContain(`sessions[${corte}].capture: «gap» sin gap_minutes`);
     expect(problemasDeLaLista(renombrar(lista, "gap_minutes", "gapMinutes"))).not.toEqual([]);
     expect(problemasDeLaLista(renombrar(lista, "last_event_at", "lastEventAt"))).not.toEqual([]);
+  });
+
+  it("la revisión de la captura acepta «partial» con dropped_events, y solo con «partial»", () => {
+    const fecha = "2026-11-04T13:26:00Z";
+    expect(problemasDeLaCaptura("c", { state: "partial", dropped_events: 16, last_event_at: fecha })).toEqual([]);
+    expect(problemasDeLaCaptura("c", { state: "partial", last_event_at: fecha })).toEqual(["c: «partial» sin dropped_events"]);
+    expect(problemasDeLaCaptura("c", { state: "partial", dropped_events: 0 })).toEqual(["c: «partial» sin dropped_events"]);
+    expect(problemasDeLaCaptura("c", { state: "partial", dropped_events: 2.5 })).toEqual(["c: «partial» sin dropped_events"]);
+    expect(problemasDeLaCaptura("c", { state: "ok", dropped_events: 3 })).toEqual(["c: dropped_events fuera de «partial»"]);
+    expect(problemasDeLaCaptura("c", { state: "gap", gap_minutes: 12, dropped_events: 3, last_event_at: fecha }))
+      .toEqual(["c: dropped_events fuera de «partial»"]);
+    expect(problemasDeLaCaptura("c", { state: "otro" })).toEqual(["c.state: valor raro"]);
   });
 
   it("un campo renombrado en cualquier lugar del JSON hace fallar la revisión", () => {
