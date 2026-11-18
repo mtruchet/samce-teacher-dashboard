@@ -182,13 +182,14 @@ describe("El pulso del panel en el registro de un intento", () => {
     expect(screen.getByText(EN_VIVO)).toBeInTheDocument();
 
     await esperar(5000);
-    expect(screen.getByText(/No se pudo actualizar el registro/)).toBeInTheDocument();
+    // Sin ninguna fila, el aviso del registro dice que no se pudo traer (no hay «lo último que llegó»).
+    expect(screen.getByText(/No se pudo traer el registro de eventos/)).toBeInTheDocument();
     expect(screen.getByText(SIN_CONEXION)).toBeInTheDocument();
     expect(screen.queryByText(EN_VIVO)).not.toBeInTheDocument();
 
     // Cuando el registro vuelve a contestar, el pulso vuelve con él.
     await esperar(5000);
-    expect(screen.queryByText(/No se pudo actualizar el registro/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/No se pudo (actualizar|traer) el registro/)).not.toBeInTheDocument();
     expect(screen.getByText(EN_VIVO)).toBeInTheDocument();
   });
 

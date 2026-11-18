@@ -396,7 +396,7 @@ describe("DetalleSesion", () => {
     expect(screen.queryByText(/Empezó el/)).not.toBeInTheDocument();
   });
 
-  it("si todos los eventos caen en el mismo minuto, el encabezado dice «a las HH:MM» y no «de HH:MM a HH:MM»", async () => {
+  it("si todos los eventos caen en el mismo minuto, el encabezado dice «llegaron a las HH:MM» y no «de HH:MM a HH:MM»", async () => {
     const primero = "2026-09-21T14:00:05.000Z";
     const ultimo = "2026-09-21T14:00:50.000Z";
     vi.spyOn(sesionesService, "traerEventos").mockResolvedValue([
@@ -408,7 +408,8 @@ describe("DetalleSesion", () => {
     await esperar();
 
     const encabezado = screen.getByRole("heading", { name: "Registro de eventos" }).parentElement!;
-    expect(encabezado).toHaveTextContent(`2 eventos, a las ${horaCorta(primero)}`);
+    // Es la hora de llegada, no la del alumno: «a las 03:50» a secas se leía como cuándo hizo los cuarenta.
+    expect(encabezado).toHaveTextContent(`2 eventos, llegaron a las ${horaCorta(primero)}`);
     expect(encabezado.textContent).not.toMatch(/ de \d{2}:\d{2} a /);
   });
 
@@ -497,8 +498,43 @@ describe("DetalleSesion", () => {
     render(<DetalleSesion sesion={SESION} onVencida={nada} />);
     await esperar();
 
-    expect(screen.getByText(/No se pudo actualizar el registro/)).toBeInTheDocument();
+    expect(screen.getByText(/No se pudo traer el registro de eventos/)).toBeInTheDocument();
     expect(screen.queryByText(/Todavía no hay eventos/)).not.toBeInTheDocument();
+  });
+
+  it("si falla la primera página de eventos de una sesión en curso, el aviso no habla de «lo último que llegó»: no llegó nada", async () => {
+    vi.spyOn(sesionesService, "traerEventos").mockRejectedValue(new Error("500"));
+    render(<DetalleSesion sesion={SESION} onVencida={nada} />);
+    await esperar();
+
+    const aviso = within(screen.getByRole("region", { name: /registro de eventos/i })).getByText(/No se pudo traer/);
+    expect(aviso).toHaveTextContent(/^No se pudo traer el registro de eventos. Se sigue intentando.$/);
+    expect(screen.queryByText(/lo último que llegó/)).not.toBeInTheDocument();
+  });
+
+  it("con una sesión terminada y sin filas, si falla la consulta dice que hay que volver a entrar", async () => {
+    vi.spyOn(sesionesService, "traerEventos").mockRejectedValue(new Error("500"));
+    const cerrada = { ...SESION, status: "closed" as const, closed_at: "2020-01-01T00:00:00.000Z" };
+    render(<DetalleSesion sesion={cerrada} onVencida={nada} />);
+    await esperar();
+
+    expect(
+      screen.getByText("No se pudo traer el registro de eventos. Volvé a entrar a la sesión para pedirlo de nuevo.")
+    ).toBeInTheDocument();
+  });
+
+  it("si falla después de haber traído filas, el aviso sigue diciendo que lo que se ve es lo último que llegó", async () => {
+    vi.spyOn(sesionesService, "traerEventos")
+      .mockResolvedValueOnce([evento(1, "focus_lost")])
+      .mockRejectedValue(new Error("500"));
+    render(<DetalleSesion sesion={SESION} onVencida={nada} />);
+    await esperar();
+    await esperar(5000);
+
+    expect(
+      screen.getByText("No se pudo actualizar el registro. Se sigue intentando, y lo que se ve es lo último que llegó.")
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/No se pudo traer el registro de eventos/)).not.toBeInTheDocument();
   });
 
   it("con un servidor lento no superpone consultas", async () => {

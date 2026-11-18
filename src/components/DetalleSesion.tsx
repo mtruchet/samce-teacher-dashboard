@@ -288,10 +288,14 @@ function DetalleSesionSinMemo({ sesion, onVencida, onConsulta }: Props) {
                         («214 eventosde 04:32…»). */}
                     <span className="detalle__punto">, </span>
                     {/* Sin segundos, dos extremos del mismo minuto se leían «de 14:00 a 14:00». */}
-                    {eventos.length === 1 ||
-                    horaCorta(primerEvento.received_at) === horaCorta(ultimoEvento.received_at)
-                      ? `a las ${horaCorta(primerEvento.received_at)}`
-                      : `de ${horaCorta(primerEvento.received_at)} a ${horaCorta(ultimoEvento.received_at)}`}
+                    {/* Con todo en el mismo minuto, la hora es la de llegada: un hecho sobre `received_at`, que es
+                        la hora en que el servidor guardó cada evento. «a las 03:50» a secas se leía como la hora
+                        en que el alumno hizo los cuarenta. */}
+                    {eventos.length === 1
+                      ? `llegó a las ${horaCorta(primerEvento.received_at)}`
+                      : horaCorta(primerEvento.received_at) === horaCorta(ultimoEvento.received_at)
+                        ? `llegaron a las ${horaCorta(primerEvento.received_at)}`
+                        : `de ${horaCorta(primerEvento.received_at)} a ${horaCorta(ultimoEvento.received_at)}`}
                   </span>
                 ) : null}
               </span>
@@ -320,11 +324,17 @@ function DetalleSesionSinMemo({ sesion, onVencida, onConsulta }: Props) {
               sería afirmar algo que el código no hace. Salir de la sesión y volver
               a entrar sí dispara una consulta nueva, porque el efecto depende de
               `sesionId`. */}
+          {/* Sin ninguna fila en pantalla no hay «lo último que llegó» de qué hablar: el aviso dice solo que no se
+              pudo traer el registro. */}
           {sinConexion ? (
             <p className="detalle__aviso" role="status">
-              {consultando
-                ? "No se pudo actualizar el registro. Se sigue intentando, y lo que se ve es lo último que llegó."
-                : "No se pudo actualizar el registro. Lo que se ve es lo último que llegó. Volvé a entrar a la sesión para pedirlo de nuevo."}
+              {eventos.length === 0
+                ? consultando
+                  ? "No se pudo traer el registro de eventos. Se sigue intentando."
+                  : "No se pudo traer el registro de eventos. Volvé a entrar a la sesión para pedirlo de nuevo."
+                : consultando
+                  ? "No se pudo actualizar el registro. Se sigue intentando, y lo que se ve es lo último que llegó."
+                  : "No se pudo actualizar el registro. Lo que se ve es lo último que llegó. Volvé a entrar a la sesión para pedirlo de nuevo."}
             </p>
           ) : null}
 
