@@ -14,7 +14,7 @@ import type { Captura } from "./services/sesionesService";
 
 /**
  * El detalle de un estado que el panel no conoce, o de uno que llegó sin los datos para contarlo: no sabe qué
- * pasó, así que lo dice como posibilidad. Propuesta para PAN-02, pendiente del visto bueno de Facundo.
+ * pasó, así que lo dice como posibilidad.
  */
 const DETALLE_DESCONOCIDO = "Puede que parte de esta sesión no haya quedado registrada, por ejemplo por una falla técnica.";
 
@@ -85,7 +85,6 @@ export function avisoDeCaptura(captura: Captura | undefined): AvisoDeCaptura | n
     case "partial":
       // Sin la cantidad: el número no le dice al docente qué faltó ni dónde, y el registro ya lo cuenta. Con las
       // mismas palabras que esa fila («Se perdió parte del registro»), para que se lean como el mismo hecho.
-      // Propuesta para PAN-02, pendiente del visto bueno de Facundo.
       return {
         corto: "Captura incompleta",
         detalle: "Se perdió parte del registro de esta sesión. Puede deberse a una falla técnica.",
