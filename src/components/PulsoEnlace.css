@@ -35,7 +35,7 @@
 
 .enlace__texto--alerta {
   color: var(--nivel-2-tinta);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 /* La tira es decorativa (va oculta para los lectores de pantalla): «En vivo, se actualiza en N s» ya dice
