@@ -12,6 +12,12 @@ import type { Captura } from "./services/sesionesService";
  * no está.
  */
 
+/**
+ * El detalle de un estado que el panel no conoce, o de uno que llegó sin los datos para contarlo: no sabe qué
+ * pasó, así que lo dice como posibilidad. Propuesta para PAN-02, pendiente del visto bueno de Facundo.
+ */
+const DETALLE_DESCONOCIDO = "Puede que parte de esta sesión no haya quedado registrada, por ejemplo por una falla técnica.";
+
 export interface AvisoDeCaptura {
   /** Lo que dice la marca en la lista de sesiones. */
   corto: string;
@@ -37,6 +43,8 @@ export function avisoDeCaptura(captura: Captura | undefined): AvisoDeCaptura | n
       };
     case "gap": {
       const minutos = captura.gap_minutes ?? 0;
+      // Sin cuánto duró, no hay rango que contar: «entre las 09:42 y las 09:42 (0 minutos)» no dice nada.
+      if (!(minutos > 0)) return { corto: "Sin eventos recibidos", detalle: DETALLE_DESCONOCIDO };
       // Cuánto duró, escrito como en el resto del panel: bajo la hora en minutos («15 minutos»); desde la hora,
       // como la columna «Transcurrido» de la lista («220 h 45 min»), y no «13245 minutos».
       const cuanto = minutos < 60 ? `${minutos} minutos` : duracionCompacta(minutos);
@@ -83,12 +91,6 @@ export function avisoDeCaptura(captura: Captura | undefined): AvisoDeCaptura | n
         detalle: "Se perdió parte del registro de esta sesión. Puede deberse a una falla técnica.",
       };
     default:
-      // Un estado que el panel no conoce: no sabe qué pasó, así que lo dice como posibilidad. Propuesta para
-      // PAN-02, pendiente del visto bueno de Facundo.
-      return {
-        corto: "Captura incompleta",
-        detalle:
-          "Puede que parte de esta sesión no haya quedado registrada, por ejemplo por una falla técnica.",
-      };
+      return { corto: "Captura incompleta", detalle: DETALLE_DESCONOCIDO };
   }
 }

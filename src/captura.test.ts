@@ -41,6 +41,15 @@ describe("avisoDeCaptura", () => {
     expect(avisoDeCaptura({ state: "gap", gap_minutes: 12 })!.detalle).toContain("durante 12 minutos");
   });
 
+  it("un silencio sin cuánto duró, o de cero minutos, no arma un rango vacío: usa el detalle general (QA1-9)", () => {
+    const general = avisoDeCaptura({ state: DESCONOCIDO })!.detalle;
+    for (const gap_minutes of [undefined, 0, -3]) {
+      const aviso = avisoDeCaptura({ state: "gap", gap_minutes, last_event_at: "2026-11-04T12:42:00Z" })!;
+      expect(aviso.detalle, String(gap_minutes)).toBe(general);
+      expect(aviso.detalle).not.toMatch(/entre las|0 minutos/);
+    }
+  });
+
   it("JavaScript apagado y captura que no arrancó se explican por separado", () => {
     expect(avisoDeCaptura({ state: "js_disabled" })!.detalle).toContain("JavaScript desactivado");
     expect(avisoDeCaptura({ state: "no_start" })!.detalle).toContain("no llegó a arrancar");
