@@ -8,9 +8,17 @@ interface Props {
   cuantas: number | null;
   /** Cuántas sesiones tiene la evaluación, sin filtro: el total del resumen de la misma respuesta. */
   deCuantas: number;
+  /**
+   * La vista pedida no llegó y el canal está sin conexión: lo que se ve abajo es la vista anterior. El renglón lo
+   * dice en lugar de la cifra, que todavía no se sabe.
+   */
+  sinTraer?: boolean;
   /** Borra los filtros y conserva el orden. */
   onQuitar: () => void;
 }
+
+/** Lo que dice el renglón mientras la vista pedida no se pudo traer (QA1-2). */
+export const TEXTO_SIN_TRAER = "Todavía no se pudo traer esta búsqueda. Abajo se ve la anterior.";
 
 /**
  * El renglón del resultado de un filtro, debajo de la barra: «N de M sesiones» y «Quitar filtros».
@@ -26,22 +34,29 @@ interface Props {
  * sí, así «Quitar filtros» no se corre cuando llega. Ese lugar mide lo que la cifra más larga posible, «M de M
  * sesiones», y no un ancho fijo: así el botón queda pegado a la cifra, con el hueco del renglón. No es una región viva: el anuncio va aparte, una vez por
  * vista (`AnuncioVivo`).
+ *
+ * Si la vista pedida no llega porque el canal está sin conexión, el renglón dice que lo de abajo es la vista
+ * anterior: sin eso, la tarjeta marcada y la lista sin filtrar se contradecían sin explicación. Tampoco se
+ * anuncia: el corte ya lo anuncia el pulso.
  */
-export function ResultadoDelFiltro({ conFiltro, cuantas, deCuantas, onQuitar }: Props) {
-  if (!conFiltro) return <div className="control__resultado" aria-hidden="true" />;
+export function ResultadoDelFiltro({ conFiltro, cuantas, deCuantas, sinTraer = false, onQuitar }: Props) {
+  if (!conFiltro && !sinTraer) return <div className="control__resultado" aria-hidden="true" />;
+  const texto = sinTraer ? TEXTO_SIN_TRAER : cuantas !== null ? textoDelResultado(cuantas, deCuantas) : null;
   return (
     <div className="control__resultado">
-      <p className="control__cifra cifra" aria-hidden={cuantas === null || undefined}>
-        <span className="control__cifra-texto">{cuantas !== null ? textoDelResultado(cuantas, deCuantas) : null}</span>
+      <p className="control__cifra cifra" aria-hidden={texto === null || undefined}>
+        <span className="control__cifra-texto">{texto}</span>
         {/* El molde del lugar: la cifra más larga que puede haber («M de M sesiones»), invisible y debajo del
             texto. Con 17ch fijos el lugar era más ancho que la cifra y el botón quedaba lejos, suelto. */}
         <span className="control__cifra-molde" aria-hidden="true">
           {textoDelResultado(deCuantas, deCuantas)}
         </span>
       </p>
-      <button type="button" className="boton-texto" onClick={onQuitar}>
-        Quitar filtros
-      </button>
+      {conFiltro ? (
+        <button type="button" className="boton-texto" onClick={onQuitar}>
+          Quitar filtros
+        </button>
+      ) : null}
     </div>
   );
 }

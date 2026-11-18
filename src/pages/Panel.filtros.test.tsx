@@ -656,4 +656,42 @@ describe("HU04_T02 §4.1 (pendiente 10): los filtros de la lista de sesiones", (
       expect(viva().textContent).toBe("");
     });
   });
+
+  it("sin conexión, mientras la vista pedida no llega, el renglón del resultado dice que abajo se ve la anterior (QA1-2)", async () => {
+    // Treinta sesiones, tres de riesgo medio. La consulta filtrada responde 500 hasta que vuelve la conexión.
+    const treinta = Array.from({ length: 30 }, (_, i) =>
+      sesion({
+        id: 100 + i,
+        moodle_user_id: 300 + i,
+        moodle_attempt_id: 9000 + i,
+        student_name: `Alumno ${i}`,
+        status: "closed",
+        ...(i < 3 ? conAnalisis("medium") : {}),
+      })
+    );
+    const delResumen = resumen({ total: 30, risk_medium: 3, no_alerts: 27 });
+    vi.mocked(sesionesService.traerExamenes).mockResolvedValue([{ ...EXAMEN, open_sessions: 0, closed_sessions: 30 }]);
+    let cortado = true;
+    vi.spyOn(sesionesService, "traerSesiones").mockImplementation((_e, _l, filtros) => {
+      if (!filtros?.nivel) return Promise.resolve(pagina(treinta, 30, delResumen));
+      if (cortado) return Promise.reject(new Error("/monitored-quizzes/1/sessions respondió 500"));
+      return Promise.resolve(pagina(treinta.slice(0, 3), 3, delResumen));
+    });
+    const aviso = "Todavía no se pudo traer esta búsqueda. Abajo se ve la anterior.";
+    montar("/panel?examen=1");
+    await esperar();
+
+    fireEvent.change(screen.getByLabelText("Nivel de riesgo"), { target: { value: "medium" } });
+    await esperar();
+    expect(resultado()).toHaveTextContent(aviso);
+    expect(resultado()).not.toHaveAttribute("aria-hidden");
+    // No es un anuncio nuevo: la región del resultado no lo dice.
+    expect(viva().textContent).not.toContain(aviso);
+
+    cortado = false;
+    await esperar(CADENCIA);
+    expect(resultado()).toHaveTextContent("3 de 30 sesiones");
+    expect(resultado()).not.toHaveTextContent(aviso);
+    expectLenguajeLlano(resultado()!);
+  });
 });

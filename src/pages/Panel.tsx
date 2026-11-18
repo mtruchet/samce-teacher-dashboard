@@ -624,6 +624,9 @@ export function Panel() {
   // También mientras la búsqueda espera que el docente deje de escribir: el campo ya dice otra cosa.
   const pendiente = nivel === "sesiones" && recibido && !sesionesAjenas && (!alDia || busquedaEnEspera);
   const finalizadas = delExamen.filter((s) => s.status !== "open");
+  // La vista pedida no llegó y el canal está sin conexión: lo de abajo es otra vista, y el renglón del
+  // resultado lo dice (QA1-2). Una vista guardada en memoria es la misma vista, con lo último que se supo.
+  const vistaSinTraer = pendiente && enlace === "sin-conexion" && cargadas?.vista !== vistaDeLista;
 
   // La pantalla de escucha es para cuando no hay absolutamente nada que
   // recorrer. Con fichas para elegir, aunque estén en cero, el docente tiene
@@ -798,6 +801,7 @@ export function Panel() {
                     conFiltro={conFiltro}
                     cuantas={cuantasDelFiltro}
                     deCuantas={totalDeLaEvaluacion}
+                    sinTraer={vistaSinTraer}
                     onQuitar={quitar}
                   />
                   <AnuncioVivo aviso={anuncioFiltro} etiqueta="Resultado del filtro" />
