@@ -133,7 +133,10 @@ inicio, el predeterminado, o Nivel de riesgo). La barra no tiene lámina propia.
 - **Todo vive en la dirección de la página** (`filtrosDeLaDireccion.ts`): la
   elección sobrevive a la actualización automática, al botón Atrás y a la vuelta
   por las migas. Otra evaluación abre sin filtros. La búsqueda espera a que el
-  docente deje de escribir.
+  docente deje de escribir. El enlace reproduce la vista dentro de la misma
+  pestaña o en una abierta desde el panel, no en otra pestaña cualquiera ni en
+  otro navegador: la sesión del docente vive en `sessionStorage`, que es de cada
+  pestaña.
 - **El renglón de resultado** solo se dibuja con un filtro activo: «N de M
   sesiones» (N, las que cumplen el filtro; M, el total de la evaluación) y, al
   lado, el único «Quitar filtros», que borra los filtros, conserva el orden y

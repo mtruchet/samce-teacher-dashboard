@@ -58,7 +58,9 @@ lista. Debajo, una barra permite filtrar por nivel de riesgo y por estado, busca
 al alumno por su nombre y ordenar por hora de inicio (lo predeterminado) o por
 nivel de riesgo. Con un filtro se lee cuántas sesiones lo cumplen sobre el total
 («16 de 245 sesiones») y un solo «Quitar filtros». Los filtros quedan en la
-dirección, así sobreviven a la actualización y al botón Atrás.
+dirección, así sobreviven a la actualización y al botón Atrás. El enlace sirve
+dentro de la misma pestaña o en una abierta desde el panel, no en otro navegador:
+la sesión del docente es de cada pestaña.
 
 Desde cada sesión se abre su detalle. Arriba va una ficha de una sola línea con
 lo que la lista no alcanza a decir: si entregó, qué intento es, qué día y a qué

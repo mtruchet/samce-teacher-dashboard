@@ -152,7 +152,8 @@ export function Panel() {
   const sesionElegida = parametros.get("sesion");
 
   // Los filtros de la lista (HU04) también viven en la dirección: sobreviven a la actualización
-  // automática, al botón Atrás y a la vuelta por las migas, y un enlace copiado abre la misma vista.
+  // automática, al botón Atrás y a la vuelta por las migas. Un enlace copiado abre la misma vista solo
+  // en la misma pestaña o en una abierta desde el panel (ver `filtrosDeLaDireccion.ts`).
   const { filtros, claveFiltros, hayFiltro, aplicarFiltros, quitarFiltros, conservarFiltros } =
     useFiltrosDeLaDireccion();
   // Lo que de verdad se le pide al backend, como texto (ver `claveDelPedido`). Los filtros siguen en la
