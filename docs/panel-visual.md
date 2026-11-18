@@ -80,9 +80,9 @@ integridad, ni en el texto, ni en un `title`, ni en un atributo.
   desconocido se saltea: la cuenta dice «1 alerta», sin los dos puntos.
 
 Debajo del nombre, la fila lleva la marca de captura si la captura quedó
-incompleta: «Captura incompleta» (`none`, `js_disabled`, `no_start`, `partial`,
-la de eventos perdidos, o un estado que el panel no conoce) o «Sin eventos
-recibidos» (`gap`, un silencio a mitad de la sesión). La marca no dice cuántos
+incompleta: «Captura incompleta», la misma para todos los estados (`none`,
+`js_disabled`, `no_start`, `gap` —un silencio a mitad de la sesión—, `partial`
+—la de eventos perdidos— o un estado que el panel no conoce). La marca no dice cuántos
 eventos se perdieron ni lleva `title`: el texto completo está en el aviso del
 detalle. «Sin entregar» marca el intento que venció o se dejó sin entregar; su
 duración no se muestra, porque su cierre no es cuando el alumno dejó de rendir.

@@ -43,8 +43,8 @@ anterior a que el aula virtual empezara a mandarlo, la fila dice «Alumno» con 
 número del aula virtual, que alcanza para identificar a quien está rindiendo. Y
 si rindió más de una vez el mismo examen, aclara en cuál va, por orden de
 comienzo. Un intento que venció o se dejó sin entregar lleva la marca «sin
-entregar», y una sesión cuya captura quedó incompleta, «Captura incompleta» o
-«Sin eventos recibidos»; también la que perdió eventos en el camino, sin decir
+entregar», y una sesión cuya captura quedó incompleta, «Captura incompleta»,
+también si hubo un silencio a mitad del examen o perdió eventos en el camino, sin decir
 cuántos.
 
 Cada sesión dice también lo que se ve de su análisis, en la columna «Análisis»: su

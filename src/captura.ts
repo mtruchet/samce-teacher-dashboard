@@ -44,12 +44,13 @@ export function avisoDeCaptura(captura: Captura | undefined): AvisoDeCaptura | n
     case "gap": {
       const minutos = captura.gap_minutes ?? 0;
       // Sin cuánto duró, no hay rango que contar: «entre las 09:42 y las 09:42 (0 minutos)» no dice nada.
-      if (!(minutos > 0)) return { corto: "Sin eventos recibidos", detalle: DETALLE_DESCONOCIDO };
+      if (!(minutos > 0)) return { corto: "Captura incompleta", detalle: DETALLE_DESCONOCIDO };
       // Cuánto duró, escrito como en el resto del panel: bajo la hora en minutos («15 minutos»); desde la hora,
       // como la columna «Transcurrido» de la lista («220 h 45 min»), y no «13245 minutos».
       const cuanto = minutos < 60 ? `${minutos} minutos` : duracionCompacta(minutos);
       const desde = captura.last_event_at ? Date.parse(captura.last_event_at) : NaN;
-      let rango = `durante ${cuanto}`;
+      // La duración se dice una sola vez, al principio; el rango, si se sabe desde cuándo, va entre comas.
+      let rango = "";
       if (!Number.isNaN(desde)) {
         const inicio = captura.last_event_at!;
         const fin = new Date(desde + minutos * 60_000).toISOString();
@@ -57,12 +58,13 @@ export function avisoDeCaptura(captura: Captura | undefined): AvisoDeCaptura | n
         // solo las horas, la del final quedaba en otro día sin decirlo.
         rango =
           fechaCorta(inicio) === fechaCorta(fin)
-            ? `entre las ${horaCorta(inicio)} y las ${horaCorta(fin)}`
-            : `entre el ${fechaCorta(inicio)} a las ${horaCorta(inicio)} y el ${fechaCorta(fin)} a las ${horaCorta(fin)}`;
+            ? `, entre las ${horaCorta(inicio)} y las ${horaCorta(fin)},`
+            : `, entre el ${fechaCorta(inicio)} a las ${horaCorta(inicio)} y el ${fechaCorta(fin)} a las ${horaCorta(fin)},`;
       }
+      // La marca es la misma de los demás estados: HU03_T02 y CP27 hablan de una sola marca de captura incompleta.
       return {
-        corto: "Sin eventos recibidos",
-        detalle: `No se recibieron eventos ${rango} mientras el examen seguía en curso (${cuanto}). Puede deberse a una falla técnica o a que la captura estaba desactivada.`,
+        corto: "Captura incompleta",
+        detalle: `No se recibieron eventos durante ${cuanto}${rango} mientras el examen seguía en curso. Puede deberse a una falla técnica o a que la captura estaba desactivada.`,
       };
     }
     case "js_disabled":

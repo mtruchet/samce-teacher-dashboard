@@ -23,28 +23,42 @@ describe("avisoDeCaptura", () => {
     expect(aviso.detalle).not.toContain("Conviene");
   });
 
-  it("un silencio largo dice entre qué horas no hubo señales y cuántos minutos", () => {
+  it("un silencio largo lleva la misma marca que los demás estados, y dice cuántos minutos y entre qué horas (D-DEL-3)", () => {
     const aviso = avisoDeCaptura({ state: "gap", gap_minutes: 15, last_event_at: "2026-09-24T13:32:00Z" })!;
-    expect(aviso.corto).toBe("Sin eventos recibidos");
-    expect(aviso.detalle).toMatch(/No se recibieron eventos entre las \d{2}:\d{2} y las \d{2}:\d{2} mientras el examen seguía en curso \(15 minutos\)/);
+    expect(aviso.corto).toBe("Captura incompleta");
+    expect(aviso.detalle).toMatch(
+      /^No se recibieron eventos durante 15 minutos, entre las \d{2}:\d{2} y las \d{2}:\d{2}, mientras el examen seguía en curso\. Puede deberse a una falla técnica o a que la captura estaba desactivada\.$/
+    );
+  });
+
+  it("el detalle del silencio dice la duración una sola vez, sin repetirla entre paréntesis", () => {
+    const { detalle } = avisoDeCaptura({ state: "gap", gap_minutes: 55, last_event_at: "2026-11-04T12:42:00Z" })!;
+    expect(detalle).not.toContain("(");
+    expect((detalle.match(/55 minutos/g) ?? []).length).toBe(1);
   });
 
   it("un silencio largo se escribe en horas, como en la lista, y si cruza de día cada extremo lleva su fecha", () => {
     const { detalle } = avisoDeCaptura({ state: "gap", gap_minutes: 13245, last_event_at: "2026-11-04T13:26:00Z" })!;
-    expect(detalle).toContain("(220 h 45 min)");
     expect(detalle).not.toMatch(/13245|13\.245/);
-    expect(detalle).toMatch(/entre el \d{1,2}\/11\/2026 a las \d{2}:\d{2} y el \d{1,2}\/11\/2026 a las \d{2}:\d{2} mientras/);
-    expect(avisoDeCaptura({ state: "gap", gap_minutes: 90 })!.detalle).toContain("durante 1 h 30 min");
+    expect(detalle).toMatch(
+      /^No se recibieron eventos durante 220 h 45 min, entre el \d{1,2}\/11\/2026 a las \d{2}:\d{2} y el \d{1,2}\/11\/2026 a las \d{2}:\d{2}, mientras el examen seguía en curso\./
+    );
+    expect(avisoDeCaptura({ state: "gap", gap_minutes: 90 })!.detalle).toContain("durante 1 h 30 min mientras");
   });
 
-  it("un silencio sin hora de la última señal igual dice cuánto duró", () => {
-    expect(avisoDeCaptura({ state: "gap", gap_minutes: 12 })!.detalle).toContain("durante 12 minutos");
+  it("un silencio sin hora de la última señal dice cuánto duró, con la misma frase sin el rango", () => {
+    const aviso = avisoDeCaptura({ state: "gap", gap_minutes: 55 })!;
+    expect(aviso.corto).toBe("Captura incompleta");
+    expect(aviso.detalle).toBe(
+      "No se recibieron eventos durante 55 minutos mientras el examen seguía en curso. Puede deberse a una falla técnica o a que la captura estaba desactivada."
+    );
   });
 
   it("un silencio sin cuánto duró, o de cero minutos, no arma un rango vacío: usa el detalle general (QA1-9)", () => {
     const general = avisoDeCaptura({ state: DESCONOCIDO })!.detalle;
     for (const gap_minutes of [undefined, 0, -3]) {
       const aviso = avisoDeCaptura({ state: "gap", gap_minutes, last_event_at: "2026-11-04T12:42:00Z" })!;
+      expect(aviso.corto, String(gap_minutes)).toBe("Captura incompleta");
       expect(aviso.detalle, String(gap_minutes)).toBe(general);
       expect(aviso.detalle).not.toMatch(/entre las|0 minutos/);
     }
@@ -79,8 +93,13 @@ describe("avisoDeCaptura", () => {
     }
   });
 
-  it("todos los estados salvo «ok» se marcan", () => {
-    for (const state of CON_MARCA) expect(avisoDeCaptura({ state, gap_minutes: 10 }), state).not.toBeNull();
+  it("todos los estados salvo «ok» se marcan, y con una sola marca: «Captura incompleta»", () => {
+    for (const state of [...CON_MARCA, DESCONOCIDO]) {
+      expect(avisoDeCaptura({ state, gap_minutes: 10 }), state).not.toBeNull();
+      expect(avisoDeCaptura({ state, gap_minutes: 10, last_event_at: "2026-11-04T13:26:00Z" })!.corto, state).toBe(
+        "Captura incompleta"
+      );
+    }
   });
 
   it("ningún texto habla de riesgo, sospecha ni trampa", () => {
