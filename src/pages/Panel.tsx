@@ -458,16 +458,6 @@ export function Panel() {
       : undefined;
   const sesionMostrada = sesionDelExamen ?? recordada;
 
-  // Si la sesión elegida no está entre las cargadas, se piden más páginas hasta
-  // encontrarla. Si con todas cargadas no aparece y nunca se la vio, se saca de
-  // la dirección: quedaba colgada y, cuando «Ver más» la traía, la pantalla
-  // saltaba sola al registro sin que el docente hiciera nada.
-  //
-  // Si ya se la había visto, se la sigue mostrando mientras se busca: la lista
-  // y los recuentos llegan en dos pedidos, y un alumno que empieza entre uno y
-  // otro puede empujarla fuera de la página con un recuento que todavía no lo
-  // cuenta. Recién con el tope del backend alcanzado se vuelve a la lista: ahí
-  // ya no hay forma de traerla, y mostrarla quieta la dejaba congelada.
   // La dirección que quedó al sacar de ella una sesión que no es de esta evaluación (de otro examen, inexistente o
   // escrita a mano): mientras el docente siga ahí, un aviso sobre la lista dice por qué no se abrió. Con la
   // próxima navegación (un filtro, una tarjeta, abrir una sesión) la dirección cambia y el aviso se va solo.
@@ -481,6 +471,17 @@ export function Panel() {
   ) {
     setSesionDescartada(null);
   }
+
+  // Si la sesión elegida no está entre las cargadas, se piden más páginas hasta
+  // encontrarla. Si con todas cargadas no aparece y nunca se la vio, se saca de
+  // la dirección: quedaba colgada y, cuando «Ver más» la traía, la pantalla
+  // saltaba sola al registro sin que el docente hiciera nada.
+  //
+  // Si ya se la había visto, se la sigue mostrando mientras se busca: la lista
+  // y los recuentos llegan en dos pedidos, y un alumno que empieza entre uno y
+  // otro puede empujarla fuera de la página con un recuento que todavía no lo
+  // cuenta. Recién con el tope del backend alcanzado se vuelve a la lista: ahí
+  // ya no hay forma de traerla, y mostrarla quieta la dejaba congelada.
   const buscandoSesion =
     datosAlDia && recibido && Boolean(sesionElegida) && !sesionDelExamen &&
     examenValido && !sesionesAjenas;

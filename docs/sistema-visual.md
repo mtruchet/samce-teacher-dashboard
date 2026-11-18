@@ -166,7 +166,7 @@ Revisión de noviembre (Sprint 4): la lista, el detalle y el nivel de exámenes 
 
 ### Escala por rol
 
-Siete pasos, dos pesos (400 y 600) y un interlineado múltiplo de 5. El 500 queda solo para la barra oscura y `.boton-secundario`; el 700 no se usa (lo vigila `src/estilos.test.ts`).
+Siete pasos, dos pesos (400 y 600) y un interlineado múltiplo de 5. El 500 queda solo para la barra oscura, `.boton-secundario` y las piezas de la portada que ya lo usan; el aviso del pulso va en 600. El 700 no se usa. Las dos reglas las vigila `src/estilos.test.ts`.
 
 | Rol | Letra / peso / interlineado | Dónde |
 |---|---|---|
@@ -309,11 +309,11 @@ Lo que el panel tiene que cumplir en cada pantalla. Si un cambio rompe alguna, s
 - **R7.** Cada `status` lleva solo su frase.
 - **R8.** Un h1, h2 por sección y h3 dentro, sin saltos.
 - **R9.** A 390 px no hay desplazamiento lateral, y los niveles van en un renglón.
-- **R10.** En colores forzados se ven el foco, el medidor, la tarjeta elegida y los bordes de los controles.
+- **R10.** En colores forzados se ven el foco, el medidor, la tarjeta elegida y los bordes de los controles, también los de «Salir», «Todos mis cursos» y la barra; las migas van en `LinkText` y subrayadas.
 - **R11.** El nivel nunca va solo por color: palabra, número y medidor.
 - **R12.** Contraste de 4,5:1 en la tinta y de 3:1 en los bordes y en el segmento lleno contra el vacío, sobre el fondo real.
-- **R13.** Objetivos de 24×24 como mínimo.
+- **R13.** Objetivos de 24×24 como mínimo; con puntero grueso, los controles chicos miden 44 px de alto.
 - **R14.** `aria-pressed` en las tarjetas, y «Quitar filtros» visible con un filtro activo.
 - **R15.** `prefers-reduced-motion` sin transiciones.
 
-R1, R4, R9, R10 y R13 solo se pueden comprobar en un navegador: las verifica `npm run test:navegador` (`pruebas-navegador/a11y.spec.ts`, Chromium a 390 y 1280 px, con el backend simulado), que también corre en la CI.
+R1, R4, R9, R10 y R13 solo se pueden comprobar en un navegador: las verifica `npm run test:navegador` (`pruebas-navegador/a11y.spec.ts` y, para los 44 px, `areas-de-toque.spec.ts`; Chromium a 390 y 1280 px, con el backend simulado), que también corre en la CI.

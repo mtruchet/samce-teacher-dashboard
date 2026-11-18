@@ -32,8 +32,7 @@ function estado(status: SesionNumerada["status"]): string {
  * queda como la primera lámina de la pantalla.
  *
  * Quién es el alumno ya lo dicen el título y las migas; acá va lo que allá no entra: si entregó, qué intento es,
- * cuándo empezó y cuánto duró. El número del aula virtual no está: en la tabla de sesiones se lee porque cuelga
- * del nombre, y acá quedaba suelto. La duración no es un dato nuevo: es la misma que muestra la lista, con el
+ * cuándo empezó y cuánto duró. La duración no es un dato nuevo: es la misma que muestra la lista, con el
  * mismo componente. Un intento sin entregar no la lleva, por lo mismo que en la lista: su cierre es cuando Moodle
  * procesó el abandono, no cuando el alumno dejó de rendir.
  */
