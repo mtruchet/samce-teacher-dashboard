@@ -768,8 +768,16 @@ export function Panel() {
                     la de la respuesta que se está mostrando y no la de la dirección: con la de
                     la dirección, al quitar un filtro se memorizaba la lista vieja con la clave
                     nueva y la respuesta sin filtro anunciaba como nuevas las alertas que el
-                    filtro ocultaba (HU04_T02, P14). */}
-                <AvisoAlertas sesiones={delExamen} clave={cargadas?.vista ?? ""} />
+                    filtro ocultaba (HU04_T02, P14). Mientras lo que se dibuja no está al día (la
+                    lista guardada de una vista ya vista, o la respuesta de la vista anterior), la
+                    clave lleva la marca «memoria|»: al quitar un filtro o al volver al examen, la
+                    lista guardada se memoriza, y la primera respuesta nueva cambia la clave y
+                    también solo se memoriza, sin anunciar lo que cambió mientras el docente no
+                    miraba esa vista (HU03_T02 §3.4). */}
+                <AvisoAlertas
+                  sesiones={delExamen}
+                  clave={alDia ? (cargadas?.vista ?? "") : `memoria|${cargadas?.vista ?? ""}`}
+                />
                 {/* Una sola lámina de control: el resumen de la evaluación (con un backend sin el resumen
                     no se dibuja), la barra y el renglón del resultado, que está siempre (vacío sin filtro) para
                     que la lámina mida lo mismo con o sin filtro. Cada tarjeta filtra con la misma función que la
