@@ -92,6 +92,18 @@ describe("IndicadorSesion", () => {
     expect(celda.querySelector(".rotulo-nivel")).toHaveTextContent("Riesgo medio");
   });
 
+  it.each([
+    ["un nivel", { ...conAnalisis("high", ["model"]), risk_level: "critical" }],
+    ["un estado del análisis", { ...conAnalisis(null, []), analysis_state: "queued" }],
+    ["un estado del análisis, con nivel", { ...conAnalisis("medium", ["event"]), analysis_state: "queued" }],
+  ])("%s que el panel no conoce dice «Análisis no disponible», no una celda vacía (QA1-10)", (_, campos) => {
+    const { container } = render(
+      <IndicadorSesion sesion={sesionNumerada(campos as unknown as Parameters<typeof sesionNumerada>[0])} />
+    );
+    expect(container.textContent).toBe("Análisis no disponible");
+    expect(container.querySelector(".medidor")).toBeNull();
+  });
+
   it("todos sus textos pasan las listas de las rondas", () => {
     const estados = ["analyzed", "not_analyzed", "insufficient_evidence", "unavailable"] as const;
     const { container } = render(

@@ -18,6 +18,17 @@ describe("RotuloNivel", () => {
     }
   );
 
+  it("un nivel que el panel no conoce dice «Análisis no disponible», sin medidor ni tono (QA1-10)", () => {
+    const { container } = render(
+      <RotuloNivel nivel={"critical" as unknown as (typeof NIVELES_DE_RIESGO)[number]} complemento="En toda la sesión" />
+    );
+    const rotulo = container.querySelector(".rotulo-nivel")!;
+    expect(rotulo.querySelector(".rotulo-nivel__nivel")).toHaveTextContent("Análisis no disponible");
+    expect(rotulo).not.toHaveAttribute("data-nivel");
+    expect(rotulo.querySelector(".medidor")).toBeNull();
+    expect(rotulo.querySelector(".rotulo-nivel__complemento")).toHaveTextContent("En toda la sesión");
+  });
+
   it("con complemento, el complemento aparte y sin ningún carácter de separación en el texto", () => {
     const { container } = render(<RotuloNivel nivel="high" complemento="En toda la sesión" />);
     expect(container.querySelector(".rotulo-nivel__separador")).toBeNull();
