@@ -41,8 +41,7 @@ export function HistorialAlertas({ historial: delBackend, alertas, inicio }: Pro
       <h3 className="apartado__titulo">Historial de alertas</h3>
       {copiadas ? (
         <p className="apartado__nota">
-          En esta sesión, rendida antes de que se guardara el historial, el recorrido anterior de cada alerta no quedó
-          registrado.
+          Esta sesión es anterior al historial: de cada alerta quedó solo su último análisis.
         </p>
       ) : null}
       <ol className="historial">
