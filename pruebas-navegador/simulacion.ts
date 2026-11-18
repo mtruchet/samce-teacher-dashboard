@@ -9,7 +9,7 @@ import analisisCerrado from "../src/test/contrato/analisis_cerrado.json" with { 
  * contestan esos pedidos con datos falsos. Nunca sale un pedido a Railway ni a un backend local. Los nombres
  * de los alumnos son ficticios.
  *
- * Parte de los dos archivos del contrato (src/test/contrato/): las siete situaciones de la lista y el
+ * Parte de los dos archivos del contrato (src/test/contrato/): las ocho situaciones de la lista y el
  * análisis cerrado con historial copiado salen de ahí, así que si el contrato cambia, estas pruebas lo ven.
  */
 
@@ -25,7 +25,7 @@ interface SesionFalsa {
   status: "open" | "closed" | "abandoned";
   started_at: string;
   closed_at?: string;
-  capture: { state: string; gap_minutes?: number; last_event_at?: string };
+  capture: { state: string; gap_minutes?: number; dropped_events?: number; last_event_at?: string };
   risk_level: Nivel | null;
   alerts_count: number;
   alert_origins: Origen[];
