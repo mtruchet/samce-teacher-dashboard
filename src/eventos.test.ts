@@ -1,31 +1,53 @@
 import { describe, expect, it } from "vitest";
-import { cortesDeConexion, describirEvento, duracion, eventosCriticos } from "./eventos";
+import { cortesDeConexion, describirEvento, eventosCriticos } from "./eventos";
 import { evento } from "./test/fabricas";
+import { MARCADOS_EN_LA_RONDA_1 } from "./test/listas";
 
 const de = (type: string, data: Record<string, unknown> = {}) => describirEvento({ type, data });
 
-describe("duracion", () => {
-  it("cuenta en segundos y en minutos, con las unidades escritas enteras", () => {
-    expect(duracion(400)).toBe("menos de un segundo");
-    expect(duracion(1000)).toBe("1 segundo");
-    expect(duracion(4000)).toBe("4 segundos");
-    expect(duracion(59_400)).toBe("59 segundos");
-    expect(duracion(60_000)).toBe("1 minuto");
-    expect(duracion(61_000)).toBe("1 minuto y 1 segundo");
-    expect(duracion(125_000)).toBe("2 minutos y 5 segundos");
+// Las duraciones del registro se escriben como las de las métricas (D5): el uno en letras.
+describe("las duraciones del registro", () => {
+  const afuera = (ms: number) => de("focus_gained", { away_ms: ms }).detalle;
+
+  it("cuentan en segundos, minutos y horas, con las unidades escritas enteras y el uno en letras", () => {
+    expect(afuera(400)).toBe("menos de un segundo afuera");
+    expect(afuera(1000)).toBe("un segundo afuera");
+    expect(afuera(4000)).toBe("4 segundos afuera");
+    expect(afuera(59_400)).toBe("59 segundos afuera");
+    expect(afuera(60_000)).toBe("un minuto afuera");
+    expect(afuera(61_000)).toBe("un minuto y un segundo afuera");
+    expect(afuera(76_000)).toBe("un minuto y 16 segundos afuera");
+    expect(afuera(125_000)).toBe("2 minutos y 5 segundos afuera");
     // Pasada la hora se dejan los segundos, como en la columna «Transcurrido».
     // Llegan valores así: el aviso de mouse quieto se repite cada minuto
     // mientras no se mueva, y ni `idle_ms` ni `away_ms` tienen tope.
-    expect(duracion(3_600_000)).toBe("1 hora");
-    expect(duracion(4_500_000)).toBe("1 hora y 15 minutos");
-    expect(duracion(7_200_000)).toBe("2 horas");
-    expect(duracion(9_000_000)).toBe("2 horas y 30 minutos");
+    expect(afuera(3_600_000)).toBe("una hora afuera");
+    expect(afuera(3_660_000)).toBe("una hora y un minuto afuera");
+    expect(afuera(4_500_000)).toBe("una hora y 15 minutos afuera");
+    expect(afuera(7_200_000)).toBe("2 horas afuera");
+    expect(afuera(9_000_000)).toBe("2 horas y 30 minutos afuera");
   });
 
-  it("nunca abrevia las unidades", () => {
+  it("nunca abrevian las unidades", () => {
     for (const ms of [400, 4000, 60_000, 125_000, 4_500_000]) {
-      expect(duracion(ms)).not.toMatch(/\b(s|min|h)\b/);
+      expect(afuera(ms)).not.toMatch(/\b(s|min|h)\b/);
     }
+  });
+
+  it("de 0 a 4 horas, de medio en medio segundo, ninguna choca con lo que marcó la ronda 1", () => {
+    const choques = new Set<string>();
+    for (let ms = 0; ms <= 4 * 3_600_000; ms += 500) {
+      const textos = [
+        afuera(ms),
+        de("mouse_activity", { moves: 0, idle_ms: ms }).detalle,
+        de("question_time", { ms }).detalle,
+        describirEvento({ type: "connection", data: { online: true, source: "send" } }, { cortadaMs: ms }).detalle,
+      ];
+      for (const texto of textos) {
+        if (MARCADOS_EN_LA_RONDA_1.test(texto) || /\b1 (segundo|minuto|hora)\b/.test(texto)) choques.add(texto);
+      }
+    }
+    expect([...choques]).toEqual([]);
   });
 });
 
@@ -147,7 +169,7 @@ describe("describirEvento", () => {
       titulo: "El mouse quedó quieto",
       detalle: "20 segundos",
     });
-    expect(de("mouse_activity", { moves: 0, idle_ms: 76_000 }).detalle).toBe("1 minuto y 16 segundos");
+    expect(de("mouse_activity", { moves: 0, idle_ms: 76_000 }).detalle).toBe("un minuto y 16 segundos");
     expect(de("mouse_activity", { moves: 0 })).toMatchObject({ titulo: "El mouse quedó quieto", detalle: "" });
     expect(de("mouse_leave").titulo).toBe("El mouse salió del área del examen");
     expect(de("mouse_enter", { away_ms: 9000 }).titulo).toBe("El mouse volvió al área del examen");
@@ -259,7 +281,7 @@ describe("describirEvento", () => {
     expect(describirEvento({ type: "connection", data: { online: false, source: "send" } }, { cortadaMs: 7162 }).detalle)
       .toBe("");
     expect(describirEvento({ type: "connection", data: { online: true, source: "browser" } }, { cortadaMs: 61_000 }).detalle)
-      .toBe("estuvo cortada 1 minuto y 1 segundo");
+      .toBe("estuvo cortada un minuto y un segundo");
   });
 
   it("empareja cada vuelta con el corte anterior del mismo origen, en el orden en que se generaron", () => {

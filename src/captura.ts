@@ -1,4 +1,4 @@
-import { duracion } from "./cifras";
+import { duracionCompacta } from "./cifras";
 import { fechaCorta, horaCorta } from "./eventos";
 import type { Captura } from "./services/sesionesService";
 
@@ -32,7 +32,7 @@ export function avisoDeCaptura(captura: Captura | undefined): AvisoDeCaptura | n
       const minutos = captura.gap_minutes ?? 0;
       // Cuánto duró, escrito como en el resto del panel: bajo la hora en minutos («15 minutos»); desde la hora,
       // como la columna «Transcurrido» de la lista («220 h 45 min»), y no «13245 minutos».
-      const cuanto = minutos < 60 ? `${minutos} minutos` : duracion(minutos);
+      const cuanto = minutos < 60 ? `${minutos} minutos` : duracionCompacta(minutos);
       const desde = captura.last_event_at ? Date.parse(captura.last_event_at) : NaN;
       let rango = `durante ${cuanto}`;
       if (!Number.isNaN(desde)) {
