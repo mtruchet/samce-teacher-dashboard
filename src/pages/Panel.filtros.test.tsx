@@ -632,5 +632,28 @@ describe("HU04_T02 §4.1 (pendiente 10): los filtros de la lista de sesiones", (
       expect(filas()).toBe(30);
       expect(listas()).not.toHaveAttribute("aria-busy");
     });
+
+    it("filtrar y abrir una sesión antes de la respuesta: al volver a la lista, «N de M» se ve pero no se anuncia", async () => {
+      // Con el detalle abierto la lista se pide sin filtrar, y la acción de filtrar queda atrás: volver a la
+      // lista no es una acción nueva del docente, así que la cifra no se lee (mutante M20 de la auditoría).
+      const contestar = conLaSegundaDemorada();
+      montar("/panel?examen=1");
+      await esperar();
+      fireEvent.change(screen.getByLabelText("Nivel de riesgo"), { target: { value: "high" } });
+      await esperar();
+      expect(listas()).toHaveAttribute("aria-busy", "true");
+
+      fireEvent.click(document.querySelector("button[data-sesion]")!);
+      await esperar();
+      expect(screen.getByRole("heading", { level: 1, name: "Alumno 0" })).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Primer Parcial" }));
+      await esperar();
+      contestar();
+      await esperar();
+      expect(filas()).toBe(10);
+      expect(resultado()).toHaveTextContent("10 de 30 sesiones");
+      expect(viva().textContent).toBe("");
+    });
   });
 });
