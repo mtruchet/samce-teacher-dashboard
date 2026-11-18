@@ -57,3 +57,10 @@
     text-underline-offset: 3px;
   }
 }
+
+/* Con el dedo, la miga mide 44 px de alto: los 24 px alcanzan para el mouse, no para tocar. */
+@media (pointer: coarse) {
+  .migas__volver {
+    min-height: 44px;
+  }
+}

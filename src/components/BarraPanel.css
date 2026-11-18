@@ -210,3 +210,12 @@ html:has(.barra) {
     border: 1px solid ButtonText;
   }
 }
+
+/* Con el dedo, 28 px de alto se quedaban cortos: «Salir» y «Todos mis cursos» pasan a 44 px, que entran en la
+   barra de 52 px. Con mouse no cambia nada. */
+@media (pointer: coarse) {
+  .barra__salir,
+  .barra__pantalla {
+    height: 44px;
+  }
+}
