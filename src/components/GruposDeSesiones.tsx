@@ -34,7 +34,7 @@ export function GruposDeSesiones({ enCurso, finalizadas, conFiltro, todasCargada
   // Las en curso llegan primero: con un filtro, si no hay ninguna entre las cargadas, no hay ninguna.
   const vacioEnCurso =
     recuento.enCurso === 0 || !conFiltro
-      ? "No hay sesiones de examen vigentes."
+      ? "No hay sesiones en curso."
       : "Ninguna sesión en curso coincide con el filtro.";
   // Las finalizadas van después: con la lista cortada, las que coinciden pueden estar en la página siguiente.
   const vacioFinalizadas =

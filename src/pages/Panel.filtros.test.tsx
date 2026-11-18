@@ -170,7 +170,7 @@ describe("HU04_T02 §4.1 (pendiente 10): los filtros de la lista de sesiones", (
     // lugar. El grupo no desaparece: si lo hiciera, «Finalizadas» subiría a ocupar su lugar.
     const enCurso = screen.getByRole("heading", { name: "En curso" }).closest("section")!;
     expect(enCurso).toHaveTextContent("Ninguna sesión en curso coincide con el filtro.");
-    expect(screen.queryByText("No hay sesiones de examen vigentes.")).toBeNull();
+    expect(screen.queryByText("No hay sesiones en curso.")).toBeNull();
   });
 
   it("con «En curso» y el detalle abierto, la sesión que se entrega no se pierde", async () => {
@@ -397,7 +397,7 @@ describe("HU04_T02 §4.1 (pendiente 10): los filtros de la lista de sesiones", (
     expect(control.nextElementSibling!.firstElementChild).toHaveClass("lista");
   });
 
-  it("con un filtro y nadie rindiendo, «En curso» sigue diciendo que no hay sesiones vigentes", async () => {
+  it("con un filtro y nadie rindiendo, «En curso» sigue diciendo que no hay sesiones en curso", async () => {
     vi.mocked(sesionesService.traerExamenes).mockResolvedValue([{ ...EXAMEN, open_sessions: 0 }]);
     vi.spyOn(sesionesService, "traerSesiones").mockResolvedValue(
       pagina([{ ...entregadaHaceRato(), ...conAnalisis("high") }], 1)
@@ -405,7 +405,7 @@ describe("HU04_T02 §4.1 (pendiente 10): los filtros de la lista de sesiones", (
     montar("/panel?examen=1&nivel=high");
     await esperar();
     expect(screen.getByRole("heading", { name: "En curso" }).closest("section")).toHaveTextContent(
-      "No hay sesiones de examen vigentes."
+      "No hay sesiones en curso."
     );
     expect(screen.queryByText("Ninguna sesión en curso coincide con el filtro.")).toBeNull();
   });

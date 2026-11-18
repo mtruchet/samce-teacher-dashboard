@@ -291,10 +291,10 @@ export function Panel() {
 
   // Las sesiones que hay en memoria no son del examen elegido: pasa al elegir
   // uno nuevo, hasta que el servidor contesta. Mostrarlas daba «no hay
-  // sesiones vigentes» en un examen con alumnos rindiendo.
+  // sesiones en curso» en un examen con alumnos rindiendo.
   const sesionesAjenas = Boolean(examenElegido) && cargadas?.examenId !== Number(examenElegido);
   // Recién elegido un examen que existe, sus sesiones todavía no llegaron: sin
-  // esto se ve un instante «no hay sesiones vigentes» que no es cierto.
+  // esto se ve un instante «no hay sesiones en curso» que no es cierto.
   const esperandoSesiones =
     datosAlDia && sesionesAjenas && examenes.some((e) => String(e.id) === examenElegido);
   const examenDelCurso = examenes.find(
