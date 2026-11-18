@@ -620,3 +620,34 @@ for (const [nombre, vista] of [
     expect(choquesConLasListas(textos)).toEqual([]);
   });
 }
+
+test("ACC1-1: el corte y la vuelta de la conexión se anuncian una vez cada uno en la región viva", async ({ page }) => {
+  test.setTimeout(45_000);
+  await page.setViewportSize({ width: 1280, height: ALTO });
+  await abrir(page, VISTAS.lista);
+  const region = page.getByRole("status", { name: "Estado de la pantalla" });
+  await expect(page.getByText(/En vivo/)).toBeVisible();
+  // Al montar no se anuncia nada.
+  await expect(region).toHaveText("");
+
+  // Se corta la lista de sesiones: el pulso pasa a «sin conexión» y se anuncia.
+  let cortada = true;
+  let fallidos = 0;
+  await page.route(/\/api\/monitored-quizzes\/\d+\/sessions(\?|$)/, async (route) => {
+    if (!cortada) return route.fallback();
+    fallidos += 1;
+    return route.abort();
+  });
+  await expect(region).toHaveText("No se pudo actualizar esta pantalla. Se sigue intentando.", { timeout: 12_000 });
+  const nodo = await region.locator("span").elementHandle();
+
+  // Un segundo reintento fallido no repite el aviso: la frase sigue en el mismo nodo.
+  const antes = fallidos;
+  await expect.poll(() => fallidos, { timeout: 12_000 }).toBeGreaterThan(antes);
+  expect(await region.locator("span").evaluate((n, viejo) => n === viejo, nodo)).toBe(true);
+
+  // Vuelve la conexión: se anuncia la vuelta, una vez.
+  cortada = false;
+  await expect(region).toHaveText("La pantalla se volvió a actualizar.", { timeout: 12_000 });
+  await expect(page.getByText(/En vivo/)).toBeVisible();
+});

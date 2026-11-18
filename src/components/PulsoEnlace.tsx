@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CADENCIA_MS } from "../services/sesionesService";
+import { AnuncioVivo } from "./AnuncioVivo";
+import { useAnuncio } from "./useAnuncio";
 import "./PulsoEnlace.css";
 
 /**
@@ -38,10 +40,22 @@ const MARCAS = 12;
 
 const CICLO = CADENCIA_MS / 1000;
 
+/**
+ * Pasado el ciclo sin una respuesta nueva, el pedido sigue en vuelo: quedarse en «en 1 s» prometía algo que
+ * ya tendría que haber pasado. El ciclo no cambia; cuando llega la respuesta, la cuenta vuelve a empezar.
+ */
 const TEXTO: Record<Exclude<EstadoEnlace, "quieto">, (s: number) => string> = {
-  vivo: (s) => `En vivo, se actualiza en ${Math.max(1, CICLO - s)} s`,
+  vivo: (s) => (s >= CICLO ? "En vivo, actualizando…" : `En vivo, se actualiza en ${CICLO - s} s`),
   "sin-conexion": () => "No se pudo actualizar esta pantalla. Reintentando.",
 };
+
+/**
+ * Lo que oye quien usa un lector de pantalla. La tira y la cuenta no se anuncian (una frase por segundo
+ * taparía todo lo demás): solo los dos cambios que importan, una vez cada uno. Al montar no se dice nada, y
+ * los reintentos fallidos seguidos no repiten el aviso, porque el estado no cambia.
+ */
+export const ANUNCIO_SIN_CONEXION = "No se pudo actualizar esta pantalla. Se sigue intentando.";
+export const ANUNCIO_DE_VUELTA = "La pantalla se volvió a actualizar.";
 
 interface Props {
   estado: EstadoEnlace;
@@ -50,16 +64,32 @@ interface Props {
 }
 
 export function PulsoEnlace({ estado, marca }: Props) {
-  if (estado === "quieto") return null;
+  const [anuncio, anunciar] = useAnuncio();
+  const anterior = useRef(estado);
+  useEffect(() => {
+    const antes = anterior.current;
+    anterior.current = estado;
+    if (antes === estado) return;
+    if (estado === "sin-conexion") anunciar(ANUNCIO_SIN_CONEXION);
+    else if (estado === "vivo" && antes === "sin-conexion") anunciar(ANUNCIO_DE_VUELTA);
+  }, [estado, anunciar]);
+
+  // La región viva queda montada también cuando el pulso no se muestra: una región que aparece junto con su
+  // frase no siempre se lee.
+  const region = <AnuncioVivo aviso={anuncio} etiqueta="Estado de la pantalla" />;
+  if (estado === "quieto") return region;
   return (
-    <p className={`enlace enlace--${estado}`}>
-      <span className="enlace__tira" aria-hidden="true">
-        {Array.from({ length: MARCAS }, (_, i) => (
-          <span key={i} className={i === marca % MARCAS ? "enlace__marca enlace__marca--viva" : "enlace__marca"} />
-        ))}
-      </span>
-      <Cuenta key={marca} estado={estado} />
-    </p>
+    <>
+      {region}
+      <p className={`enlace enlace--${estado}`}>
+        <span className="enlace__tira" aria-hidden="true">
+          {Array.from({ length: MARCAS }, (_, i) => (
+            <span key={i} className={i === marca % MARCAS ? "enlace__marca enlace__marca--viva" : "enlace__marca"} />
+          ))}
+        </span>
+        <Cuenta key={marca} estado={estado} />
+      </p>
+    </>
   );
 }
 
