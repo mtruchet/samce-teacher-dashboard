@@ -82,6 +82,17 @@ export function ListaSesiones({ titulo, sesiones, total, conCuenta = true, cerra
     total !== undefined && total > sesiones.length
       ? `${enCifras(sesiones.length)} de ${enCifras(total)}`
       : enCifras(sesiones.length);
+
+  /**
+   * El clic en cualquier parte de la fila. No hace nada si salió de un botón (el «Ver» ya abre la sesión, y no se
+   * abre dos veces) ni si el docente estaba seleccionando texto, por ejemplo para copiar el nombre del alumno.
+   */
+  function alTocarLaFila(e: React.MouseEvent<HTMLTableRowElement>, s: SesionNumerada) {
+    if (e.target instanceof Element && e.target.closest("button, a")) return;
+    if ((window.getSelection()?.toString() ?? "") !== "") return;
+    onVerEventos(s);
+  }
+
   return (
     <section className="lamina lista">
       <header className="lamina__encabezado lista__encabezado">
@@ -107,7 +118,7 @@ export function ListaSesiones({ titulo, sesiones, total, conCuenta = true, cerra
                 <th scope="col" className="tabla__der tabla__duracion">
                   {cerradas ? "Duración" : "Transcurrido"}
                 </th>
-                <th scope="col" className="tabla__der tabla__eventos">Eventos</th>
+                <th scope="col" className="tabla__der tabla__eventos">Detalle</th>
               </tr>
             </thead>
             <tbody>
@@ -115,7 +126,10 @@ export function ListaSesiones({ titulo, sesiones, total, conCuenta = true, cerra
                 const aviso = avisoDeCaptura(s.capture);
                 const renglon = pie(s);
                 return (
-                  <tr key={s.id}>
+                  // Toda la fila abre la sesión con el mouse: se resalta al pasar por encima y antes no hacía nada.
+                  // Es un clic delegado y nada más: sin tabindex, role ni teclado, porque «Ver» sigue siendo el
+                  // único control para el teclado y el lector de pantalla.
+                  <tr key={s.id} onClick={(e) => alTocarLaFila(e, s)}>
                     <td>
                       <span className="alumno">
                         <Usuario size={16} aria-hidden="true" />

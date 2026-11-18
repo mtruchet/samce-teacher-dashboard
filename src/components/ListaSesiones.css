@@ -62,6 +62,8 @@
 
 .tabla tbody tr {
   transition: background var(--mov-estado) var(--curva);
+  /* Toda la fila abre la sesión con el mouse; «Ver» sigue siendo el control del teclado. */
+  cursor: pointer;
 }
 
 .tabla tbody tr:hover {

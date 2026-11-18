@@ -1,5 +1,5 @@
-import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { conAnalisis, sesionNumerada } from "../test/fabricas";
 import { ListaSesiones } from "./ListaSesiones";
 
@@ -118,5 +118,68 @@ describe("ListaSesiones", () => {
     const marca = container.querySelector(".alumno__captura")!;
     expect(marca).toHaveTextContent("Captura incompleta");
     expect(marca).not.toHaveAttribute("title");
+  });
+});
+
+/** D-DEL-2: toda la fila abre la sesión con el mouse, y «Ver» sigue siendo el único control. */
+describe("ListaSesiones, la fila abre la sesión", () => {
+  afterEach(() => {
+    window.getSelection()?.removeAllRanges();
+    vi.restoreAllMocks();
+  });
+
+  const dos = () => [
+    sesionNumerada({ id: 1, student_name: "Ana Gómez" }),
+    sesionNumerada({ id: 2, student_name: "Bruno Pérez" }),
+  ];
+
+  it("la columna del botón se llama «Detalle», y ya no «Eventos»", () => {
+    render(<ListaSesiones titulo="En curso" sesiones={dos()} onVerEventos={verEventos} />);
+    expect(screen.getByRole("columnheader", { name: "Detalle" })).toBeInTheDocument();
+    expect(screen.queryByRole("columnheader", { name: "Eventos" })).toBeNull();
+  });
+
+  it("un clic en cualquier celda de la fila abre esa sesión, una sola vez", () => {
+    const abrir = vi.fn();
+    render(<ListaSesiones titulo="En curso" sesiones={dos()} onVerEventos={abrir} />);
+    const [, , filaBruno] = screen.getAllByRole("row");
+    fireEvent.click(within(filaBruno).getByText("Bruno Pérez"));
+    expect(abrir).toHaveBeenCalledTimes(1);
+    expect(abrir.mock.calls[0][0]).toMatchObject({ id: 2 });
+    fireEvent.click(within(filaBruno).getAllByRole("cell")[2]);
+    expect(abrir).toHaveBeenCalledTimes(2);
+  });
+
+  it("el clic en «Ver» abre la sesión una sola vez: la fila no la abre de nuevo", () => {
+    const abrir = vi.fn();
+    render(<ListaSesiones titulo="En curso" sesiones={dos()} onVerEventos={abrir} />);
+    fireEvent.click(screen.getByRole("button", { name: "Ver la sesión de Ana Gómez" }));
+    expect(abrir).toHaveBeenCalledTimes(1);
+    expect(abrir.mock.calls[0][0]).toMatchObject({ id: 1 });
+  });
+
+  it("con texto seleccionado, el clic en la fila no abre nada: el docente puede copiar el nombre", () => {
+    const abrir = vi.fn();
+    render(<ListaSesiones titulo="En curso" sesiones={dos()} onVerEventos={abrir} />);
+    const nombre = screen.getByText("Ana Gómez");
+    const rango = document.createRange();
+    rango.selectNodeContents(nombre);
+    window.getSelection()!.removeAllRanges();
+    window.getSelection()!.addRange(rango);
+    fireEvent.click(nombre);
+    expect(abrir).not.toHaveBeenCalled();
+  });
+
+  it("la fila no suma un control: sin tabindex, role ni teclado, y «Ver» es el único botón con su nombre de siempre", () => {
+    const abrir = vi.fn();
+    render(<ListaSesiones titulo="En curso" sesiones={dos()} onVerEventos={abrir} />);
+    const [, filaAna] = screen.getAllByRole("row");
+    expect(filaAna.tagName).toBe("TR");
+    expect(filaAna).not.toHaveAttribute("tabindex");
+    expect(filaAna).not.toHaveAttribute("role");
+    fireEvent.keyDown(filaAna, { key: "Enter" });
+    expect(abrir).not.toHaveBeenCalled();
+    expect(within(filaAna).getAllByRole("button")).toHaveLength(1);
+    expect(within(filaAna).getByRole("button", { name: "Ver la sesión de Ana Gómez" })).toHaveTextContent("Ver");
   });
 });

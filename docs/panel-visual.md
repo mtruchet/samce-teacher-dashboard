@@ -89,7 +89,11 @@ duración no se muestra, porque su cierre no es cuando el alumno dejó de rendir
 
 El botón «Ver» de cada fila se nombra con el alumno y las marcas visibles de la
 fila, en el orden en que se ven («Ver la sesión de Ana Gómez, intento 12 de 12,
-sin entregar»), sin nada del análisis, que tiene su columna.
+sin entregar»), sin nada del análisis, que tiene su columna. Va en la columna
+«Detalle». Con el mouse, toda la fila abre la sesión: el clic no hace nada si
+salió del botón o si hay texto seleccionado. La fila no suma un control (sin
+`tabindex`, `role` ni teclado): «Ver» sigue siendo el único para el teclado y
+el lector de pantalla.
 
 En el diseño angosto (760 px o menos) no hay rótulos de columna, así que cada
 dato lleva el suyo, solo a la vista: «Empezó», «Duró» o «Lleva», y «sin
