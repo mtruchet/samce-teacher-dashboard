@@ -133,6 +133,12 @@ describe("ListaSesiones, la fila abre la sesión", () => {
     sesionNumerada({ id: 2, student_name: "Bruno Pérez" }),
   ];
 
+  it("la columna del comienzo se llama «Empezó», como en la ficha y en el diseño angosto (D-DEL-7)", () => {
+    render(<ListaSesiones titulo="En curso" sesiones={dos()} onVerEventos={verEventos} />);
+    expect(screen.getByRole("columnheader", { name: "Empezó" })).toBeInTheDocument();
+    expect(screen.queryByRole("columnheader", { name: "Comenzó" })).toBeNull();
+  });
+
   it("la columna del botón se llama «Detalle», y ya no «Eventos»", () => {
     render(<ListaSesiones titulo="En curso" sesiones={dos()} onVerEventos={verEventos} />);
     expect(screen.getByRole("columnheader", { name: "Detalle" })).toBeInTheDocument();

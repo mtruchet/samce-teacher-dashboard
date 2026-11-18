@@ -114,7 +114,7 @@ export function ListaSesiones({ titulo, sesiones, total, conCuenta = true, cerra
               <tr>
                 <th scope="col">Alumno</th>
                 <th scope="col" className="tabla__analisis">Análisis</th>
-                <th scope="col" className="tabla__der tabla__hora">Comenzó</th>
+                <th scope="col" className="tabla__der tabla__hora">Empezó</th>
                 <th scope="col" className="tabla__der tabla__duracion">
                   {cerradas ? "Duración" : "Transcurrido"}
                 </th>
