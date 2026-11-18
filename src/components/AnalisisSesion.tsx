@@ -50,7 +50,7 @@ export function AnalisisSesionVista({ sesion, estado }: { sesion: SesionNumerada
   const { analisis, sinConexion, anuncio } = estado;
   const abierta = sesion.status === "open";
   const alertas = analisis ? ordenarAlertas(analisis.alerts) : [];
-  const veredicto = analisis ? veredictoDe(analisis, alertas, abierta) : null;
+  const veredicto = analisis ? veredictoDe(analisis, alertas, sesion.status) : null;
 
   return (
     <section className="lamina lamina--lectura analisis" aria-labelledby="analisis-titulo">

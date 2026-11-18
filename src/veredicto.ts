@@ -1,5 +1,5 @@
 import { Check, Info, Ojo, Reloj, type Icon } from "./iconos";
-import type { AlertaDeSesion, Analisis } from "./services/sesionesService";
+import type { AlertaDeSesion, Analisis, Sesion } from "./services/sesionesService";
 
 /**
  * Qué dice el veredicto de arriba del apartado «Análisis de la sesión» en cada estado: una frase, su ícono y,
@@ -25,14 +25,15 @@ export interface Veredicto {
 }
 
 function cuantas(n: number): string {
-  return n === 1 ? "Hay 1 alerta para revisar." : `Hay ${n} alertas para revisar.`;
+  // El uno va en letras en una frase completa, con el criterio de cifras.ts.
+  return n === 1 ? "Hay una alerta para revisar." : `Hay ${n} alertas para revisar.`;
 }
 
 /**
  * Con una alerta de cada origen, de qué trata cada una (ronda 3): sin esto, «Hay 2 alertas» con el mismo pegado
  * nombrado en las dos se leía como el mismo hecho contado dos veces. Dice de qué tratan, nunca un nivel.
  */
-const UNA_DE_CADA = "Una es sobre toda la sesión y la otra, sobre un momento puntual.";
+const UNA_DE_CADA = "Una es sobre toda la sesión y la otra, sobre un momento de la sesión.";
 
 /**
  * Que no se pudiera analizar no es una señal sobre el examen: sin esto, el estado se leía como una sanción. En dos
@@ -40,7 +41,12 @@ const UNA_DE_CADA = "Una es sobre toda la sesión y la otra, sobre un momento pu
  */
 const SIN_PROBLEMA = "Esto no indica ningún problema en el examen. Abajo está todo lo que se registró.";
 
-export function veredictoDe(analisis: Analisis, alertas: AlertaDeSesion[], abierta: boolean): Veredicto {
+/**
+ * `estado` es el de la sesión. Una sesión que quedó sin entregar no tiene «todo el examen»: el análisis cubre lo
+ * que se registró hasta que el intento quedó así.
+ */
+export function veredictoDe(analisis: Analisis, alertas: AlertaDeSesion[], estado: Sesion["status"]): Veredicto {
+  const abierta = estado === "open";
   const motivo = analisis.reason?.trim() || null;
   if (alertas.length > 0) {
     const origenes = new Set(alertas.map((a) => a.origin));
@@ -65,7 +71,11 @@ export function veredictoDe(analisis: Analisis, alertas: AlertaDeSesion[], abier
         : {
             icono: Check, frase: "No hay alertas para revisar.",
             // Sin repetir el título («no surgió ninguna alerta» decía lo mismo dos veces).
-            bajadas: ["Se analizó todo el examen."],
+            bajadas: [
+              estado === "abandoned"
+                ? "Se analizó lo que se registró hasta que el intento quedó sin entregar."
+                : "Se analizó todo el examen.",
+            ],
             tono: "sin-alertas",
           };
     case "not_analyzed":

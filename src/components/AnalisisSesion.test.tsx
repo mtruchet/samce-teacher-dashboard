@@ -125,7 +125,7 @@ describe("AnalisisSesion", () => {
     // Ronda 3: «Hay 2 alertas» con el mismo pegado nombrado en las dos se leía como el mismo hecho cobrado dos veces.
     expect(within(veredicto()).getByText("Hay 2 alertas para revisar.")).toBeInTheDocument();
     expect(Array.from(veredicto().querySelectorAll(".veredicto__bajada")).map((b) => b.textContent)).toEqual([
-      "Una es sobre toda la sesión y la otra, sobre un momento puntual.",
+      "Una es sobre toda la sesión y la otra, sobre un momento de la sesión.",
     ]);
   });
 
@@ -164,7 +164,7 @@ describe("AnalisisSesion", () => {
   it("con una sola alerta, en singular", async () => {
     await mostrar(analisis({ alerts: [alerta({ level: "high", explanation: MODELO_454 })] }));
 
-    expect(veredicto()).toHaveTextContent(/^Hay 1 alerta para revisar\.$/);
+    expect(veredicto()).toHaveTextContent(/^Hay una alerta para revisar\.$/);
   });
 
   it("sin evidencia y sin alertas (457): el motivo del motor tal cual y dónde mirar, sin desplegable", async () => {
@@ -203,7 +203,7 @@ describe("AnalisisSesion", () => {
     }));
 
     const bajadas = Array.from(veredicto().querySelectorAll(".veredicto__bajada")).map((b) => b.textContent);
-    expect(within(veredicto()).getByText("Hay 1 alerta para revisar.")).toBeInTheDocument();
+    expect(within(veredicto()).getByText("Hay una alerta para revisar.")).toBeInTheDocument();
     expect(bajadas).toEqual([
       "La sesión completa no se pudo analizar, pero hubo un momento que conviene mirar.", SIN_EVIDENCIA_457,
     ]);
@@ -225,7 +225,7 @@ describe("AnalisisSesion", () => {
       alerts: [alerta({ origin: "event", level: "low", explanation: EVENTO_453 })],
     }));
 
-    expect(within(veredicto()).getByText("Hay 1 alerta para revisar.")).toBeInTheDocument();
+    expect(within(veredicto()).getByText("Hay una alerta para revisar.")).toBeInTheDocument();
     expect(
       within(veredicto()).getByText("El análisis de la sesión completa no está disponible en este momento.")
     ).toBeInTheDocument();
