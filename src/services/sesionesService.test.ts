@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+// La dirección sale de la configuración, no escrita a mano: el .env.local de cada máquina la cambia.
+import { API_CONFIG } from "../config/api.config";
 import {
   EVENTOS_POR_PAGINA, SESIONES_TOPE, SesionVencida, nombreDeAlumno, traerAnalisis, traerEventos, traerSesiones,
 } from "./sesionesService";
@@ -32,7 +34,7 @@ describe("traerEventos", () => {
 
     expect(eventos).toEqual([{ seq: 1 }]);
     const [url, opciones] = fetch.mock.calls[0];
-    expect(url).toBe(`http://localhost:8080/monitored-quizzes/3/sessions/7/events?limit=${EVENTOS_POR_PAGINA}&after_id=0`);
+    expect(url).toBe(`${API_CONFIG.BASE_URL}/monitored-quizzes/3/sessions/7/events?limit=${EVENTOS_POR_PAGINA}&after_id=0`);
     expect(opciones.headers.Authorization).toBe("Bearer session-jwt");
   });
 
@@ -131,7 +133,7 @@ describe("traerSesiones", () => {
     await traerSesiones(3, 100);
     await traerSesiones(3, SESIONES_TOPE + 50);
 
-    expect(fetch.mock.calls[0][0]).toBe("http://localhost:8080/monitored-quizzes/3/sessions?limit=100&include=summary");
+    expect(fetch.mock.calls[0][0]).toBe(`${API_CONFIG.BASE_URL}/monitored-quizzes/3/sessions?limit=100&include=summary`);
     expect(fetch.mock.calls[1][0]).toContain(`limit=${SESIONES_TOPE}`);
   });
 
@@ -187,7 +189,7 @@ describe("traerAnalisis", () => {
 
     expect(analisis).toEqual(cuerpo);
     const [url, opciones] = fetch.mock.calls[0];
-    expect(url).toBe("http://localhost:8080/monitored-quizzes/3/sessions/7/analysis");
+    expect(url).toBe(`${API_CONFIG.BASE_URL}/monitored-quizzes/3/sessions/7/analysis`);
     expect(opciones.headers.Authorization).toBe("Bearer session-jwt");
   });
 
