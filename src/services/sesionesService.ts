@@ -390,11 +390,13 @@ export interface Analisis {
 }
 
 /** El análisis de una sesión: su estado, el último cálculo y las alertas vigentes. */
-export function traerAnalisis(examenId: number, sesionId: number, senal?: AbortSignal): Promise<Analisis> {
-  return pedir<Analisis>(
+export async function traerAnalisis(examenId: number, sesionId: number, senal?: AbortSignal): Promise<Analisis> {
+  const analisis = await pedir<Analisis>(
     `${API_CONFIG.ENDPOINTS.MONITORED_QUIZZES}/${examenId}/sessions/${sesionId}/analysis`,
     senal
   );
+  // Sin la lista de alertas (una respuesta rota o de otra forma) se muestra como sin alertas, no en blanco.
+  return { ...analisis, alerts: Array.isArray(analisis?.alerts) ? analisis.alerts : [] };
 }
 
 /**

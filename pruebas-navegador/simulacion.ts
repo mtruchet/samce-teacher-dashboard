@@ -286,6 +286,18 @@ export async function sinSesionesAbiertas(page: Page): Promise<void> {
   );
 }
 
+/**
+ * La lista contesta con cada sesión pasada por `cambio`: para probar datos que el backend de hoy no manda (un
+ * origen o un nivel que el panel no conoce). Se agrega después de `simularBackend`, y gana sobre su ruta de la lista.
+ */
+export async function cambiarSesiones(page: Page, cambio: (s: SesionFalsa) => object): Promise<void> {
+  const cambiadas = SESIONES.map(cambio) as unknown as SesionFalsa[];
+  await page.route(
+    (url) => /\/api\/monitored-quizzes\/\d+\/sessions$/.test(url.pathname),
+    (route) => contestarLista(route, new URL(route.request().url()), cambiadas)
+  );
+}
+
 /** Deja la sesión del docente guardada y contesta todos los pedidos a la API con los datos falsos. */
 export async function simularBackend(page: Page): Promise<void> {
   await page.addInitScript((sesion) => {

@@ -19,6 +19,8 @@ import { useAnuncio, type Anuncio } from "./useAnuncio";
 function novedades(antes: AlertaDeSesion[], ahora: AlertaDeSesion[]): string {
   const frases: string[] = [];
   for (const a of ahora) {
+    // Un origen que el panel no conoce no se anuncia: no hay palabras para decir de dónde salió.
+    if (!(a.origin in ORIGENES)) continue;
     const previa = antes.find((b) => b.origin === a.origin);
     const donde = ORIGENES[a.origin].toLowerCase();
     if (!previa) frases.push(`Nueva alerta ${donde}: riesgo ${PALABRA_DEL_NIVEL[a.level]}.`);

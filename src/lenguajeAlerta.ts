@@ -107,7 +107,8 @@ export const ULTIMO_ANALISIS: Record<Exclude<EstadoDelAnalisis, "analyzed">, str
 export function cantidadYOrigen(sesion: Pick<Sesion, "alerts_count" | "alert_origins">): string {
   const cantidad = sesion.alerts_count ?? 0;
   if (cantidad === 0) return "";
-  const origenes = (sesion.alert_origins ?? []).map((o) => ORIGENES[o].toLowerCase());
+  // Un origen que el panel no conoce (un backend más nuevo) se saltea: la cuenta se dice igual.
+  const origenes = (sesion.alert_origins ?? []).filter((o) => o in ORIGENES).map((o) => ORIGENES[o].toLowerCase());
   const rotulo = cantidad === 1 ? "1 alerta" : `${cantidad} alertas`;
   return origenes.length > 0 ? `${rotulo}: ${origenes.join(" y ")}` : rotulo;
 }

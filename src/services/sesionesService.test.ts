@@ -191,6 +191,14 @@ describe("traerAnalisis", () => {
     expect(opciones.headers.Authorization).toBe("Bearer session-jwt");
   });
 
+  it("un análisis sin la lista de alertas se lee como sin alertas, no rompe la pantalla", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ foo: 1 }) }));
+    expect((await traerAnalisis(3, 7)).alerts).toEqual([]);
+
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ alerts: "nada" }) }));
+    expect((await traerAnalisis(3, 7)).alerts).toEqual([]);
+  });
+
   it("distingue una sesión vencida de cualquier otro fallo", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 401 }));
     await expect(traerAnalisis(3, 7)).rejects.toBeInstanceOf(SesionVencida);

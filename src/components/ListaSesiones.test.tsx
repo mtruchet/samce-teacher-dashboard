@@ -71,6 +71,17 @@ describe("ListaSesiones", () => {
     expect(within(filaBruno).getByText("Sin alertas")).toBeInTheDocument();
   });
 
+  it("un origen de alerta que el panel no conoce no deja la página en blanco: dice «1 alerta», sin «:»", () => {
+    const rara = sesionNumerada({
+      id: 1, student_name: "Ana", ...conAnalisis("medium", ["event"]),
+      alert_origins: ["teleport"] as unknown as Array<"model" | "event">,
+    });
+    render(<ListaSesiones titulo="En curso" sesiones={[rara]} onVerEventos={verEventos} />);
+    const [, fila] = screen.getAllByRole("row");
+    expect(within(fila).getByText("1 alerta")).toBeInTheDocument();
+    expect(fila.textContent).not.toMatch(/alerta:/);
+  });
+
   it("el caption para lectores dice que hay una fila por intento", () => {
     const { container } = render(
       <ListaSesiones titulo="Finalizadas" sesiones={[sesion(1, new Date().toISOString())]} cerradas onVerEventos={verEventos} />,
