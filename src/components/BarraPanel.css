@@ -196,3 +196,17 @@ html:has(.barra) {
     border-radius: var(--radio-chip);
   }
 }
+
+/* Con colores forzados el fondo translúcido de los botones desaparece y «Salir» y «Todos mis cursos» quedaban
+   como texto suelto sobre la barra, y la barra no se separaba de la página: se les dibuja el borde del sistema,
+   con el mismo recurso que la marca de captura. */
+@media (forced-colors: active) {
+  .barra {
+    border-bottom: 1px solid CanvasText;
+  }
+
+  .barra__salir,
+  .barra__pantalla {
+    border: 1px solid ButtonText;
+  }
+}

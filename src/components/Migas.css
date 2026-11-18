@@ -47,3 +47,13 @@
   text-underline-offset: 3px;
 }
 
+
+/* Con colores forzados el celeste pasa al color de texto y la miga no se distinguía del texto común: va con el
+   color de enlace del sistema y subrayada. */
+@media (forced-colors: active) {
+  .migas__volver {
+    color: LinkText;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

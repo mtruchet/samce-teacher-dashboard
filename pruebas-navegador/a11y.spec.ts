@@ -87,6 +87,26 @@ test.describe("B2: con colores forzados", () => {
     }
   });
 
+  test("ACC1-4: «Salir», «Todos mis cursos» y la barra llevan borde, y las migas van subrayadas", async ({ page }) => {
+    await abrir(page, VISTAS.detalleAlto);
+    const borde = (selector: string) =>
+      page.locator(selector).first().evaluate((n) => {
+        const e = getComputedStyle(n);
+        return `${e.borderTopStyle} ${e.borderTopWidth}`;
+      });
+    expect(await borde(".barra__salir")).toBe("solid 1px");
+    expect(await borde(".barra__pantalla")).toBe("solid 1px");
+    expect(
+      await page.locator(".barra").evaluate((n) => {
+        const e = getComputedStyle(n);
+        return `${e.borderBottomStyle} ${e.borderBottomWidth}`;
+      })
+    ).toBe("solid 1px");
+    expect(
+      await page.locator(".migas__volver").first().evaluate((n) => getComputedStyle(n).textDecorationLine)
+    ).toBe("underline");
+  });
+
   test("los segmentos llenos y vacíos del medidor se distinguen", async ({ page }) => {
     await abrir(page, VISTAS.lista);
     const colores = await page.evaluate(() => {
