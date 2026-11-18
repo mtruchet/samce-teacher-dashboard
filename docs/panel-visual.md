@@ -192,6 +192,12 @@ lugar.
   se sabe: «No pegó texto, no estuvo en otra ventana ni en otra pestaña…» con
   la sesión terminada, «Hasta ahora no pegó texto…» con la sesión abierta, y
   «En lo que quedó registrado, no pegó texto…» con el registro incompleto.
+- **La hora de cada fila es la de llegada al servidor** (`received_at`). La del
+  reloj del alumno (`occurred_at`) queda en el `title` de esa hora como un dato
+  de apoyo solo para quien pasa el mouse: no es confiable (el reloj del equipo
+  puede estar corrido) y no se lee con el teclado ni con un lector de pantalla,
+  así que nada de lo que el docente necesita puede depender de ella. La marca
+  de captura de la lista no lleva `title`: su texto completo está en el detalle.
 
 ## Las piezas del panel
 

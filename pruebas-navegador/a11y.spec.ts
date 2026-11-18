@@ -610,7 +610,8 @@ for (const [nombre, vista] of [
         );
         if (propio) todos.push(propio);
         for (const atributo of ["aria-label", "title"]) {
-          const valor = espacios(el.getAttribute(atributo) ?? "");
+          // El botón «Ver» suma la marca de captura a su nombre: queda fuera igual que la marca.
+          const valor = espacios((el.getAttribute(atributo) ?? "").replace(/, captura incompleta/g, ""));
           if (valor) todos.push(valor);
         }
       }

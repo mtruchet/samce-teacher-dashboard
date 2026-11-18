@@ -487,7 +487,9 @@ describe("Enrutado y acceso", () => {
 
     const fila = (await screen.findByText("Carla Díaz")).closest("tr")!;
     const marca = within(fila).getByText("Captura incompleta");
-    expect(marca).toHaveAttribute("title", expect.stringContaining("no llegó a guardarse"));
+    // Sin title: el texto completo está en el detalle. El botón «Ver» suma la marca a su nombre.
+    expect(marca).not.toHaveAttribute("title");
+    expect(within(fila).getByRole("button", { name: "Ver la sesión de Carla Díaz, captura incompleta" })).toBeInTheDocument();
     expect(fila.textContent).not.toContain("16");
   });
 

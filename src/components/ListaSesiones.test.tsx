@@ -70,4 +70,42 @@ describe("ListaSesiones", () => {
     expect(filaBruno.querySelector("[data-nivel]")).toBeNull();
     expect(within(filaBruno).getByText("Sin alertas")).toBeInTheDocument();
   });
+
+  it("el caption para lectores dice que hay una fila por intento", () => {
+    const { container } = render(
+      <ListaSesiones titulo="Finalizadas" sesiones={[sesion(1, new Date().toISOString())]} cerradas onVerEventos={verEventos} />,
+    );
+    const caption = container.querySelector("caption")!;
+    expect(caption).toHaveTextContent("una fila por intento");
+    expect(caption).not.toHaveTextContent("una fila por alumno");
+  });
+
+  it("el botón «Ver» suma las marcas visibles de la fila, en el orden en que se ven, y nada del análisis", () => {
+    const abandonada = sesionNumerada({
+      id: 1, student_name: "Ana Gómez", status: "abandoned", closed_at: new Date().toISOString(),
+      intento: 12, intentos: 12, ...conAnalisis("high", ["event"]),
+    });
+    const parcial = sesionNumerada({
+      id: 2, student_name: "Bruno Pérez", status: "closed", closed_at: new Date().toISOString(),
+      capture: { state: "partial", dropped_events: 16, last_event_at: new Date().toISOString() },
+    });
+    const sola = sesionNumerada({ id: 3, student_name: "Carla Díaz" });
+    render(<ListaSesiones titulo="Finalizadas" sesiones={[abandonada, parcial, sola]} cerradas onVerEventos={verEventos} />);
+
+    expect(screen.getByRole("button", { name: "Ver la sesión de Ana Gómez, intento 12 de 12, sin entregar" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ver la sesión de Bruno Pérez, captura incompleta" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ver la sesión de Carla Díaz" })).toBeInTheDocument();
+    // El prefijo de siempre sigue sirviendo para encontrarlos.
+    expect(screen.getAllByRole("button", { name: /^Ver la sesión de/ })).toHaveLength(3);
+  });
+
+  it("la marca de captura de la lista no lleva title: el texto completo está en el detalle", () => {
+    const parcial = sesionNumerada({
+      id: 2, student_name: "Bruno Pérez", capture: { state: "partial", dropped_events: 16 },
+    });
+    const { container } = render(<ListaSesiones titulo="En curso" sesiones={[parcial]} onVerEventos={verEventos} />);
+    const marca = container.querySelector(".alumno__captura")!;
+    expect(marca).toHaveTextContent("Captura incompleta");
+    expect(marca).not.toHaveAttribute("title");
+  });
 });

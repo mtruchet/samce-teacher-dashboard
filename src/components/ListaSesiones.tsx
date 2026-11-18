@@ -44,6 +44,9 @@ function comienzo(iso: string) {
  *
  * Con un solo intento el número no aclara nada y sería ruido en todas las filas.
  */
+/** «Captura incompleta» → «captura incompleta»: en el nombre del botón sigue a una coma. */
+const enMinuscula = (texto: string) => texto.charAt(0).toLowerCase() + texto.slice(1);
+
 function pie(s: SesionNumerada): string {
   const partes: string[] = [];
   if (s.intentos > 1) partes.push(`intento ${s.intento} de ${s.intentos}`);
@@ -93,7 +96,7 @@ export function ListaSesiones({ titulo, sesiones, total, conCuenta = true, cerra
           <table className="tabla">
             <caption className="solo-lectores">
               {/* Corto a propósito: el lector de pantalla lo lee entero cada vez que entra a la tabla. */}
-              {titulo}: una fila por alumno, con su análisis, la hora de inicio,{" "}
+              {titulo}: una fila por intento, con su análisis, la hora de inicio,{" "}
               {cerradas ? "la duración" : "el tiempo transcurrido"} y el acceso al detalle.
             </caption>
             <thead>
@@ -123,12 +126,9 @@ export function ListaSesiones({ titulo, sesiones, total, conCuenta = true, cerra
                             {nombreDeAlumno(s)}
                           </span>
                           {/* La marca está o no está: sin puntajes ni colores de riesgo. El
-                              texto completo va en el detalle de la sesión. */}
-                          {aviso ? (
-                            <span className="alumno__captura" title={aviso.detalle}>
-                              {aviso.corto}
-                            </span>
-                          ) : null}
+                              texto completo va en el detalle de la sesión, y no en un `title`:
+                              ese solo lo ve quien pasa el mouse. */}
+                          {aviso ? <span className="alumno__captura">{aviso.corto}</span> : null}
                           {/* «abandoned» es el intento que venció o se dejó sin
                               entregar. Va acá y no como una tercera lista: el
                               docente ya tiene dos donde mirar, y lo que cambia
@@ -166,9 +166,13 @@ export function ListaSesiones({ titulo, sesiones, total, conCuenta = true, cerra
                         type="button"
                         data-sesion={s.id}
                         onClick={() => onVerEventos(s)}
-                        aria-label={`Ver la sesión de ${nombreDeAlumno(s)}${
-                          s.intentos > 1 ? `, intento ${s.intento} de ${s.intentos}` : ""
-                        }`}
+                        // Con las marcas visibles de la fila, en el orden en que se ven, y nada del
+                        // análisis (tiene su columna). El prefijo no cambia: lo usan pruebas y guiones.
+                        aria-label={[
+                          `Ver la sesión de ${nombreDeAlumno(s)}`,
+                          ...(aviso ? [enMinuscula(aviso.corto)] : []),
+                          ...(renglon ? [renglon] : []),
+                        ].join(", ")}
                       >
                         Ver
                       </button>

@@ -35,7 +35,7 @@ import { ListaSesiones } from "../components/ListaSesiones";
 import { ResumenEvaluacion } from "../components/ResumenEvaluacion";
 import { AnalisisSesion } from "../components/AnalisisSesion";
 import { esperar } from "../test/fabricas";
-import { expectLenguajeLlano } from "../test/lenguaje";
+import { expectLenguajeLlano, MARCA_DE_CAPTURA } from "../test/lenguaje";
 import crudoDeLaLista from "../test/contrato/sesiones_con_resumen.json?raw";
 import crudoDelAnalisis from "../test/contrato/analisis_cerrado.json?raw";
 import crudoSinEvidencia from "../test/contrato/analisis_sin_evidencia.json?raw";
@@ -348,7 +348,7 @@ describe("El contrato con el backend (pendiente 16)", () => {
     expect(container.querySelectorAll(".resumen__tarjeta")).toHaveLength(7);
     expect(container.textContent).toContain("intento 2 de 2");
     // La marca de captura queda afuera: sus textos son del Sprint 3 y no entran en esta revisión.
-    expectLenguajeLlano(container, { excluir: ".alumno__captura" });
+    expectLenguajeLlano(container, MARCA_DE_CAPTURA);
   });
 
   it("el detalle de una sesión que no se pudo analizar muestra el motivo y no dibuja métricas", async () => {
@@ -380,6 +380,6 @@ describe("El contrato con el backend (pendiente 16)", () => {
     expect(claves).not.toContain("pasted_chars_ratio");
     // Ni el 0,29 ni el 0,41 de las proporciones, en ninguna forma, ni ningún porcentaje.
     expect(container.textContent).not.toMatch(/0[,.]29|0[,.]41|\b29\s?%|\b41\s?%|%/);
-    expectLenguajeLlano(container, { excluir: ".alumno__captura" });
+    expectLenguajeLlano(container, MARCA_DE_CAPTURA);
   });
 });

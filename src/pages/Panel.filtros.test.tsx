@@ -2,7 +2,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as sesionesService from "../services/sesionesService";
 import { conAnalisis, esperar, pagina, resumen, sesion, simularSesiones } from "../test/fabricas";
-import { expectLenguajeLlano } from "../test/lenguaje";
+import { expectLenguajeLlano, MARCA_DE_CAPTURA } from "../test/lenguaje";
 import { EXAMEN, direccion, entregadaHaceRato, ingresar, montar, rindiendo, ultimoPedido } from "../test/panel";
 
 /**
@@ -420,7 +420,7 @@ describe("HU04_T02 §4.1 (pendiente 10): los filtros de la lista de sesiones", (
     expect(screen.getByRole("option", { name: "Riesgo alto" })).toBeInTheDocument();
     expect(screen.queryByRole("option", { name: "Alto" })).toBeNull();
     expectLenguajeLlano(document.querySelector(".control")!);
-    for (const tabla of document.querySelectorAll(".lista")) expectLenguajeLlano(tabla, { excluir: ".alumno__captura" });
+    for (const tabla of document.querySelectorAll(".lista")) expectLenguajeLlano(tabla, MARCA_DE_CAPTURA);
   });
   it("abrir un enlace que ya trae un filtro no anuncia nada: el anuncio es solo por acción del docente", async () => {
     vi.spyOn(sesionesService, "traerSesiones").mockResolvedValue(pagina([rindiendo], 1));
