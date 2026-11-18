@@ -38,3 +38,11 @@ for (const ancho of [1280, 390]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(ancho);
   });
 }
+
+test("la bajada del panel dice «la hora exacta», como la tarjeta de muestra, y no «el minuto exacto»", async ({ page }) => {
+  await page.goto("/");
+  const seccion = page.locator("#panel");
+  await expect(seccion.getByText(/con la hora exacta en que pasaron/)).toBeVisible();
+  await expect(page.getByText(/minuto exacto/)).toHaveCount(0);
+  await expect(seccion.locator("figure.alerta")).toContainText(/A las \d{2}:\d{2}/);
+});

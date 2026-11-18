@@ -119,7 +119,7 @@ export function Landing() {
               <p className="rotulo">El panel</p>
               <h2 className="titulo">Todo junto, en una sola pantalla</h2>
               <p className="bajada">
-                Las sesiones que están rindiendo ahora, y las alertas con el minuto exacto en que
+                Las sesiones que están rindiendo ahora, y las alertas con la hora exacta en que
                 pasaron.
               </p>
             </div>
