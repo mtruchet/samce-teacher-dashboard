@@ -36,6 +36,9 @@ import { seSigueConsultando } from "../seguimiento";
 import { API_CONFIG } from "../config/api.config";
 import "./Panel.css";
 
+/** El aviso de una sesión de la dirección que no es de esta evaluación (QA1-8). */
+export const TEXTO_SESION_DESCARTADA = "Esa sesión no es de esta evaluación o ya no está disponible.";
+
 /**
  * El panel del docente.
  *
@@ -210,7 +213,9 @@ export function Panel() {
       // Los filtros se conservan mientras no cambie el examen (la miga del examen, la vuelta del
       // detalle, la corrección de la dirección). Otra evaluación abre sin filtros y con el orden
       // predeterminado: la elección no se guarda como preferencia.
-      setParametros(conservarFiltros(siguiente), { replace: reemplazar });
+      const direccion = conservarFiltros(siguiente);
+      setParametros(direccion, { replace: reemplazar });
+      return direccion.toString();
     },
     [setParametros, conservarFiltros]
   );
@@ -463,6 +468,19 @@ export function Panel() {
   // otro puede empujarla fuera de la página con un recuento que todavía no lo
   // cuenta. Recién con el tope del backend alcanzado se vuelve a la lista: ahí
   // ya no hay forma de traerla, y mostrarla quieta la dejaba congelada.
+  // La dirección que quedó al sacar de ella una sesión que no es de esta evaluación (de otro examen, inexistente o
+  // escrita a mano): mientras el docente siga ahí, un aviso sobre la lista dice por qué no se abrió. Con la
+  // próxima navegación (un filtro, una tarjeta, abrir una sesión) la dirección cambia y el aviso se va solo.
+  // Se guarda también qué sesión se sacó: hasta que la dirección corregida llega, la de antes sigue a la vista.
+  const [sesionDescartada, setSesionDescartada] = useState<{ sesion: string; en: string } | null>(null);
+  const direccionActual = parametros.toString();
+  if (
+    sesionDescartada &&
+    direccionActual !== sesionDescartada.en &&
+    sesionElegida !== sesionDescartada.sesion
+  ) {
+    setSesionDescartada(null);
+  }
   const buscandoSesion =
     datosAlDia && recibido && Boolean(sesionElegida) && !sesionDelExamen &&
     examenValido && !sesionesAjenas;
@@ -475,9 +493,13 @@ export function Panel() {
     if (quedanMas && paginaLlegada) {
       pedirOtraPagina();
     } else if (!quedanMas && (!recordada || paginas * SESIONES_POR_PAGINA >= SESIONES_TOPE)) {
-      irA({ curso: cursoElegido, examen: examenElegido }, true);
+      const en = irA({ curso: cursoElegido, examen: examenElegido }, true);
+      if (sesionElegida) setSesionDescartada({ sesion: sesionElegida, en });
     }
-  }, [buscandoSesion, cuantasCargadas, totalDeLaVista, paginas, recordada, pedirOtraPagina, irA, cursoElegido, examenElegido]);
+  }, [
+    buscandoSesion, cuantasCargadas, totalDeLaVista, paginas, recordada, pedirOtraPagina, irA, cursoElegido, examenElegido,
+    sesionElegida,
+  ]);
 
   // Qué pantalla toca. El escalón de cursos sólo existe en el panel general: si
   // se entró desde un curso, el propio enlace ya lo eligió.
@@ -626,6 +648,7 @@ export function Panel() {
   const finalizadas = delExamen.filter((s) => s.status !== "open");
   // La vista pedida no llegó y el canal está sin conexión: lo de abajo es otra vista, y el renglón del
   // resultado lo dice (QA1-2). Una vista guardada en memoria es la misma vista, con lo último que se supo.
+  const avisoDeSesion = sesionDescartada !== null && direccionActual === sesionDescartada.en;
   const vistaSinTraer = pendiente && enlace === "sin-conexion" && cargadas?.vista !== vistaDeLista;
 
   // La pantalla de escucha es para cuando no hay absolutamente nada que
@@ -786,6 +809,13 @@ export function Panel() {
                     no se dibuja), la barra y el renglón del resultado, que está siempre (vacío sin filtro) para
                     que la lámina mida lo mismo con o sin filtro. Cada tarjeta filtra con la misma función que la
                     barra. */}
+                {/* La sesión de la dirección no es de esta evaluación: se la sacó, y el aviso dice por qué no se
+                    abrió (QA1-8). Con el mismo aspecto que los demás avisos de página. */}
+                {avisoDeSesion ? (
+                  <p className="panel__vacio" role="status">
+                    {TEXTO_SESION_DESCARTADA}
+                  </p>
+                ) : null}
                 <section className="lamina control" aria-label="Resumen y filtros de la evaluación">
                   {cargadas?.resumen ? (
                     <ResumenEvaluacion resumen={cargadas.resumen} filtros={filtros} onFiltrar={filtrarDesdeElResumen} />
