@@ -163,7 +163,21 @@
   white-space: nowrap;
 }
 
+/* Los rótulos de cada dato en el diseño angosto («Duró 28 min», «Empezó 09:43», «sin duración»): con el
+   encabezado de columnas a la vista sobran, y no se ven. */
+.tabla__rotulo-angosto {
+  display: none;
+}
+
 @media (max-width: 760px) {
+  .tabla__rotulo-angosto {
+    display: inline;
+  }
+
+  .tabla__ancho {
+    display: none;
+  }
+
   /* La fila se apila: a la izquierda el alumno; a la derecha «Ver» y, debajo, la duración; abajo el análisis,
      alineado con el nombre, y a su derecha la hora de comienzo. Con la duración al lado del nombre, una
      duración larga («197 h 21 min») dejaba al alumno sin lugar y la marca de captura se salía de su celda.

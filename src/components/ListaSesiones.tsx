@@ -144,6 +144,9 @@ export function ListaSesiones({ titulo, sesiones, total, conCuenta = true, cerra
                       <IndicadorSesion sesion={s} />
                     </td>
                     <td className="tabla__der tabla__hora">
+                      {/* En el diseño angosto no se ven los rótulos de columna: cada dato lleva el suyo, corto y
+                          solo a la vista. El lector ya oye el de la columna. */}
+                      <span className="tabla__rotulo-angosto" aria-hidden="true">Empezó </span>
                       <span className="cifra">{comienzo(s.started_at)}</span>
                     </td>
                     <td className="tabla__der tabla__duracion">
@@ -153,11 +156,17 @@ export function ListaSesiones({ titulo, sesiones, total, conCuenta = true, cerra
                           rendir. La fila ya dice «sin entregar». */}
                       {s.status === "abandoned" ? (
                         <span className="cifra">
-                          <span aria-hidden="true">—</span>
+                          {/* En el diseño angosto el «—» quedaba suelto, sin rótulo que lo explique. */}
+                          <span className="tabla__ancho" aria-hidden="true">—</span>
+                          <span className="tabla__rotulo-angosto" aria-hidden="true">sin duración</span>
                           <span className="solo-lectores">duración desconocida</span>
                         </span>
                       ) : (
-                        <Transcurrido inicio={s.started_at} cierre={s.closed_at ?? null} />
+                        <Transcurrido
+                          inicio={s.started_at}
+                          cierre={s.closed_at ?? null}
+                          rotulo={s.status === "open" ? "Lleva" : "Duró"}
+                        />
                       )}
                     </td>
                     <td className="tabla__der tabla__eventos">

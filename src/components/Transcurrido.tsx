@@ -36,9 +36,14 @@ interface Props {
   inicio: string;
   /** Si la sesión ya cerró, el reloj se detiene ahí. */
   cierre?: string | null;
+  /**
+   * «Duró» o «Lleva»: el rótulo que se ve solo en el diseño angosto de la lista, donde no hay rótulos de columna
+   * (`.tabla__rotulo-angosto`). Con «recién» no va: «Lleva recién» no se dice.
+   */
+  rotulo?: string;
 }
 
-export function Transcurrido({ inicio, cierre }: Props) {
+export function Transcurrido({ inicio, cierre, rotulo }: Props) {
   const [ahora, setAhora] = useState(() => new Date());
 
   useEffect(() => {
@@ -53,5 +58,13 @@ export function Transcurrido({ inicio, cierre }: Props) {
   const desde = new Date(inicio);
   const hasta = cierre ? new Date(cierre) : ahora;
 
-  return <span className="cifra">{formatear(desde, hasta, Boolean(cierre))}</span>;
+  const texto = formatear(desde, hasta, Boolean(cierre));
+  return (
+    <>
+      {rotulo && texto !== "recién" ? (
+        <span className="tabla__rotulo-angosto" aria-hidden="true">{`${rotulo} `}</span>
+      ) : null}
+      <span className="cifra">{texto}</span>
+    </>
+  );
 }
