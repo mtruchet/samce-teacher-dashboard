@@ -45,6 +45,12 @@ describe("leerFiltros: la lectura de la dirección (pendiente 10)", () => {
     expect(leerFiltros(dir("q=%20%20%20")).q).toBeUndefined();
   });
 
+  it("los espacios seguidos y los tabuladores del medio quedan en uno solo (QA1-5)", () => {
+    expect(leerFiltros(dir("q=Sof%C3%ADa%20%20Herrera")).q).toBe("Sofía Herrera");
+    expect(leerFiltros(dir("q=Sof%C3%ADa%09Herrera")).q).toBe("Sofía Herrera");
+    expect(leerFiltros(dir("q=%09Sof%C3%ADa%20%09%20Herrera%20")).q).toBe("Sofía Herrera");
+  });
+
   it("corta la búsqueda en 100 letras, contadas como letras y no como unidades de código", () => {
     expect(leerFiltros(dir(`q=${"ñ".repeat(100)}`)).q).toBe("ñ".repeat(100));
     expect(leerFiltros(dir(`q=${"ñ".repeat(101)}`)).q).toBe("ñ".repeat(100));

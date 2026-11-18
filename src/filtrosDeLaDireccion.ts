@@ -48,9 +48,12 @@ function uno<T extends string>(valor: string | null | undefined, validos: readon
   return validos.find((v) => v === valor);
 }
 
-/** La búsqueda sin espacios en los bordes y cortada en 100 letras. Vacía, no hay búsqueda. */
+/**
+ * La búsqueda con los espacios seguidos (y los tabuladores) hechos uno solo, sin espacios en los bordes y cortada
+ * en 100 letras. Vacía, no hay búsqueda. «Sofía  Herrera» no encontraba a nadie: el nombre lleva un solo espacio.
+ */
 function busqueda(valor: string | null | undefined): string | undefined {
-  const recortada = Array.from((valor ?? "").trim()).slice(0, LARGO_MAXIMO_BUSQUEDA).join("").trim();
+  const recortada = Array.from((valor ?? "").replace(/\s+/g, " ").trim()).slice(0, LARGO_MAXIMO_BUSQUEDA).join("").trim();
   return recortada || undefined;
 }
 
