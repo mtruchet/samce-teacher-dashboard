@@ -83,6 +83,11 @@ describe("valorDeMetrica: las formas de las métricas (D5, pendiente 10)", () =>
     expect(choquesConLasListas(textos)).toEqual([]);
   });
 
+  it("el silencio más largo se nombra como en HU05_T02, y no como un alumno inactivo (D-DEL-5)", () => {
+    expect(metrica("silence_longest_s").rotulo).toBe("El mayor tiempo sin recibir datos del examen");
+    expect(METRICAS.map((m) => m.rotulo).join(" ")).not.toMatch(/sin registro de actividad/);
+  });
+
   it("de 0 a 4 horas, de medio en medio segundo, ninguna duración choca con las listas de las rondas", () => {
     const choques: string[] = [];
     for (let medios = 0; medios <= 4 * 3600 * 2; medios++) {

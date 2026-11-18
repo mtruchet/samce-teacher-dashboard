@@ -71,7 +71,9 @@ export const METRICAS: Metrica[] = [
   },
   { dimension: "Ritmo de respuesta", rotulo: "Tiempo típico por pregunta", clave: "question_time_median_s", formato: duracionEnPalabras },
   {
-    dimension: "Continuidad del registro", rotulo: "El mayor tiempo sin registro de actividad",
+    // «sin registro de actividad» se leía como un alumno quieto; es el rato en que no llegó nada. Es el literal de
+    // la decisión 9 y de HU05_T02 (D-DEL-5).
+    dimension: "Continuidad del registro", rotulo: "El mayor tiempo sin recibir datos del examen",
     clave: "silence_longest_s", formato: duracionEnPalabras,
   },
 ];
