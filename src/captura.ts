@@ -75,18 +75,20 @@ export function avisoDeCaptura(captura: Captura | undefined): AvisoDeCaptura | n
           "Una página del examen se abrió y la captura no llegó a arrancar, así que lo que el alumno hizo en esa página no quedó registrado. Puede deberse a una falla técnica o a un bloqueo del navegador.",
       };
     case "partial":
-      // Sin la cantidad: el número no le dice al docente qué faltó ni dónde, y el registro ya lo cuenta en la
-      // fila «Se perdió parte del registro».
+      // Sin la cantidad: el número no le dice al docente qué faltó ni dónde, y el registro ya lo cuenta. Con las
+      // mismas palabras que esa fila («Se perdió parte del registro»), para que se lean como el mismo hecho.
+      // Propuesta para PAN-02, pendiente del visto bueno de Facundo.
       return {
         corto: "Captura incompleta",
-        detalle:
-          "Una parte de lo que se registró en esta sesión no llegó a guardarse. Puede deberse a una falla técnica.",
+        detalle: "Se perdió parte del registro de esta sesión. Puede deberse a una falla técnica.",
       };
     default:
+      // Un estado que el panel no conoce: no sabe qué pasó, así que lo dice como posibilidad. Propuesta para
+      // PAN-02, pendiente del visto bueno de Facundo.
       return {
         corto: "Captura incompleta",
         detalle:
-          "Parte de la captura de esta sesión no funcionó como se esperaba. Puede deberse a una falla técnica.",
+          "Puede que parte de esta sesión no haya quedado registrada, por ejemplo por una falla técnica.",
       };
   }
 }

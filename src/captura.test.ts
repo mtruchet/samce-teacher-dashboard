@@ -46,12 +46,10 @@ describe("avisoDeCaptura", () => {
     expect(avisoDeCaptura({ state: "no_start" })!.detalle).toContain("no llegó a arrancar");
   });
 
-  it("eventos perdidos dicen que una parte no llegó a guardarse, sin la cantidad", () => {
+  it("eventos perdidos dicen que se perdió parte del registro, como la fila del registro, sin la cantidad", () => {
     const aviso = avisoDeCaptura({ state: "partial", dropped_events: 16, last_event_at: "2026-11-04T13:26:00Z" })!;
     expect(aviso.corto).toBe("Captura incompleta");
-    expect(aviso.detalle).toBe(
-      "Una parte de lo que se registró en esta sesión no llegó a guardarse. Puede deberse a una falla técnica."
-    );
+    expect(aviso.detalle).toBe("Se perdió parte del registro de esta sesión. Puede deberse a una falla técnica.");
     expect(aviso.detalle).not.toContain("16");
   });
 
@@ -61,8 +59,15 @@ describe("avisoDeCaptura", () => {
     expect(aviso).not.toBeNull();
     expect(aviso.corto).toBe("Captura incompleta");
     expect(aviso.detalle).toBe(
-      "Parte de la captura de esta sesión no funcionó como se esperaba. Puede deberse a una falla técnica."
+      "Puede que parte de esta sesión no haya quedado registrada, por ejemplo por una falla técnica."
     );
+  });
+
+  it("ningún detalle repite «captura» dos veces en un renglón", () => {
+    for (const state of [...CON_MARCA, DESCONOCIDO]) {
+      const { detalle } = avisoDeCaptura({ state, gap_minutes: 10, last_event_at: "2026-11-04T13:26:00Z" })!;
+      expect((detalle.match(/captura/gi) ?? []).length, state).toBeLessThan(2);
+    }
   });
 
   it("todos los estados salvo «ok» se marcan", () => {
