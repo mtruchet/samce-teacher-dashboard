@@ -36,13 +36,16 @@ y el nivel queda en la dirección (`/panel?curso=2&examen=25`), así el botón d
 volver del navegador funciona y recargar en medio de un examen no devuelve al
 principio.
 
-De cada alumno se muestra su nombre, que es lo que el docente reconoce, y debajo
-su número del aula virtual, que es el puente para buscarlo en el campus. El
+De cada alumno se muestra su nombre, que es lo que el docente reconoce. El
 nombre viaja cifrado desde el aula virtual y el panel no lo guarda: lo pide en
 cada consulta y vive sólo mientras la pantalla está abierta. Si la sesión es
-anterior a que el aula virtual empezara a mandarlo, la fila cae en el número, que
-alcanza para identificar a quien está rindiendo. Y si rindió más de una vez el
-mismo examen, aclara en cuál va, por orden de comienzo.
+anterior a que el aula virtual empezara a mandarlo, la fila dice «Alumno» con su
+número del aula virtual, que alcanza para identificar a quien está rindiendo. Y
+si rindió más de una vez el mismo examen, aclara en cuál va, por orden de
+comienzo. Un intento que venció o se dejó sin entregar lleva la marca «sin
+entregar», y una sesión cuya captura quedó incompleta, «Captura incompleta»,
+también si hubo un silencio a mitad del examen o perdió eventos en el camino, sin decir
+cuántos.
 
 Cada sesión dice también lo que se ve de su análisis, en la columna «Análisis»: su
 nivel de riesgo, que es el más alto entre los de sus alertas, con su marca y con
@@ -58,7 +61,9 @@ lista. Debajo, una barra permite filtrar por nivel de riesgo y por estado, busca
 al alumno por su nombre y ordenar por hora de inicio (lo predeterminado) o por
 nivel de riesgo. Con un filtro se lee cuántas sesiones lo cumplen sobre el total
 («16 de 245 sesiones») y un solo «Quitar filtros». Los filtros quedan en la
-dirección, así sobreviven a la actualización y al botón Atrás.
+dirección, así sobreviven a la actualización y al botón Atrás. El enlace sirve
+dentro de la misma pestaña o en una abierta desde el panel, no en otro navegador:
+la sesión del docente es de cada pestaña.
 
 Desde cada sesión se abre su detalle. Arriba va una ficha de una sola línea con
 lo que la lista no alcanza a decir: si entregó, qué intento es, qué día y a qué
@@ -71,7 +76,8 @@ El apartado **«Análisis de la sesión»** muestra lo que el análisis encontr�
   se analizó.», «Esta sesión no se pudo analizar.» o «El análisis no está
   disponible en este momento.». Cuenta las alertas y dice de qué tratan, pero
   nunca dice un nivel. Cuando una sesión no se pudo analizar, da el motivo y
-  aclara que eso no indica ningún problema en el examen.
+  aclara que eso no indica ningún problema en el examen. En un intento sin
+  entregar, aclara que se analizó lo que se registró hasta ese momento.
 - **Una tarjeta por alerta vigente**, con su nivel («Riesgo bajo», «Riesgo
   medio» o «Riesgo alto»), un medidor de tres segmentos que dice lo mismo en
   dibujo y su origen: «En toda la sesión» o «En un momento de la sesión». Debajo
@@ -98,7 +104,8 @@ control de acceso que el registro de eventos.
 
 El registro cuenta lo que pasó durante el intento: un evento por fila, con su
 hora, qué pasó y el detalle, del más reciente al más antiguo. El encabezado dice
-cuántos eventos hay y entre qué horas («194 eventos, de 09:28 a 09:42»), y las
+cuántos eventos hay y entre qué horas llegaron («194 eventos, de 09:28 a 09:42»,
+o «40 eventos, llegaron a las 03:50» si todo cae en el mismo minuto), y las
 filas están escritas en palabras de todos los días, sin abreviaturas ni términos
 técnicos («Movimiento del mouse», o «Volvió a la ventana del examen» con el
 detalle «45 segundos afuera»). Arriba de la tabla, **«Momentos para revisar»**
@@ -108,7 +115,8 @@ entero, de a tandas o con «Mostrar todos», y se lee igual en el teléfono. Se
 actualiza mientras el alumno rinde y unos minutos después de la entrega, porque
 lo último del intento llega con retraso. El registro cuenta y no juzga: no tiene
 nivel de riesgo, alertas ni orden por relevancia. La lista marca las sesiones
-cuya captura quedó incompleta, y el registro explica qué no quedó registrado.
+cuya captura quedó incompleta, y el detalle dice qué no quedó registrado, sin
+sugerir qué hacer.
 
 En ninguna pantalla aparece el índice de integridad, ni sus partes.
 
@@ -118,7 +126,11 @@ haya que activar nada.
 
 El panel vuelve a preguntar cada cinco segundos, y lo dice: el encabezado tiene
 una cuenta regresiva hasta el próximo dato. Una pantalla quieta sin esa señal no
-permite distinguir «no hay nadie rindiendo» de «se cortó el monitoreo».
+permite distinguir «no hay nadie rindiendo» de «se cortó el monitoreo». Si se
+corta la conexión, lo dice en pantalla y lo anuncia una vez a los lectores de
+pantalla, y otra vez cuando vuelve. Mientras el docente lee una sesión cerrada
+que ya no cambia, la lista de atrás se pide cada 30 segundos, y al volver a la
+lista se retoma la de cinco.
 
 ## Levantar en local
 
@@ -195,11 +207,13 @@ src/
   veredicto.ts      la frase de arriba del análisis
   evolucion.ts      los pasos de «Cómo cambió el riesgo»
   metricas.ts       los rótulos y los formatos de las métricas
+  cifras.ts         los números y las duraciones, en palabras o en la forma corta de la lista
+  niveles.ts        las listas únicas de niveles, estados y estados de captura
   filtrosDeLaDireccion.ts  los filtros de la lista, leídos y escritos en la dirección
   seguimiento.ts    hasta cuándo se sigue preguntando por una sesión cerrada
   secciones.ts      las secciones de la portada
   iconos.ts         los iconos, importados de a uno
-  test/             datos de prueba compartidos
+  test/             datos de prueba compartidos y, en contrato/, las respuestas que genera el backend
 scripts/            el enlace de prueba para entrar sin Moodle
 docs/               notas de diseño
 ```

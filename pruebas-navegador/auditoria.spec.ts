@@ -230,7 +230,7 @@ async function conMedidaDeTexto(page: Page): Promise<void> {
 
 type ConTexto = { __texto: (el: Element) => { izquierda: number; derecha: number } };
 
-test("VR1-01: a 1280 px, el texto de «Ver» termina donde su rótulo «Eventos»", async ({ page }) => {
+test("VR1-01: a 1280 px, el texto de «Ver» termina donde su rótulo «Detalle»", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: ALTO });
   await abrir(page, VISTAS.lista);
   await conMedidaDeTexto(page);

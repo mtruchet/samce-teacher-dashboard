@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ReactElement } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Arranque } from "./components/Arranque";
+import { LimiteDeError } from "./components/LimiteDeError";
 import { getStoredSession } from "./services/authService";
 
 /**
@@ -38,9 +39,11 @@ function App() {
           <Route
             path="/panel"
             element={
-              <RutaProtegida>
-                <Panel />
-              </RutaProtegida>
+              <LimiteDeError>
+                <RutaProtegida>
+                  <Panel />
+                </RutaProtegida>
+              </LimiteDeError>
             }
           />
           <Route path="*" element={<Navigate to="/" replace />} />

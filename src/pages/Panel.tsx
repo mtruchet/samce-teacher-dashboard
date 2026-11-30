@@ -36,6 +36,9 @@ import { seSigueConsultando } from "../seguimiento";
 import { API_CONFIG } from "../config/api.config";
 import "./Panel.css";
 
+/** El aviso de una sesión de la dirección que no es de esta evaluación (QA1-8). */
+export const TEXTO_SESION_DESCARTADA = "Esa sesión no es de esta evaluación o ya no está disponible.";
+
 /**
  * El panel del docente.
  *
@@ -152,7 +155,8 @@ export function Panel() {
   const sesionElegida = parametros.get("sesion");
 
   // Los filtros de la lista (HU04) también viven en la dirección: sobreviven a la actualización
-  // automática, al botón Atrás y a la vuelta por las migas, y un enlace copiado abre la misma vista.
+  // automática, al botón Atrás y a la vuelta por las migas. Un enlace copiado abre la misma vista solo
+  // en la misma pestaña o en una abierta desde el panel (ver `filtrosDeLaDireccion.ts`).
   const { filtros, claveFiltros, hayFiltro, aplicarFiltros, quitarFiltros, conservarFiltros } =
     useFiltrosDeLaDireccion();
   // Lo que de verdad se le pide al backend, como texto (ver `claveDelPedido`). Los filtros siguen en la
@@ -209,7 +213,9 @@ export function Panel() {
       // Los filtros se conservan mientras no cambie el examen (la miga del examen, la vuelta del
       // detalle, la corrección de la dirección). Otra evaluación abre sin filtros y con el orden
       // predeterminado: la elección no se guarda como preferencia.
-      setParametros(conservarFiltros(siguiente), { replace: reemplazar });
+      const direccion = conservarFiltros(siguiente);
+      setParametros(direccion, { replace: reemplazar });
+      return direccion.toString();
     },
     [setParametros, conservarFiltros]
   );
@@ -290,10 +296,10 @@ export function Panel() {
 
   // Las sesiones que hay en memoria no son del examen elegido: pasa al elegir
   // uno nuevo, hasta que el servidor contesta. Mostrarlas daba «no hay
-  // sesiones vigentes» en un examen con alumnos rindiendo.
+  // sesiones en curso» en un examen con alumnos rindiendo.
   const sesionesAjenas = Boolean(examenElegido) && cargadas?.examenId !== Number(examenElegido);
   // Recién elegido un examen que existe, sus sesiones todavía no llegaron: sin
-  // esto se ve un instante «no hay sesiones vigentes» que no es cierto.
+  // esto se ve un instante «no hay sesiones en curso» que no es cierto.
   const esperandoSesiones =
     datosAlDia && sesionesAjenas && examenes.some((e) => String(e.id) === examenElegido);
   const examenDelCurso = examenes.find(
@@ -452,6 +458,20 @@ export function Panel() {
       : undefined;
   const sesionMostrada = sesionDelExamen ?? recordada;
 
+  // La dirección que quedó al sacar de ella una sesión que no es de esta evaluación (de otro examen, inexistente o
+  // escrita a mano): mientras el docente siga ahí, un aviso sobre la lista dice por qué no se abrió. Con la
+  // próxima navegación (un filtro, una tarjeta, abrir una sesión) la dirección cambia y el aviso se va solo.
+  // Se guarda también qué sesión se sacó: hasta que la dirección corregida llega, la de antes sigue a la vista.
+  const [sesionDescartada, setSesionDescartada] = useState<{ sesion: string; en: string } | null>(null);
+  const direccionActual = parametros.toString();
+  if (
+    sesionDescartada &&
+    direccionActual !== sesionDescartada.en &&
+    sesionElegida !== sesionDescartada.sesion
+  ) {
+    setSesionDescartada(null);
+  }
+
   // Si la sesión elegida no está entre las cargadas, se piden más páginas hasta
   // encontrarla. Si con todas cargadas no aparece y nunca se la vio, se saca de
   // la dirección: quedaba colgada y, cuando «Ver más» la traía, la pantalla
@@ -474,9 +494,13 @@ export function Panel() {
     if (quedanMas && paginaLlegada) {
       pedirOtraPagina();
     } else if (!quedanMas && (!recordada || paginas * SESIONES_POR_PAGINA >= SESIONES_TOPE)) {
-      irA({ curso: cursoElegido, examen: examenElegido }, true);
+      const en = irA({ curso: cursoElegido, examen: examenElegido }, true);
+      if (sesionElegida) setSesionDescartada({ sesion: sesionElegida, en });
     }
-  }, [buscandoSesion, cuantasCargadas, totalDeLaVista, paginas, recordada, pedirOtraPagina, irA, cursoElegido, examenElegido]);
+  }, [
+    buscandoSesion, cuantasCargadas, totalDeLaVista, paginas, recordada, pedirOtraPagina, irA, cursoElegido, examenElegido,
+    sesionElegida,
+  ]);
 
   // Qué pantalla toca. El escalón de cursos sólo existe en el panel general: si
   // se entró desde un curso, el propio enlace ya lo eligió.
@@ -623,6 +647,10 @@ export function Panel() {
   // También mientras la búsqueda espera que el docente deje de escribir: el campo ya dice otra cosa.
   const pendiente = nivel === "sesiones" && recibido && !sesionesAjenas && (!alDia || busquedaEnEspera);
   const finalizadas = delExamen.filter((s) => s.status !== "open");
+  // La vista pedida no llegó y el canal está sin conexión: lo de abajo es otra vista, y el renglón del
+  // resultado lo dice (QA1-2). Una vista guardada en memoria es la misma vista, con lo último que se supo.
+  const avisoDeSesion = sesionDescartada !== null && direccionActual === sesionDescartada.en;
+  const vistaSinTraer = pendiente && enlace === "sin-conexion" && cargadas?.vista !== vistaDeLista;
 
   // La pantalla de escucha es para cuando no hay absolutamente nada que
   // recorrer. Con fichas para elegir, aunque estén en cero, el docente tiene
@@ -768,12 +796,27 @@ export function Panel() {
                     la de la respuesta que se está mostrando y no la de la dirección: con la de
                     la dirección, al quitar un filtro se memorizaba la lista vieja con la clave
                     nueva y la respuesta sin filtro anunciaba como nuevas las alertas que el
-                    filtro ocultaba (HU04_T02, P14). */}
-                <AvisoAlertas sesiones={delExamen} clave={cargadas?.vista ?? ""} />
+                    filtro ocultaba (HU04_T02, P14). Mientras lo que se dibuja no está al día (la
+                    lista guardada de una vista ya vista, o la respuesta de la vista anterior), la
+                    clave lleva la marca «memoria|»: al quitar un filtro o al volver al examen, la
+                    lista guardada se memoriza, y la primera respuesta nueva cambia la clave y
+                    también solo se memoriza, sin anunciar lo que cambió mientras el docente no
+                    miraba esa vista (HU03_T02 §3.4). */}
+                <AvisoAlertas
+                  sesiones={delExamen}
+                  clave={alDia ? (cargadas?.vista ?? "") : `memoria|${cargadas?.vista ?? ""}`}
+                />
                 {/* Una sola lámina de control: el resumen de la evaluación (con un backend sin el resumen
                     no se dibuja), la barra y el renglón del resultado, que está siempre (vacío sin filtro) para
                     que la lámina mida lo mismo con o sin filtro. Cada tarjeta filtra con la misma función que la
                     barra. */}
+                {/* La sesión de la dirección no es de esta evaluación: se la sacó, y el aviso dice por qué no se
+                    abrió (QA1-8). Con el mismo aspecto que los demás avisos de página. */}
+                {avisoDeSesion ? (
+                  <p className="panel__vacio" role="status">
+                    {TEXTO_SESION_DESCARTADA}
+                  </p>
+                ) : null}
                 <section className="lamina control" aria-label="Resumen y filtros de la evaluación">
                   {cargadas?.resumen ? (
                     <ResumenEvaluacion resumen={cargadas.resumen} filtros={filtros} onFiltrar={filtrarDesdeElResumen} />
@@ -789,6 +832,7 @@ export function Panel() {
                     conFiltro={conFiltro}
                     cuantas={cuantasDelFiltro}
                     deCuantas={totalDeLaEvaluacion}
+                    sinTraer={vistaSinTraer}
                     onQuitar={quitar}
                   />
                   <AnuncioVivo aviso={anuncioFiltro} etiqueta="Resultado del filtro" />

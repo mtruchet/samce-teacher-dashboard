@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { NIVELES } from "../lenguajeAlerta";
-import type { NivelDeRiesgo } from "../niveles";
+import { ESTADOS_SIN_ALERTAS, NIVELES } from "../lenguajeAlerta";
+import { NIVELES_DE_RIESGO, type NivelDeRiesgo } from "../niveles";
 import { MedidorNivel } from "./MedidorNivel";
 import "./RotuloNivel.css";
 
@@ -23,10 +23,13 @@ export function RotuloNivel({
   /** Para que otro elemento lo use de descripción (aria-describedby). */
   id?: string;
 }) {
+  // Un nivel que el panel no conoce no tiene palabra ni segmentos: se dice que el análisis no está disponible,
+  // sin medidor ni tono, en lugar de un rótulo vacío.
+  const conocido = NIVELES_DE_RIESGO.includes(nivel);
   return (
-    <span className="rotulo-nivel" data-nivel={nivel} id={id}>
-      <MedidorNivel nivel={nivel} />
-      <span className="rotulo-nivel__nivel">{NIVELES[nivel]}</span>
+    <span className="rotulo-nivel" data-nivel={conocido ? nivel : undefined} id={id}>
+      {conocido ? <MedidorNivel nivel={nivel} /> : null}
+      <span className="rotulo-nivel__nivel">{conocido ? NIVELES[nivel] : ESTADOS_SIN_ALERTAS.unavailable}</span>
       {complemento ? (
         <>
           {" "}

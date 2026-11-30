@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { METRICAS, duracionDeMetrica, letras, tecleo, valorDeMetrica, type Metrica } from "./metricas";
+import { duracionEnPalabras } from "./cifras";
+import { METRICAS, letras, tecleo, valorDeMetrica, type Metrica } from "./metricas";
 import { metricasDelCierre } from "./test/fabricas";
 import { choquesConLasListas } from "./test/lenguaje";
 
@@ -22,7 +23,7 @@ describe("valorDeMetrica: las formas de las métricas (D5, pendiente 10)", () =>
       [7260, "2 horas y un minuto"],
       [9000, "2 horas y 30 minutos"],
     ];
-    for (const [segundos, texto] of tabla) expect(duracionDeMetrica(segundos)).toBe(texto);
+    for (const [segundos, texto] of tabla) expect(duracionEnPalabras(segundos)).toBe(texto);
   });
 
   it("el tecleo se redondea primero a un decimal", () => {
@@ -82,10 +83,15 @@ describe("valorDeMetrica: las formas de las métricas (D5, pendiente 10)", () =>
     expect(choquesConLasListas(textos)).toEqual([]);
   });
 
+  it("el silencio más largo se nombra como en HU05_T02, y no como un alumno inactivo (D-DEL-5)", () => {
+    expect(metrica("silence_longest_s").rotulo).toBe("El mayor tiempo sin recibir datos del examen");
+    expect(METRICAS.map((m) => m.rotulo).join(" ")).not.toMatch(/sin registro de actividad/);
+  });
+
   it("de 0 a 4 horas, de medio en medio segundo, ninguna duración choca con las listas de las rondas", () => {
     const choques: string[] = [];
     for (let medios = 0; medios <= 4 * 3600 * 2; medios++) {
-      const texto = duracionDeMetrica(medios / 2);
+      const texto = duracionEnPalabras(medios / 2);
       if (/\b1 (segundo|minuto|hora)\b/.test(texto)) choques.push(texto);
       choques.push(...choquesConLasListas([texto]));
     }

@@ -85,6 +85,34 @@ describe("las hojas de estilo", () => {
     expect(buscar(/font-weight\s*:\s*(700|bold)\b/).filter(delPanel)).toEqual([]);
   });
 
+  it("el 500 queda para la barra, el botón secundario y las piezas de la portada que ya lo usan (FE1-3)", () => {
+    // Dos pesos en el panel, 400 y 600 (docs/sistema-visual.md, «Escala»). El aviso del pulso usaba 500 y se
+    // leía como un tercer peso al lado de los textos del panel.
+    const HOJAS_CON_500 = [
+      "./components/BarraPanel.css",
+      "./pages/Landing.css",
+      "./components/Cabecera.css",
+      "./components/Cadena.css",
+      "./components/EntradaMoodle.css",
+      "./components/MuestraAlerta.css",
+      "./components/TresCapas.css",
+      "./components/Pie.css",
+    ];
+    // En las piezas comunes: el botón secundario del panel y el rótulo y el botón de la portada.
+    const REGLAS_COMUNES_CON_500 = [".boton-secundario", ".rotulo", ".boton"];
+    const hallados: string[] = [];
+    for (const [hoja, css] of Object.entries(HOJAS)) {
+      if (HOJAS_CON_500.includes(hoja)) continue;
+      for (const [, selector, cuerpo] of sinComentarios(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        if (!/font-weight\s*:\s*500(?!\d)/.test(cuerpo)) continue;
+        const nombre = selector.trim();
+        if (hoja === "./styles/base.css" && REGLAS_COMUNES_CON_500.includes(nombre)) continue;
+        hallados.push(`${hoja}: ${nombre}`);
+      }
+    }
+    expect(hallados).toEqual([]);
+  });
+
   it("nadie apaga el contorno del foco", () => {
     expect(buscar(/outline\s*:\s*(none|0)\b/)).toEqual([]);
   });

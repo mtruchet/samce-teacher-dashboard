@@ -62,6 +62,8 @@
 
 .tabla tbody tr {
   transition: background var(--mov-estado) var(--curva);
+  /* Toda la fila abre la sesión con el mouse; «Ver» sigue siendo el control del teclado. */
+  cursor: pointer;
 }
 
 .tabla tbody tr:hover {
@@ -163,7 +165,21 @@
   white-space: nowrap;
 }
 
+/* Los rótulos de cada dato en el diseño angosto («Duró 28 min», «Empezó 09:43», «sin duración»): con el
+   encabezado de columnas a la vista sobran, y no se ven. */
+.tabla__rotulo-angosto {
+  display: none;
+}
+
 @media (max-width: 760px) {
+  .tabla__rotulo-angosto {
+    display: inline;
+  }
+
+  .tabla__ancho {
+    display: none;
+  }
+
   /* La fila se apila: a la izquierda el alumno; a la derecha «Ver» y, debajo, la duración; abajo el análisis,
      alineado con el nombre, y a su derecha la hora de comienzo. Con la duración al lado del nombre, una
      duración larga («197 h 21 min») dejaba al alumno sin lugar y la marca de captura se salía de su celda.
@@ -290,5 +306,13 @@
   .tabla td.tabla__duracion {
     padding-left: calc(var(--e3) + 16px + var(--e3));
     text-align: left;
+  }
+}
+
+/* Con el dedo, el «Ver» de cada fila mide 44 px de alto (DOC2-1): es el control que más se toca de la lista.
+   Con mouse la fila conserva su alto. */
+@media (pointer: coarse) {
+  .tabla td.tabla__eventos .boton-texto {
+    min-height: 44px;
   }
 }

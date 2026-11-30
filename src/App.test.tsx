@@ -469,6 +469,30 @@ describe("Enrutado y acceso", () => {
     expect(within(filaAna).queryByText("Captura incompleta")).not.toBeInTheDocument();
   });
 
+  it("marca también la sesión con eventos perdidos, sin la cantidad", async () => {
+    guardarSesion();
+    vi.spyOn(sesionesService, "traerExamenes").mockResolvedValue([
+      { id: 1, moodle_course_id: 2, moodle_quiz_id: 1, name: "Primer Parcial", created_at: "2026-08-26T14:00:00Z", open_sessions: 0, closed_sessions: 1, abandoned_sessions: 0 },
+    ]);
+    simularSesiones([
+      {
+        id: 3, moodle_attempt_id: 7003, moodle_user_id: 43, student_name: "Carla Díaz", status: "closed",
+        started_at: "2026-08-26T14:00:00Z", closed_at: "2026-08-26T14:40:00Z",
+        capture: { state: "partial", dropped_events: 16, last_event_at: "2026-08-26T14:39:30Z" },
+      },
+    ]);
+    window.history.pushState({}, "", "/panel?examen=1");
+
+    render(<App />);
+
+    const fila = (await screen.findByText("Carla Díaz")).closest("tr")!;
+    const marca = within(fila).getByText("Captura incompleta");
+    // Sin title: el texto completo está en el detalle. El botón «Ver» suma la marca a su nombre.
+    expect(marca).not.toHaveAttribute("title");
+    expect(within(fila).getByRole("button", { name: "Ver la sesión de Carla Díaz, captura incompleta" })).toBeInTheDocument();
+    expect(fila.textContent).not.toContain("16");
+  });
+
   it("no ofrece «Ver más» si entraron todas", async () => {
     guardarSesion();
     vi.spyOn(sesionesService, "traerExamenes").mockResolvedValue([

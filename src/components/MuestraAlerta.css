@@ -57,69 +57,11 @@
   padding: var(--e6);
 }
 
-.alerta__encabezado {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--e4);
-  margin-bottom: var(--e3);
-}
-
 .alerta__alumno {
+  margin-bottom: var(--e4);
   font-size: 16px;
   font-weight: 600;
   letter-spacing: var(--track-titulo);
-}
-
-.alerta__momento {
-  font-size: 12px;
-  color: var(--tinta-suave);
-  white-space: nowrap;
-}
-
-.alerta__explicacion {
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--tinta-media);
-  margin-bottom: var(--e4);
-}
-
-.alerta__evidencia {
-  display: flex;
-  flex-direction: column;
-  gap: var(--e1);
-  padding: var(--e3);
-  border-radius: max(0px, calc(var(--radio-lamina) - var(--e3)));
-  background: var(--sup-2);
-  margin-bottom: var(--e3);
-}
-
-.alerta__evidencia li {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--e4);
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--tinta-suave);
-}
-
-/* El rótulo cede espacio; la cifra nunca se parte en dos renglones. */
-.alerta__evidencia li > span:first-child {
-  min-width: 0;
-}
-
-.alerta__dato {
-  flex: none;
-  color: var(--tinta-media);
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.alerta__contexto-nota {
-  font-size: 12px;
-  color: var(--tinta-suave);
-  font-style: italic;
 }
 
 @media (max-width: 960px) {

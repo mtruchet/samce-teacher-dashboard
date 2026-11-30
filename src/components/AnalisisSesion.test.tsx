@@ -125,7 +125,7 @@ describe("AnalisisSesion", () => {
     // Ronda 3: «Hay 2 alertas» con el mismo pegado nombrado en las dos se leía como el mismo hecho cobrado dos veces.
     expect(within(veredicto()).getByText("Hay 2 alertas para revisar.")).toBeInTheDocument();
     expect(Array.from(veredicto().querySelectorAll(".veredicto__bajada")).map((b) => b.textContent)).toEqual([
-      "Una es sobre toda la sesión y la otra, sobre un momento puntual.",
+      "Una es sobre toda la sesión y la otra, sobre un momento de la sesión.",
     ]);
   });
 
@@ -164,7 +164,7 @@ describe("AnalisisSesion", () => {
   it("con una sola alerta, en singular", async () => {
     await mostrar(analisis({ alerts: [alerta({ level: "high", explanation: MODELO_454 })] }));
 
-    expect(veredicto()).toHaveTextContent(/^Hay 1 alerta para revisar\.$/);
+    expect(veredicto()).toHaveTextContent(/^Hay una alerta para revisar\.$/);
   });
 
   it("sin evidencia y sin alertas (457): el motivo del motor tal cual y dónde mirar, sin desplegable", async () => {
@@ -203,7 +203,7 @@ describe("AnalisisSesion", () => {
     }));
 
     const bajadas = Array.from(veredicto().querySelectorAll(".veredicto__bajada")).map((b) => b.textContent);
-    expect(within(veredicto()).getByText("Hay 1 alerta para revisar.")).toBeInTheDocument();
+    expect(within(veredicto()).getByText("Hay una alerta para revisar.")).toBeInTheDocument();
     expect(bajadas).toEqual([
       "La sesión completa no se pudo analizar, pero hubo un momento que conviene mirar.", SIN_EVIDENCIA_457,
     ]);
@@ -225,7 +225,7 @@ describe("AnalisisSesion", () => {
       alerts: [alerta({ origin: "event", level: "low", explanation: EVENTO_453 })],
     }));
 
-    expect(within(veredicto()).getByText("Hay 1 alerta para revisar.")).toBeInTheDocument();
+    expect(within(veredicto()).getByText("Hay una alerta para revisar.")).toBeInTheDocument();
     expect(
       within(veredicto()).getByText("El análisis de la sesión completa no está disponible en este momento.")
     ).toBeInTheDocument();
@@ -624,6 +624,37 @@ describe("AnalisisSesion", () => {
     await esperar(sesionesService.CADENCIA_MS);
 
     expect(traer.mock.calls.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("PAN-09: una sesión que el backend cierra sola pregunta una vez más y para; si el cálculo del cierre no estaba, se ve al reabrir", async () => {
+    // El cierre automático deja closed_at en el comienzo más el límite, horas atrás: para el panel es una sesión
+    // «entregada hace mucho». Es una carrera: si el cálculo del cierre ya está guardado cuando llega esa última
+    // consulta, se ve enseguida (así pasó en el entorno de cierre, con el motor contestando en un segundo); si
+    // todavía no está, el detalle abierto se queda con el análisis en curso hasta que el docente lo vuelve a abrir.
+    const enCurso = analisis({ metrics: null });
+    const delCierre = analisis({ metrics: metricasDelCierre(), calculated_at: "2026-10-23T15:00:00.000Z" });
+    const traer = vi.spyOn(sesionesService, "traerAnalisis").mockResolvedValue(enCurso);
+    const abierta = sesionNumerada({ status: "open" });
+    const { rerender, unmount } = render(<AnalisisSesion sesion={abierta} onVencida={nada} />);
+    await esperar();
+    await esperar(sesionesService.CADENCIA_MS);
+    const antesDelCierre = traer.mock.calls.length;
+
+    const vencida = sesionNumerada({ status: "abandoned", closed_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString() });
+    rerender(<AnalisisSesion sesion={vencida} onVencida={nada} />);
+    await esperar();
+    traer.mockResolvedValue(delCierre);
+    await esperar(60_000);
+
+    expect(traer).toHaveBeenCalledTimes(antesDelCierre + 1);
+    expect(document.querySelectorAll(".metricas__metrica")).toHaveLength(0);
+
+    unmount();
+    render(<AnalisisSesion sesion={vencida} onVencida={nada} />);
+    await esperar();
+
+    expect(traer).toHaveBeenCalledTimes(antesDelCierre + 2);
+    expect(document.querySelectorAll(".metricas__metrica")).toHaveLength(6);
   });
 
   it("si falla la primera consulta no dice que no hay alertas", async () => {

@@ -13,6 +13,14 @@ export type NivelDeRiesgo = (typeof NIVELES_DE_RIESGO)[number];
  */
 export const ESTADOS_FILTRO = ["open", "finished"] as const;
 export type EstadoDelFiltro = (typeof ESTADOS_FILTRO)[number];
+/**
+ * Los estados de la captura de una sesión, con los nombres del backend (capture/state.go). Es el único lugar donde
+ * están: el tipo, la revisión del contrato y las pruebas de los avisos salen de acá. Un estado que no esté en esta
+ * lista igual se marca en el panel (ver `captura.ts`).
+ */
+export const ESTADOS_DE_CAPTURA = ["ok", "none", "gap", "js_disabled", "no_start", "partial"] as const;
+export type EstadoDeCaptura = (typeof ESTADOS_DE_CAPTURA)[number];
+
 /** Los estados del análisis de las sesiones sin alertas. Solo los escriben las tarjetas del resumen. */
 export const ANALISIS_FILTRO = ["no_alerts", "not_analyzed", "insufficient_evidence", "unavailable"] as const;
 export type AnalisisDelFiltro = (typeof ANALISIS_FILTRO)[number];

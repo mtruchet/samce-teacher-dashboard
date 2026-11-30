@@ -38,3 +38,10 @@
 .control__cifra-molde {
   visibility: hidden;
 }
+
+/* Con el dedo, «Quitar filtros» mide 44 px de alto. Con mouse el renglón conserva su alto. */
+@media (pointer: coarse) {
+  .control__resultado .boton-texto {
+    min-height: 44px;
+  }
+}

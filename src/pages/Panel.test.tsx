@@ -1,8 +1,8 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as sesionesService from "../services/sesionesService";
-import { esperar, evento, pagina, simularSesiones } from "../test/fabricas";
-import { EXAMEN, entregadaHaceRato, ingresar, montar, rindiendo } from "../test/panel";
+import { esperar, evento, pagina, resumen, simularSesiones } from "../test/fabricas";
+import { EXAMEN, direccion, entregadaHaceRato, ingresar, montar, rindiendo } from "../test/panel";
 
 /**
  * El panel montado solo, con relojes falsos: el pulso de la cabecera en el
@@ -182,13 +182,14 @@ describe("El pulso del panel en el registro de un intento", () => {
     expect(screen.getByText(EN_VIVO)).toBeInTheDocument();
 
     await esperar(5000);
-    expect(screen.getByText(/No se pudo actualizar el registro/)).toBeInTheDocument();
+    // Sin ninguna fila, el aviso del registro dice que no se pudo traer (no hay «lo último que llegó»).
+    expect(screen.getByText(/No se pudo traer el registro de eventos/)).toBeInTheDocument();
     expect(screen.getByText(SIN_CONEXION)).toBeInTheDocument();
     expect(screen.queryByText(EN_VIVO)).not.toBeInTheDocument();
 
     // Cuando el registro vuelve a contestar, el pulso vuelve con él.
     await esperar(5000);
-    expect(screen.queryByText(/No se pudo actualizar el registro/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/No se pudo (actualizar|traer) el registro/)).not.toBeInTheDocument();
     expect(screen.getByText(EN_VIVO)).toBeInTheDocument();
   });
 
@@ -326,5 +327,71 @@ describe("Los dos pedidos de la lista salen a la vez", () => {
     await esperar();
     expect(screen.queryByText(SIN_CONEXION)).toBeNull();
     expect(screen.queryByRole("heading", { level: 1, name: "Primer Parcial" })).toBeNull();
+  });
+});
+
+describe("Una sesión de la dirección que no es de esta evaluación (QA1-8)", () => {
+  const AVISO = "Esa sesión no es de esta evaluación o ya no está disponible.";
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    ingresar();
+    vi.spyOn(sesionesService, "traerExamenes").mockResolvedValue([EXAMEN]);
+    vi.spyOn(sesionesService, "traerSesiones").mockResolvedValue(
+      pagina([entregadaHaceRato(), rindiendo], 2, resumen({ total: 2, no_alerts: 2 }))
+    );
+    vi.spyOn(sesionesService, "traerEventos").mockResolvedValue([]);
+    vi.spyOn(sesionesService, "traerAnalisis").mockResolvedValue({
+      state: "not_analyzed", reason: null, calculated_at: null, alerts: [],
+    });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it.each(["999999", "abc", "763"])("con sesion=%s muestra el aviso sobre la lista y la saca de la dirección", async (id) => {
+    montar(`/panel?examen=1&sesion=${id}`);
+    await esperar();
+    await esperar();
+    expect(screen.getByText(AVISO)).toBeInTheDocument();
+    expect(direccion().get("sesion")).toBeNull();
+    expect(direccion().get("examen")).toBe("1");
+    expect(screen.getByRole("heading", { name: "Resumen de la evaluación" })).toBeInTheDocument();
+  });
+
+  it("el aviso se va al tocar una tarjeta del resumen", async () => {
+    montar("/panel?examen=1&sesion=999999");
+    await esperar();
+    await esperar();
+    expect(screen.getByText(AVISO)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Sin alertas/ }));
+    await esperar();
+    expect(screen.queryByText(AVISO)).toBeNull();
+    // Y no vuelve con la actualización automática.
+    await esperar(sesionesService.CADENCIA_MS);
+    expect(screen.queryByText(AVISO)).toBeNull();
+  });
+
+  it("el aviso se va al abrir una sesión, y no vuelve al volver a la lista", async () => {
+    montar("/panel?examen=1&sesion=abc");
+    await esperar();
+    await esperar();
+    fireEvent.click(document.querySelector<HTMLButtonElement>('button[data-sesion="6"]')!);
+    await esperar();
+    expect(screen.getByRole("heading", { level: 1, name: "Bruno Pérez" })).toBeInTheDocument();
+    expect(screen.queryByText(AVISO)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Primer Parcial" }));
+    await esperar();
+    expect(screen.queryByText(AVISO)).toBeNull();
+  });
+
+  it("una sesión válida no lo muestra", async () => {
+    montar("/panel?examen=1&sesion=5");
+    await esperar();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Ana Gómez");
+    expect(screen.queryByText(AVISO)).toBeNull();
+    expect(direccion().get("sesion")).toBe("5");
   });
 });

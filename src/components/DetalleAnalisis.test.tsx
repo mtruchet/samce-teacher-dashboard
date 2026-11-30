@@ -111,7 +111,10 @@ describe("HU05_T02 (pendiente 10): Historial de alertas", () => {
         alertas={[alerta({ explanation: "Otra peor." }), alerta({ origin: "event" })]}
       />
     );
-    expect(screen.getAllByText(/el recorrido anterior de cada alerta no quedó registrado/)).toHaveLength(1);
+    expect(
+      screen.getAllByText("Esta sesión es anterior al historial: de cada alerta quedó solo su último análisis.")
+    ).toHaveLength(1);
+    expect(container).not.toHaveTextContent(/rendida antes de que se guardara/);
     expect(screen.getByText(/reemplazó esta explicación/)).toBeInTheDocument();
     // Lo escribe el panel: no tiene la forma de las notas del motor (sin el ícono de información).
     const aviso = screen.getByText(D6);
@@ -301,7 +304,7 @@ describe("HU05_T02 (pendiente 10): Cómo cambió el riesgo", () => {
     }
   });
 
-  it("con una copiada y una alerta vigente sin entradas: sin registro de esa parte, y el otro origen aparte", () => {
+  it("con una copiada y una alerta vigente sin entradas: el recorrido anterior no quedó guardado, y el otro origen aparte", () => {
     const { container } = render(
       <EvolucionRiesgo
         historial={[entrada({ carried_over: true })]}
@@ -310,7 +313,9 @@ describe("HU05_T02 (pendiente 10): Cómo cambió el riesgo", () => {
       />
     );
     const pasos = [...container.querySelectorAll(".pasos .paso")].map((p) => p.textContent);
-    expect(pasos[0]).toBe("Desde el inicio: sin registro de esta parte del examen");
+    // Habla del análisis: «registro» queda para los eventos.
+    expect(pasos[0]).toBe("Desde el inicio: el recorrido anterior no quedó guardado");
+    expect(container).not.toHaveTextContent(/sin registro de esta parte/);
     expect(pasos[1]).toMatch(/Riesgo bajo$/);
     expect(screen.getByText("En un momento de la sesión: riesgo alto, sin registro de cuándo llegó a ese nivel.")).toBeInTheDocument();
     expectLenguajeLlano(container);

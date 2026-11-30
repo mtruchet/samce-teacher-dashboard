@@ -1,4 +1,4 @@
-import { duracion } from "./cifras";
+import { duracionCompacta } from "./cifras";
 import { fechaCorta, horaCorta } from "./eventos";
 import type { Captura } from "./services/sesionesService";
 
@@ -12,6 +12,12 @@ import type { Captura } from "./services/sesionesService";
  * no está.
  */
 
+/**
+ * El detalle de un estado que el panel no conoce, o de uno que llegó sin los datos para contarlo: no sabe qué
+ * pasó, así que lo dice como posibilidad.
+ */
+const DETALLE_DESCONOCIDO = "Puede que parte de esta sesión no haya quedado registrada, por ejemplo por una falla técnica.";
+
 export interface AvisoDeCaptura {
   /** Lo que dice la marca en la lista de sesiones. */
   corto: string;
@@ -19,9 +25,16 @@ export interface AvisoDeCaptura {
   detalle: string;
 }
 
-/** null cuando la captura estuvo bien: no hay nada que marcar. */
+/**
+ * null cuando la captura estuvo bien, o el backend no informó nada: no hay nada que marcar. Cualquier otro
+ * estado se marca, también uno que el panel todavía no conoce: callar ahí era mostrar como completa una captura
+ * que el backend dice que no lo fue.
+ */
 export function avisoDeCaptura(captura: Captura | undefined): AvisoDeCaptura | null {
-  switch (captura?.state) {
+  if (!captura) return null;
+  switch (captura.state) {
+    case "ok":
+      return null;
     case "none":
       return {
         corto: "Captura incompleta",
@@ -30,11 +43,14 @@ export function avisoDeCaptura(captura: Captura | undefined): AvisoDeCaptura | n
       };
     case "gap": {
       const minutos = captura.gap_minutes ?? 0;
+      // Sin cuánto duró, no hay rango que contar: «entre las 09:42 y las 09:42 (0 minutos)» no dice nada.
+      if (!(minutos > 0)) return { corto: "Captura incompleta", detalle: DETALLE_DESCONOCIDO };
       // Cuánto duró, escrito como en el resto del panel: bajo la hora en minutos («15 minutos»); desde la hora,
       // como la columna «Transcurrido» de la lista («220 h 45 min»), y no «13245 minutos».
-      const cuanto = minutos < 60 ? `${minutos} minutos` : duracion(minutos);
+      const cuanto = minutos < 60 ? `${minutos} minutos` : duracionCompacta(minutos);
       const desde = captura.last_event_at ? Date.parse(captura.last_event_at) : NaN;
-      let rango = `durante ${cuanto}`;
+      // La duración se dice una sola vez, al principio; el rango, si se sabe desde cuándo, va entre comas.
+      let rango = "";
       if (!Number.isNaN(desde)) {
         const inicio = captura.last_event_at!;
         const fin = new Date(desde + minutos * 60_000).toISOString();
@@ -42,12 +58,13 @@ export function avisoDeCaptura(captura: Captura | undefined): AvisoDeCaptura | n
         // solo las horas, la del final quedaba en otro día sin decirlo.
         rango =
           fechaCorta(inicio) === fechaCorta(fin)
-            ? `entre las ${horaCorta(inicio)} y las ${horaCorta(fin)}`
-            : `entre el ${fechaCorta(inicio)} a las ${horaCorta(inicio)} y el ${fechaCorta(fin)} a las ${horaCorta(fin)}`;
+            ? `, entre las ${horaCorta(inicio)} y las ${horaCorta(fin)},`
+            : `, entre el ${fechaCorta(inicio)} a las ${horaCorta(inicio)} y el ${fechaCorta(fin)} a las ${horaCorta(fin)},`;
       }
+      // La marca es la misma de los demás estados: HU03_T02 y CP27 hablan de una sola marca de captura incompleta.
       return {
-        corto: "Sin eventos recibidos",
-        detalle: `No se recibieron eventos ${rango} mientras el examen seguía en curso (${cuanto}). Puede deberse a una falla técnica o a que la captura estaba desactivada.`,
+        corto: "Captura incompleta",
+        detalle: `No se recibieron eventos durante ${cuanto}${rango} mientras el examen seguía en curso. Puede deberse a una falla técnica o a que la captura estaba desactivada.`,
       };
     }
     case "js_disabled":
@@ -67,7 +84,14 @@ export function avisoDeCaptura(captura: Captura | undefined): AvisoDeCaptura | n
         detalle:
           "Una página del examen se abrió y la captura no llegó a arrancar, así que lo que el alumno hizo en esa página no quedó registrado. Puede deberse a una falla técnica o a un bloqueo del navegador.",
       };
+    case "partial":
+      // Sin la cantidad: el número no le dice al docente qué faltó ni dónde, y el registro ya lo cuenta. Con las
+      // mismas palabras que esa fila («Se perdió parte del registro»), para que se lean como el mismo hecho.
+      return {
+        corto: "Captura incompleta",
+        detalle: "Se perdió parte del registro de esta sesión. Puede deberse a una falla técnica.",
+      };
     default:
-      return null;
+      return { corto: "Captura incompleta", detalle: DETALLE_DESCONOCIDO };
   }
 }

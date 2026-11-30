@@ -240,6 +240,16 @@ test("con alumnos rindiendo, «Finalizadas» cambia de lugar de una sola vez, cu
   await demorarFiltrados(page, 700);
   await abrir(page, VISTAS.lista);
   const tarjetas = page.locator(".resumen__tarjeta");
+  // Lugar de «Finalizadas» con la lista sin filtrar. Después de quitar cada filtro se espera a volver a él: en una
+  // máquina lenta, «aria-busy» puede no haberse puesto todavía cuando se lo controla, y la respuesta sin filtro
+  // llegaba dentro de la medición siguiente y contaba como un segundo cambio.
+  const lugarDeFinalizadas = () =>
+    page.evaluate(() => {
+      const h = [...document.querySelectorAll("h2")].find((t) => t.textContent?.trim() === "Finalizadas");
+      return h ? Math.round(h.getBoundingClientRect().top + window.scrollY) : null;
+    });
+  await expect(page.locator(".panel__listas")).not.toHaveAttribute("aria-busy", { timeout: 3000 });
+  const lugarSinFiltro = await lugarDeFinalizadas();
   for (let i = 0; i < 7; i++) {
     await page.evaluate(() => {
       const w = window as unknown as { __lugares: number[] };
@@ -258,6 +268,7 @@ test("con alumnos rindiendo, «Finalizadas» cambia de lugar de una sola vez, cu
     expect(saltos, `tarjeta ${i + 1}: ${[...new Set(lugares)].join(" -> ")}`).toBeLessThanOrEqual(1);
     expect(filas, `tarjeta ${i + 1}: ${fuentes.join(", ")}`).toBe(0);
     await tarjetas.nth(i).click();
+    await expect.poll(lugarDeFinalizadas, { timeout: 5000 }).toBe(lugarSinFiltro);
     await expect(page.locator(".panel__listas")).not.toHaveAttribute("aria-busy", { timeout: 3000 });
   }
 });

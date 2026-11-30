@@ -1,7 +1,7 @@
 {
   "state": "insufficient_evidence",
-  "reason": "Una parte de lo que pasó durante el examen no se pudo registrar bien por un problema técnico, así que no alcanza para analizarlo.",
-  "calculated_at": "2026-10-23T12:21:10Z",
+  "reason": "No quedó registrado lo que pasó durante el examen, así que no se puede analizar.",
+  "calculated_at": "2026-09-21T13:30:40.000Z",
   "alerts": [],
   "alert_history": [],
   "metrics": null

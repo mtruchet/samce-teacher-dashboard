@@ -1,4 +1,4 @@
-import { enCifras } from "./cifras";
+import { cuantos, duracionEnPalabras } from "./cifras";
 import type { Metricas } from "./services/sesionesService";
 
 /**
@@ -10,9 +10,10 @@ import type { Metricas } from "./services/sesionesService";
  * La proporción de tiempo en otra ventana y la de texto pegado no se muestran: no tienen una forma llana
  * sin porcentaje, y pasarlas a minutos pediría la duración observada. Por eso quedan fuera del tipo.
  *
- * Los formatos son propios y no los del registro (`duracion()` de `eventos.ts`): acá el uno va en letras,
- * como lo escribe el motor («un minuto», «una hora»), porque la ronda 1 marcó «1 minuto» suelto (D5):
- * - duraciones: «menos de un segundo», «45 segundos», «un minuto y 33 segundos», «2 horas y un minuto»;
+ * El uno va en letras, como lo escribe el motor («un minuto», «una hora»), porque la ronda 1 marcó «1 minuto»
+ * suelto (D5):
+ * - duraciones, con `duracionEnPalabras` de `cifras.ts`, la misma del registro: «menos de un segundo», «45
+ *   segundos», «un minuto y 33 segundos», «2 horas y un minuto»;
  * - tecleo, redondeado primero a un decimal: «una tecla por segundo», «2,5 teclas por segundo», «menos de 0,1
  *   teclas por segundo»;
  * - texto pegado: «una letra», «1.241 letras»;
@@ -37,30 +38,6 @@ export interface Metrica {
   siEsCero?: string;
 }
 
-
-/** «un minuto», «2 minutos»: el uno en letras, el resto en cifras. */
-const cuantos = (n: number, uno: string, plural: string) => (n === 1 ? uno : `${enCifras(n)} ${plural}`);
-
-/**
- * Una duración en segundos: «menos de un segundo», «45 segundos», «un minuto y 33 segundos», «una hora»,
- * «2 horas y un minuto». Pasada la hora se dejan los segundos, como en el registro.
- */
-export function duracionDeMetrica(s: number): string {
-  const segundos = Math.round(s);
-  if (segundos < 1) return "menos de un segundo";
-  if (segundos < 60) return cuantos(segundos, "un segundo", "segundos");
-  const minutos = Math.floor(segundos / 60);
-  if (minutos < 60) {
-    const resto = segundos % 60;
-    const enMinutos = cuantos(minutos, "un minuto", "minutos");
-    return resto === 0 ? enMinutos : `${enMinutos} y ${cuantos(resto, "un segundo", "segundos")}`;
-  }
-  const horas = Math.floor(minutos / 60);
-  const resto = minutos % 60;
-  const enHoras = cuantos(horas, "una hora", "horas");
-  return resto === 0 ? enHoras : `${enHoras} y ${cuantos(resto, "un minuto", "minutos")}`;
-}
-
 /**
  * La velocidad de escritura, redondeada primero a un decimal: de 0,95 a 1,04 es «una tecla por segundo», y lo
  * que redondea a 0, «menos de 0,1 teclas por segundo».
@@ -80,7 +57,7 @@ export function letras(v: number): string {
 export const METRICAS: Metrica[] = [
   {
     dimension: "Atención a la ventana", rotulo: "El mayor tiempo seguido en otra ventana o pestaña",
-    clave: "outside_longest_s", formato: duracionDeMetrica, siEsCero: "No estuvo en otra ventana ni en otra pestaña",
+    clave: "outside_longest_s", formato: duracionEnPalabras, siEsCero: "No estuvo en otra ventana ni en otra pestaña",
   },
   { dimension: "Tecleo", rotulo: "Velocidad de escritura", clave: "typing_rate_median_per_s", formato: tecleo },
   {
@@ -90,12 +67,14 @@ export const METRICAS: Metrica[] = [
   {
     // El motor solo cuenta los ratos quietos de 15 segundos o más: un 0 es que nunca llegó a eso.
     dimension: "Mouse", rotulo: "El mayor tiempo sin mover el mouse",
-    clave: "mouse_idle_longest_s", formato: duracionDeMetrica, siEsCero: "menos de 15 segundos",
+    clave: "mouse_idle_longest_s", formato: duracionEnPalabras, siEsCero: "menos de 15 segundos",
   },
-  { dimension: "Ritmo de respuesta", rotulo: "Tiempo típico por pregunta", clave: "question_time_median_s", formato: duracionDeMetrica },
+  { dimension: "Ritmo de respuesta", rotulo: "Tiempo típico por pregunta", clave: "question_time_median_s", formato: duracionEnPalabras },
   {
-    dimension: "Continuidad del registro", rotulo: "El mayor tiempo sin registro de actividad",
-    clave: "silence_longest_s", formato: duracionDeMetrica,
+    // «sin registro de actividad» se leía como un alumno quieto; es el rato en que no llegó nada. Es el literal de
+    // la decisión 9 y de HU05_T02 (D-DEL-5).
+    dimension: "Continuidad del registro", rotulo: "El mayor tiempo sin recibir datos del examen",
+    clave: "silence_longest_s", formato: duracionEnPalabras,
   },
 ];
 

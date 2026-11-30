@@ -21,7 +21,8 @@ function Paso({ tramo, inicio }: { tramo: Tramo; inicio?: string }) {
     case "inicio":
       return <span className="paso">Desde el inicio: {enMinuscula(ESTADOS_SIN_ALERTAS[tramo.estado])}</span>;
     case "sin-registro":
-      return <span className="paso">Desde el inicio: sin registro de esta parte del examen</span>;
+      // Habla del análisis: «registro» queda solo para los eventos.
+      return <span className="paso">Desde el inicio: el recorrido anterior no quedó guardado</span>;
     case "nivel":
       return (
         <span className="paso paso--nivel" data-nivel={tramo.nivel}>

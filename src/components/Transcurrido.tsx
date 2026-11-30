@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { duracion } from "../cifras";
+import { duracionCompacta } from "../cifras";
 
 /** Cada cuánto se revisa si cambió el minuto. */
 const REVISION = 10000;
@@ -28,17 +28,22 @@ function formatear(desde: Date, hasta: Date, cerrada: boolean) {
   if (total < 60) return cerrada ? "menos de 1 min" : "recién";
 
   // Sin «1 h 05», que se lee como una hora del día, justo lo que la columna
-  // de al lado sí es (ver duracion en cifras.ts).
-  return duracion(Math.floor(total / 60));
+  // de al lado sí es (ver duracionCompacta en cifras.ts).
+  return duracionCompacta(Math.floor(total / 60));
 }
 
 interface Props {
   inicio: string;
   /** Si la sesión ya cerró, el reloj se detiene ahí. */
   cierre?: string | null;
+  /**
+   * «Duró» o «Lleva»: el rótulo que se ve solo en el diseño angosto de la lista, donde no hay rótulos de columna
+   * (`.tabla__rotulo-angosto`). Con «recién» no va: «Lleva recién» no se dice.
+   */
+  rotulo?: string;
 }
 
-export function Transcurrido({ inicio, cierre }: Props) {
+export function Transcurrido({ inicio, cierre, rotulo }: Props) {
   const [ahora, setAhora] = useState(() => new Date());
 
   useEffect(() => {
@@ -53,5 +58,13 @@ export function Transcurrido({ inicio, cierre }: Props) {
   const desde = new Date(inicio);
   const hasta = cierre ? new Date(cierre) : ahora;
 
-  return <span className="cifra">{formatear(desde, hasta, Boolean(cierre))}</span>;
+  const texto = formatear(desde, hasta, Boolean(cierre));
+  return (
+    <>
+      {rotulo && texto !== "recién" ? (
+        <span className="tabla__rotulo-angosto" aria-hidden="true">{`${rotulo} `}</span>
+      ) : null}
+      <span className="cifra">{texto}</span>
+    </>
+  );
 }

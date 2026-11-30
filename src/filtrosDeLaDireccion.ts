@@ -6,10 +6,12 @@ import {
 /**
  * Los filtros de la lista de sesiones (HU04) tal como viven en la dirección de la página.
  *
- * Viven ahí y no en un estado interno: sobreviven a la actualización automática, al botón Atrás y a la
- * vuelta por las migas, y un enlace copiado abre la misma vista. Este archivo es el único que sabe cómo se
- * llaman los parámetros, qué valores admiten y en qué orden se escriben. No usa React: el hook
- * `useFiltrosDeLaDireccion` lo conecta con la navegación.
+ * Viven ahí y no en un estado interno: sobreviven a la actualización automática, al botón Atrás, a la
+ * vuelta por las migas y a la recarga. El enlace reproduce la vista dentro de la misma pestaña o en una
+ * abierta desde el panel, no en otra pestaña cualquiera ni en otro navegador: la sesión del docente vive en
+ * `sessionStorage` (`authService.ts`), que es de cada pestaña, y sin ella el panel pide entrar desde el campus.
+ * Este archivo es el único que sabe cómo se llaman los parámetros, qué valores admiten y en qué orden se
+ * escriben. No usa React: el hook `useFiltrosDeLaDireccion` lo conecta con la navegación.
  */
 
 /** Los niveles del filtro, del más alto al más bajo: el mismo orden de las tarjetas del resumen. */
@@ -46,9 +48,12 @@ function uno<T extends string>(valor: string | null | undefined, validos: readon
   return validos.find((v) => v === valor);
 }
 
-/** La búsqueda sin espacios en los bordes y cortada en 100 letras. Vacía, no hay búsqueda. */
+/**
+ * La búsqueda con los espacios seguidos (y los tabuladores) hechos uno solo, sin espacios en los bordes y cortada
+ * en 100 letras. Vacía, no hay búsqueda. «Sofía  Herrera» no encontraba a nadie: el nombre lleva un solo espacio.
+ */
 function busqueda(valor: string | null | undefined): string | undefined {
-  const recortada = Array.from((valor ?? "").trim()).slice(0, LARGO_MAXIMO_BUSQUEDA).join("").trim();
+  const recortada = Array.from((valor ?? "").replace(/\s+/g, " ").trim()).slice(0, LARGO_MAXIMO_BUSQUEDA).join("").trim();
   return recortada || undefined;
 }
 

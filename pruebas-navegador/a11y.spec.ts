@@ -87,6 +87,26 @@ test.describe("B2: con colores forzados", () => {
     }
   });
 
+  test("ACC1-4: «Salir», «Todos mis cursos» y la barra llevan borde, y las migas van subrayadas", async ({ page }) => {
+    await abrir(page, VISTAS.detalleAlto);
+    const borde = (selector: string) =>
+      page.locator(selector).first().evaluate((n) => {
+        const e = getComputedStyle(n);
+        return `${e.borderTopStyle} ${e.borderTopWidth}`;
+      });
+    expect(await borde(".barra__salir")).toBe("solid 1px");
+    expect(await borde(".barra__pantalla")).toBe("solid 1px");
+    expect(
+      await page.locator(".barra").evaluate((n) => {
+        const e = getComputedStyle(n);
+        return `${e.borderBottomStyle} ${e.borderBottomWidth}`;
+      })
+    ).toBe("solid 1px");
+    expect(
+      await page.locator(".migas__volver").first().evaluate((n) => getComputedStyle(n).textDecorationLine)
+    ).toBe("underline");
+  });
+
   test("los segmentos llenos y vacíos del medidor se distinguen", async ({ page }) => {
     await abrir(page, VISTAS.lista);
     const colores = await page.evaluate(() => {
@@ -610,7 +630,8 @@ for (const [nombre, vista] of [
         );
         if (propio) todos.push(propio);
         for (const atributo of ["aria-label", "title"]) {
-          const valor = espacios(el.getAttribute(atributo) ?? "");
+          // El botón «Ver» suma la marca de captura a su nombre: queda fuera igual que la marca.
+          const valor = espacios((el.getAttribute(atributo) ?? "").replace(/, captura incompleta/g, ""));
           if (valor) todos.push(valor);
         }
       }
@@ -620,3 +641,34 @@ for (const [nombre, vista] of [
     expect(choquesConLasListas(textos)).toEqual([]);
   });
 }
+
+test("ACC1-1: el corte y la vuelta de la conexión se anuncian una vez cada uno en la región viva", async ({ page }) => {
+  test.setTimeout(45_000);
+  await page.setViewportSize({ width: 1280, height: ALTO });
+  await abrir(page, VISTAS.lista);
+  const region = page.getByRole("status", { name: "Estado de la pantalla" });
+  await expect(page.getByText(/En vivo/)).toBeVisible();
+  // Al montar no se anuncia nada.
+  await expect(region).toHaveText("");
+
+  // Se corta la lista de sesiones: el pulso pasa a «sin conexión» y se anuncia.
+  let cortada = true;
+  let fallidos = 0;
+  await page.route(/\/api\/monitored-quizzes\/\d+\/sessions(\?|$)/, async (route) => {
+    if (!cortada) return route.fallback();
+    fallidos += 1;
+    return route.abort();
+  });
+  await expect(region).toHaveText("No se pudo actualizar esta pantalla. Se sigue intentando.", { timeout: 12_000 });
+  const nodo = await region.locator("span").elementHandle();
+
+  // Un segundo reintento fallido no repite el aviso: la frase sigue en el mismo nodo.
+  const antes = fallidos;
+  await expect.poll(() => fallidos, { timeout: 12_000 }).toBeGreaterThan(antes);
+  expect(await region.locator("span").evaluate((n, viejo) => n === viejo, nodo)).toBe(true);
+
+  // Vuelve la conexión: se anuncia la vuelta, una vez.
+  cortada = false;
+  await expect(region).toHaveText("La pantalla se volvió a actualizar.", { timeout: 12_000 });
+  await expect(page.getByText(/En vivo/)).toBeVisible();
+});

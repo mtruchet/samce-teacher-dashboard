@@ -47,3 +47,20 @@
   text-underline-offset: 3px;
 }
 
+
+/* Con colores forzados el celeste pasa al color de texto y la miga no se distinguía del texto común: va con el
+   color de enlace del sistema y subrayada. */
+@media (forced-colors: active) {
+  .migas__volver {
+    color: LinkText;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* Con el dedo, la miga mide 44 px de alto: los 24 px alcanzan para el mouse, no para tocar. */
+@media (pointer: coarse) {
+  .migas__volver {
+    min-height: 44px;
+  }
+}

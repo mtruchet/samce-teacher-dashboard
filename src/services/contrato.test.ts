@@ -7,18 +7,16 @@
  * dos cosas: que traen exactamente los campos de los tipos de `sesionesService.ts`, y que la lista, el resumen y
  * el detalle las dibujan enteras.
  *
- * Cuando exista `testdata/contrato/` en el backend (las respuestas que genera su `contract_test.go` con el router
- * real), los archivos de `src/test/contrato/` se reemplazan por esa copia, sin tocar esta prueba.
+ * Los archivos de `src/test/contrato/` son una copia sin cambios de `testdata/contrato/` del backend: las respuestas
+ * que genera su `contract_test.go` con los handlers reales, la lista envuelta como `{ "_headers": { "X-Total-Count":
+ * "N" }, "body": … }`. Si el backend cambia una respuesta, se regeneran allá con
+ * `go test ./src/api/infrastructure/entrypoints/api/handlers -run TestContract -update` y se vuelven a copiar acá.
  *
  * Son tres: la lista (`sesiones_con_resumen.json`, con la forma real de `capture`: `last_event_at` cuando llegó
- * algún evento, y `gap_minutes` con el corte), el análisis de una sesión cerrada con una métrica nula
- * (`analisis_cerrado.json`) y el de una que no se pudo analizar, con motivo y `metrics: null`
- * (`analisis_sin_evidencia.json`), que es como el backend real manda las abiertas y las no analizadas.
- *
- * Hasta entonces, el pendiente 16 queda resuelto a medias: estos JSON están escritos a mano en el panel (con la
- * cabecera X-Total-Count en una clave «_headers» armada acá), así que un campo renombrado en Go no hace fallar
- * esta prueba. Para que la copia funcione sin tocarla, el `contract_test.go` del backend tiene que escribir la
- * lista con la misma forma: `{ "_headers": { "X-Total-Count": "N" }, "body": … }`.
+ * algún evento, `gap_minutes` con el corte y `dropped_events` con los eventos perdidos), el análisis de una sesión
+ * cerrada con una métrica nula (`analisis_cerrado.json`) y el de una que no se pudo analizar, con motivo y
+ * `metrics: null` (`analisis_sin_evidencia.json`), que es como el backend real manda las abiertas y las no
+ * analizadas. La lista viene en el orden de la consulta del backend: las sesiones se buscan por id.
  *
  * Los nombres de los alumnos son ficticios.
  */
@@ -26,15 +24,16 @@ import { createElement } from "react";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  NIVELES_DE_RIESGO, traerAnalisis, traerSesiones,
+  NIVELES_DE_RIESGO, traerAnalisis, traerSesiones, type Captura,
   type AlertaDeSesion, type Analisis, type EntradaDelHistorial, type EstadoDelAnalisis, type Metricas,
   type ResumenDeEvaluacion, type Sesion, type SesionNumerada,
 } from "./sesionesService";
+import { ESTADOS_DE_CAPTURA } from "../niveles";
 import { ListaSesiones } from "../components/ListaSesiones";
 import { ResumenEvaluacion } from "../components/ResumenEvaluacion";
 import { AnalisisSesion } from "../components/AnalisisSesion";
 import { esperar } from "../test/fabricas";
-import { expectLenguajeLlano } from "../test/lenguaje";
+import { expectLenguajeLlano, MARCA_DE_CAPTURA } from "../test/lenguaje";
 import crudoDeLaLista from "../test/contrato/sesiones_con_resumen.json?raw";
 import crudoDelAnalisis from "../test/contrato/analisis_cerrado.json?raw";
 import crudoSinEvidencia from "../test/contrato/analisis_sin_evidencia.json?raw";
@@ -65,7 +64,11 @@ const METRICAS = [
   "mouse_idle_longest_s", "question_time_median_s", "silence_longest_s",
 ] as const satisfies readonly (keyof Metricas)[];
 
+/** `state` siempre; los demás según el estado (ver `problemasDeLaCaptura`). */
+const CAPTURA = ["state", "gap_minutes", "dropped_events", "last_event_at"] as const satisfies readonly (keyof Captura)[];
+
 const LISTAS_COMPLETAS: boolean[] = [
+  true satisfies Completa<Captura, typeof CAPTURA>,
   true satisfies Completa<Sesion, [...typeof SESION_OBLIGATORIOS, ...typeof SESION_OPCIONALES]>,
   true satisfies Completa<ResumenDeEvaluacion, typeof RESUMEN>,
   true satisfies Completa<Analisis, typeof ANALISIS>,
@@ -89,24 +92,29 @@ function revisarCampos(donde: string, objeto: unknown, obligatorios: readonly st
   return [...faltan, ...sobran];
 }
 
-const ESTADOS_DE_CAPTURA = ["ok", "none", "gap", "js_disabled", "no_start"];
 const esFecha = (v: unknown) => typeof v === "string" && !Number.isNaN(Date.parse(v));
 
 /**
- * `capture` como la arma el backend (capture/state.go): `last_event_at` si llegó algún evento, y con el corte
- * («gap») siempre `gap_minutes` y `last_event_at`, que son los que el aviso del detalle usa para decir el rango.
+ * `capture` como la arma el backend (capture/state.go): `last_event_at` si llegó algún evento; con el corte
+ * («gap») siempre `gap_minutes` y `last_event_at`, que son los que el aviso del detalle usa para decir el rango; y
+ * con eventos perdidos («partial») siempre `dropped_events`, un entero de 1 o más.
  */
 function problemasDeLaCaptura(donde: string, captura: unknown): string[] {
-  const problemas = revisarCampos(donde, captura, ["state"], ["gap_minutes", "last_event_at"]);
+  const problemas = revisarCampos(donde, captura, ["state"], CAPTURA);
   if (problemas.length > 0) return problemas;
   const c = captura as Objeto;
-  if (!ESTADOS_DE_CAPTURA.includes(c.state as string)) problemas.push(`${donde}.state: valor raro`);
+  if (!(ESTADOS_DE_CAPTURA as readonly unknown[]).includes(c.state)) problemas.push(`${donde}.state: valor raro`);
   if ("last_event_at" in c && !esFecha(c.last_event_at)) problemas.push(`${donde}.last_event_at: no es una fecha`);
   if (c.state === "gap") {
     if (!Number.isInteger(c.gap_minutes) || (c.gap_minutes as number) < 1) problemas.push(`${donde}: «gap» sin gap_minutes`);
     if (!("last_event_at" in c)) problemas.push(`${donde}: «gap» sin last_event_at`);
   } else if ("gap_minutes" in c) {
     problemas.push(`${donde}: gap_minutes fuera de un corte`);
+  }
+  if (c.state === "partial") {
+    if (!Number.isInteger(c.dropped_events) || (c.dropped_events as number) < 1) problemas.push(`${donde}: «partial» sin dropped_events`);
+  } else if ("dropped_events" in c) {
+    problemas.push(`${donde}: dropped_events fuera de «partial»`);
   }
   return problemas;
 }
@@ -254,6 +262,19 @@ describe("El contrato con el backend (pendiente 16)", () => {
     expect(problemasDeLaLista(sinMinutos)).toContain(`sessions[${corte}].capture: «gap» sin gap_minutes`);
     expect(problemasDeLaLista(renombrar(lista, "gap_minutes", "gapMinutes"))).not.toEqual([]);
     expect(problemasDeLaLista(renombrar(lista, "last_event_at", "lastEventAt"))).not.toEqual([]);
+    expect(problemasDeLaLista(renombrar(lista, "dropped_events", "droppedEvents"))).not.toEqual([]);
+  });
+
+  it("la revisión de la captura acepta «partial» con dropped_events, y solo con «partial»", () => {
+    const fecha = "2026-11-04T13:26:00Z";
+    expect(problemasDeLaCaptura("c", { state: "partial", dropped_events: 16, last_event_at: fecha })).toEqual([]);
+    expect(problemasDeLaCaptura("c", { state: "partial", last_event_at: fecha })).toEqual(["c: «partial» sin dropped_events"]);
+    expect(problemasDeLaCaptura("c", { state: "partial", dropped_events: 0 })).toEqual(["c: «partial» sin dropped_events"]);
+    expect(problemasDeLaCaptura("c", { state: "partial", dropped_events: 2.5 })).toEqual(["c: «partial» sin dropped_events"]);
+    expect(problemasDeLaCaptura("c", { state: "ok", dropped_events: 3 })).toEqual(["c: dropped_events fuera de «partial»"]);
+    expect(problemasDeLaCaptura("c", { state: "gap", gap_minutes: 12, dropped_events: 3, last_event_at: fecha }))
+      .toEqual(["c: dropped_events fuera de «partial»"]);
+    expect(problemasDeLaCaptura("c", { state: "otro" })).toEqual(["c.state: valor raro"]);
   });
 
   it("un campo renombrado en cualquier lugar del JSON hace fallar la revisión", () => {
@@ -278,8 +299,8 @@ describe("El contrato con el backend (pendiente 16)", () => {
     simularBackend();
     const { sesiones, total, resumen } = await traerSesiones(3, 50, {});
 
-    expect(total).toBe(7);
-    expect(sesiones).toHaveLength(7);
+    expect(total).toBe(8);
+    expect(sesiones).toHaveLength(8);
     expect(resumen).not.toBeNull();
     for (const clave of RESUMEN) expect(typeof resumen![clave], clave).toBe("number");
     for (const s of sesiones) {
@@ -287,10 +308,13 @@ describe("El contrato con el backend (pendiente 16)", () => {
       expect(Number.isInteger(s.attempt_number)).toBe(true);
       expect(Number.isInteger(s.attempts_total)).toBe(true);
     }
-    // Una sesión por situación: los tres niveles y los cuatro estados sin alertas.
-    expect(sesiones.map((s) => s.risk_level ?? s.analysis_state)).toEqual([
-      "high", "medium", "low", "analyzed", "not_analyzed", "insufficient_evidence", "unavailable",
-    ]);
+    // Al menos una sesión por situación: los tres niveles y los cuatro estados sin alertas. Se buscan por id:
+    // el backend las ordena como su consulta (las abiertas primero), no en este orden.
+    const situacion = Object.fromEntries(sesiones.map((s) => [s.id, s.risk_level ?? s.analysis_state]));
+    expect(situacion).toEqual({
+      501: "high", 502: "medium", 503: "low", 504: "analyzed", 505: "not_analyzed", 506: "insufficient_evidence",
+      507: "unavailable", 508: "analyzed",
+    });
   });
 
   it("traerAnalisis trae el historial y las métricas", async () => {
@@ -304,7 +328,18 @@ describe("El contrato con el backend (pendiente 16)", () => {
     expect(a.alert_history!.some((e) => e.carried_over)).toBe(true);
   });
 
-  it("la lista dibuja la columna «Análisis» de las siete sesiones y el resumen sus siete tarjetas", async () => {
+  it("la lista trae la captura con eventos perdidos y la marca (H01)", async () => {
+    simularBackend();
+    const { sesiones } = await traerSesiones(3, 50, {});
+    const conPerdidas = sesiones.find((s) => s.id === 508)!;
+    expect(conPerdidas.capture).toEqual({ state: "partial", dropped_events: 16, last_event_at: expect.any(String) });
+    const { container } = render(
+      createElement(ListaSesiones, { titulo: "Finalizadas", sesiones: [numerar(conPerdidas)], cerradas: true, onVerEventos: () => {} })
+    );
+    expect(container.querySelector(".alumno__captura")?.textContent).toBe("Captura incompleta");
+  });
+
+  it("la lista dibuja la columna «Análisis» de las ocho sesiones y el resumen sus siete tarjetas", async () => {
     simularBackend();
     const { sesiones, resumen } = await traerSesiones(3, 50, {});
     const numeradas = sesiones.map(numerar);
@@ -321,12 +356,12 @@ describe("El contrato con el backend (pendiente 16)", () => {
     );
 
     const celdas = Array.from(container.querySelectorAll("tbody td.tabla__analisis"));
-    expect(celdas).toHaveLength(7);
+    expect(celdas).toHaveLength(8);
     for (const celda of celdas) expect(celda.textContent!.trim(), celda.closest("tr")!.textContent!).not.toBe("");
     expect(container.querySelectorAll(".resumen__tarjeta")).toHaveLength(7);
     expect(container.textContent).toContain("intento 2 de 2");
     // La marca de captura queda afuera: sus textos son del Sprint 3 y no entran en esta revisión.
-    expectLenguajeLlano(container, { excluir: ".alumno__captura" });
+    expectLenguajeLlano(container, MARCA_DE_CAPTURA);
   });
 
   it("el detalle de una sesión que no se pudo analizar muestra el motivo y no dibuja métricas", async () => {
@@ -346,7 +381,7 @@ describe("El contrato con el backend (pendiente 16)", () => {
     vi.useFakeTimers();
     simularBackend();
     const { sesiones } = await traerSesiones(3, 50, {});
-    const cerrada = numerar(sesiones[0]);
+    const cerrada = numerar(sesiones.find((s) => s.id === 501)!);
     const { container } = render(createElement(AnalisisSesion, { sesion: cerrada, onVencida: () => {} }));
     await esperar();
 
@@ -358,6 +393,6 @@ describe("El contrato con el backend (pendiente 16)", () => {
     expect(claves).not.toContain("pasted_chars_ratio");
     // Ni el 0,29 ni el 0,41 de las proporciones, en ninguna forma, ni ningún porcentaje.
     expect(container.textContent).not.toMatch(/0[,.]29|0[,.]41|\b29\s?%|\b41\s?%|%/);
-    expectLenguajeLlano(container, { excluir: ".alumno__captura" });
+    expectLenguajeLlano(container, MARCA_DE_CAPTURA);
   });
 });

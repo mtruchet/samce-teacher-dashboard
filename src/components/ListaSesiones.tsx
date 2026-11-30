@@ -44,6 +44,9 @@ function comienzo(iso: string) {
  *
  * Con un solo intento el número no aclara nada y sería ruido en todas las filas.
  */
+/** «Captura incompleta» → «captura incompleta»: en el nombre del botón sigue a una coma. */
+const enMinuscula = (texto: string) => texto.charAt(0).toLowerCase() + texto.slice(1);
+
 function pie(s: SesionNumerada): string {
   const partes: string[] = [];
   if (s.intentos > 1) partes.push(`intento ${s.intento} de ${s.intentos}`);
@@ -79,6 +82,17 @@ export function ListaSesiones({ titulo, sesiones, total, conCuenta = true, cerra
     total !== undefined && total > sesiones.length
       ? `${enCifras(sesiones.length)} de ${enCifras(total)}`
       : enCifras(sesiones.length);
+
+  /**
+   * El clic en cualquier parte de la fila. No hace nada si salió de un botón (el «Ver» ya abre la sesión, y no se
+   * abre dos veces) ni si el docente estaba seleccionando texto, por ejemplo para copiar el nombre del alumno.
+   */
+  function alTocarLaFila(e: React.MouseEvent<HTMLTableRowElement>, s: SesionNumerada) {
+    if (e.target instanceof Element && e.target.closest("button, a")) return;
+    if ((window.getSelection()?.toString() ?? "") !== "") return;
+    onVerEventos(s);
+  }
+
   return (
     <section className="lamina lista">
       <header className="lamina__encabezado lista__encabezado">
@@ -93,18 +107,18 @@ export function ListaSesiones({ titulo, sesiones, total, conCuenta = true, cerra
           <table className="tabla">
             <caption className="solo-lectores">
               {/* Corto a propósito: el lector de pantalla lo lee entero cada vez que entra a la tabla. */}
-              {titulo}: una fila por alumno, con su análisis, la hora de inicio,{" "}
+              {titulo}: una fila por intento, con su análisis, la hora de inicio,{" "}
               {cerradas ? "la duración" : "el tiempo transcurrido"} y el acceso al detalle.
             </caption>
             <thead>
               <tr>
                 <th scope="col">Alumno</th>
                 <th scope="col" className="tabla__analisis">Análisis</th>
-                <th scope="col" className="tabla__der tabla__hora">Comenzó</th>
+                <th scope="col" className="tabla__der tabla__hora">Empezó</th>
                 <th scope="col" className="tabla__der tabla__duracion">
                   {cerradas ? "Duración" : "Transcurrido"}
                 </th>
-                <th scope="col" className="tabla__der tabla__eventos">Eventos</th>
+                <th scope="col" className="tabla__der tabla__eventos">Detalle</th>
               </tr>
             </thead>
             <tbody>
@@ -112,7 +126,10 @@ export function ListaSesiones({ titulo, sesiones, total, conCuenta = true, cerra
                 const aviso = avisoDeCaptura(s.capture);
                 const renglon = pie(s);
                 return (
-                  <tr key={s.id}>
+                  // Toda la fila abre la sesión con el mouse: se resalta al pasar por encima y antes no hacía nada.
+                  // Es un clic delegado y nada más: sin tabindex, role ni teclado, porque «Ver» sigue siendo el
+                  // único control para el teclado y el lector de pantalla.
+                  <tr key={s.id} onClick={(e) => alTocarLaFila(e, s)}>
                     <td>
                       <span className="alumno">
                         <Usuario size={16} aria-hidden="true" />
@@ -123,12 +140,9 @@ export function ListaSesiones({ titulo, sesiones, total, conCuenta = true, cerra
                             {nombreDeAlumno(s)}
                           </span>
                           {/* La marca está o no está: sin puntajes ni colores de riesgo. El
-                              texto completo va en el detalle de la sesión. */}
-                          {aviso ? (
-                            <span className="alumno__captura" title={aviso.detalle}>
-                              {aviso.corto}
-                            </span>
-                          ) : null}
+                              texto completo va en el detalle de la sesión, y no en un `title`:
+                              ese solo lo ve quien pasa el mouse. */}
+                          {aviso ? <span className="alumno__captura">{aviso.corto}</span> : null}
                           {/* «abandoned» es el intento que venció o se dejó sin
                               entregar. Va acá y no como una tercera lista: el
                               docente ya tiene dos donde mirar, y lo que cambia
@@ -144,6 +158,9 @@ export function ListaSesiones({ titulo, sesiones, total, conCuenta = true, cerra
                       <IndicadorSesion sesion={s} />
                     </td>
                     <td className="tabla__der tabla__hora">
+                      {/* En el diseño angosto no se ven los rótulos de columna: cada dato lleva el suyo, corto y
+                          solo a la vista. El lector ya oye el de la columna. */}
+                      <span className="tabla__rotulo-angosto" aria-hidden="true">Empezó </span>
                       <span className="cifra">{comienzo(s.started_at)}</span>
                     </td>
                     <td className="tabla__der tabla__duracion">
@@ -153,11 +170,17 @@ export function ListaSesiones({ titulo, sesiones, total, conCuenta = true, cerra
                           rendir. La fila ya dice «sin entregar». */}
                       {s.status === "abandoned" ? (
                         <span className="cifra">
-                          <span aria-hidden="true">—</span>
+                          {/* En el diseño angosto el «—» quedaba suelto, sin rótulo que lo explique. */}
+                          <span className="tabla__ancho" aria-hidden="true">—</span>
+                          <span className="tabla__rotulo-angosto" aria-hidden="true">sin duración</span>
                           <span className="solo-lectores">duración desconocida</span>
                         </span>
                       ) : (
-                        <Transcurrido inicio={s.started_at} cierre={s.closed_at ?? null} />
+                        <Transcurrido
+                          inicio={s.started_at}
+                          cierre={s.closed_at ?? null}
+                          rotulo={s.status === "open" ? "Lleva" : "Duró"}
+                        />
                       )}
                     </td>
                     <td className="tabla__der tabla__eventos">
@@ -166,9 +189,13 @@ export function ListaSesiones({ titulo, sesiones, total, conCuenta = true, cerra
                         type="button"
                         data-sesion={s.id}
                         onClick={() => onVerEventos(s)}
-                        aria-label={`Ver la sesión de ${nombreDeAlumno(s)}${
-                          s.intentos > 1 ? `, intento ${s.intento} de ${s.intentos}` : ""
-                        }`}
+                        // Con las marcas visibles de la fila, en el orden en que se ven, y nada del
+                        // análisis (tiene su columna). El prefijo no cambia: lo usan pruebas y guiones.
+                        aria-label={[
+                          `Ver la sesión de ${nombreDeAlumno(s)}`,
+                          ...(aviso ? [enMinuscula(aviso.corto)] : []),
+                          ...(renglon ? [renglon] : []),
+                        ].join(", ")}
                       >
                         Ver
                       </button>

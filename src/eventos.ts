@@ -1,3 +1,4 @@
+import { duracionEnPalabras } from "./cifras";
 import type { Evento } from "./services/sesionesService";
 import type { Icon } from "./iconos";
 import {
@@ -111,43 +112,6 @@ export function horaCorta(iso: string): string {
 }
 
 /**
- * «4 segundos», «2 minutos y 5 segundos», «2 horas y 15 minutos». Por debajo
- * del segundo no vale la pena el detalle.
- *
- * Con las unidades escritas enteras: «4 s» y «2 min» son abreviaturas técnicas,
- * y los docentes que revisaron el detalle de la sesión no las leían de corrido.
- *
- * Pasa a horas con el mismo criterio que la columna «Transcurrido». El docente
- * ve las dos en pantallas consecutivas —de la lista de sesiones pasa al
- * registro— y medían distinto: un alumno que deja el
- * mouse quieto una hora y cuarto, o que pasa el examen tapado hora y media,
- * produce filas reales —el complemento repite el aviso de mouse quieto cada
- * minuto y ni `idle_ms` ni `away_ms` tienen tope—, y el registro las escribía
- * como «75 min» y «90 min» al lado de una duración que ya decía «1 h 15 min».
- * Pasada la hora se dejan los segundos: a esa escala no agregan nada.
- */
-export function duracion(ms: number): string {
-  const segundos = Math.round(ms / 1000);
-  if (segundos < 1) return "menos de un segundo";
-  if (segundos < 60) return unidad(segundos, "segundo", "segundos");
-  const minutos = Math.floor(segundos / 60);
-  if (minutos < 60) {
-    const resto = segundos % 60;
-    const enMinutos = unidad(minutos, "minuto", "minutos");
-    return resto === 0 ? enMinutos : `${enMinutos} y ${unidad(resto, "segundo", "segundos")}`;
-  }
-  const horas = Math.floor(minutos / 60);
-  const resto = minutos % 60;
-  const enHoras = unidad(horas, "hora", "horas");
-  return resto === 0 ? enHoras : `${enHoras} y ${unidad(resto, "minuto", "minutos")}`;
-}
-
-/** «1 segundo», «4 segundos». */
-function unidad(n: number, singular: string, plural: string): string {
-  return `${n} ${n === 1 ? singular : plural}`;
-}
-
-/**
  * El tipo de pregunta como lo diría un docente, con su preposición: «de
  * desarrollo» y no «ensayo», que es el nombre del tipo en Moodle.
  */
@@ -204,7 +168,7 @@ function afuera(datos: Datos): string {
   // Un tiempo negativo es imposible y el backend no mira lo que hay adentro de
   // `data`: mostrarlo como «menos de 1 s» sería afirmar algo que el dato no
   // sostiene, y callarlo es más honesto que redondearlo.
-  return ms === null || ms < 0 ? "" : `${duracion(ms)} afuera`;
+  return ms === null || ms < 0 ? "" : `${duracionEnPalabras(ms / 1000)} afuera`;
 }
 
 /**
@@ -440,7 +404,7 @@ export function describirEvento(evento: Pick<Evento, "type" | "data">, contexto:
     case "mouse_activity": {
       const movimientos = numero(d.moves);
       const quieto = numero(d.idle_ms);
-      const rato = quieto !== null && quieto > 0 ? duracion(quieto) : null;
+      const rato = quieto !== null && quieto > 0 ? duracionEnPalabras(quieto / 1000) : null;
 
       // Qué es `idle_ms` depende de si hubo movimiento (sig_pointer.js):
       //
@@ -449,7 +413,7 @@ export function describirEvento(evento: Pick<Evento, "type" | "data">, contexto:
       // - Sin movimientos (`moves: 0`), es el aviso de que el mouse quedó quieto:
       //   sale una sola vez, al pasar los 15 s que el complemento considera
       //   quietud, y cuenta desde el último movimiento real, que puede ser de
-      //   antes del tramo. Se escribe igual, «1 minuto y 16 segundos sin
+      //   antes del tramo. Se escribe igual, «un minuto y 16 segundos sin
       //   mover»: «sin movimiento desde hace…» se leía raro en algo que ya pasó.
       //
       // El largo del tramo (`window_ms`) no se muestra: es un dato de cómo
@@ -496,9 +460,9 @@ export function describirEvento(evento: Pick<Evento, "type" | "data">, contexto:
     case "question_time": {
       const ms = numero(d.ms);
       // Negativo es imposible y el backend no mira adentro de `data`.
-      // `duracion()` lo mostraba como «menos de un segundo», que es afirmar un
+      // `duracionEnPalabras()` lo mostraría como «menos de un segundo», que es afirmar un
       // tiempo que el dato no sostiene; callarlo es más honesto.
-      const tiempo = ms === null || ms < 0 ? "" : duracion(ms);
+      const tiempo = ms === null || ms < 0 ? "" : duracionEnPalabras(ms / 1000);
       const cual = pregunta(d);
       return {
         icono: Cronometro,
@@ -638,7 +602,7 @@ export function describirEvento(evento: Pick<Evento, "type" | "data">, contexto:
       return {
         icono: titulo === "Conexión" ? Broadcast : volvio ? Wifi : WifiCortado,
         titulo,
-        detalle: volvio === true && cortada !== undefined && cortada >= 0 ? `estuvo cortada ${duracion(cortada)}` : "",
+        detalle: volvio === true && cortada !== undefined && cortada >= 0 ? `estuvo cortada ${duracionEnPalabras(cortada / 1000)}` : "",
       };
     }
 

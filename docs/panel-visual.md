@@ -30,20 +30,33 @@ separación. La ausencia de semáforo.
 
 ### Lo que sí cambia
 
-La escala tipográfica, el ancho de página (1200 a 1440) y el aire vertical.
+La escala tipográfica, el ancho de página (1080 px como máximo, `--ancho-panel`)
+y el aire vertical.
 
 ## Los datos son del backend
 
 El panel no inventa nada. Pide `GET /sessions` cada cinco segundos y muestra lo
 que el backend registró: cuando un alumno inicia el intento en el aula virtual,
-el complemento avisa y la sesión aparece sola.
+el complemento avisa y la sesión aparece sola. Mientras el docente lee el detalle
+de una sesión cerrada que ya no se consulta (cerrada hace rato y sin aviso
+pendiente), la lista de atrás se pide cada 30 segundos; al volver a la lista se
+pide en el momento y se retoma la de cinco.
 
 El curso no viaja en la URL: sale del JWT de sesión, así que un docente no puede
 pedir las sesiones de un curso ajeno cambiando un número.
 
 Ese mismo pedido es la prueba de vida del canal. Si el backend deja de
 responder, el estado lo dice en lugar de seguir mostrando datos viejos como si
-fueran de ahora.
+fueran de ahora. El pulso cuenta los segundos hasta la próxima actualización y,
+si el plazo pasa sin respuesta, dice «En vivo, actualizando…». Para los lectores
+de pantalla tiene su propia región viva, «Estado de la pantalla», que anuncia
+una sola vez el corte («No se pudo actualizar esta pantalla. Se sigue
+intentando.») y una sola vez la vuelta («La pantalla se volvió a actualizar.»).
+La cuenta regresiva no se anuncia.
+
+Si un dato que el panel no esperaba hace fallar el dibujo, la pantalla no queda
+en blanco: dice «No se pudo mostrar esta pantalla. Recargá la página.»
+(`LimiteDeError`).
 
 ## La columna «Análisis»
 
@@ -62,6 +75,29 @@ integridad, ni en el texto, ni en un `title`, ni en un atributo.
   disponible». Una sesión sin alertas no tiene nivel y nunca se muestra como
   «Riesgo bajo». Toda sesión recién abierta pasa unos dos minutos por «No se pudo
   analizar», hasta su segundo análisis.
+- **Un nivel o un estado que el panel no conoce** (un backend más nuevo) se
+  muestra como «Análisis no disponible», sin medidor ni tono. Un origen de alerta
+  desconocido se saltea: la cuenta dice «1 alerta», sin los dos puntos.
+
+Debajo del nombre, la fila lleva la marca de captura si la captura quedó
+incompleta: «Captura incompleta», la misma para todos los estados (`none`,
+`js_disabled`, `no_start`, `gap` —un silencio a mitad de la sesión—, `partial`
+—la de eventos perdidos— o un estado que el panel no conoce). La marca no dice cuántos
+eventos se perdieron ni lleva `title`: el texto completo está en el aviso del
+detalle. «Sin entregar» marca el intento que venció o se dejó sin entregar; su
+duración no se muestra, porque su cierre no es cuando el alumno dejó de rendir.
+
+El botón «Ver» de cada fila se nombra con el alumno y las marcas visibles de la
+fila, en el orden en que se ven («Ver la sesión de Ana Gómez, intento 12 de 12,
+sin entregar»), sin nada del análisis, que tiene su columna. Va en la columna
+«Detalle». Con el mouse, toda la fila abre la sesión: el clic no hace nada si
+salió del botón o si hay texto seleccionado. La fila no suma un control (sin
+`tabindex`, `role` ni teclado): «Ver» sigue siendo el único para el teclado y
+el lector de pantalla.
+
+En el diseño angosto (760 px o menos) no hay rótulos de columna, así que cada
+dato lleva el suyo, solo a la vista: «Empezó», «Duró» o «Lleva», y «sin
+duración» en lugar del «—» de un intento sin entregar.
 
 La marca no depende solo del color: el rótulo escrito, el medidor con segmentos
 llenos (forma, no tono) y un borde a la izquierda de la celda. En escala de
@@ -90,7 +126,8 @@ hora de inicio.
 
 Arriba de la lista de sesiones de un examen hay una sola lámina, la de control
 (`.lamina.control`), con tres renglones separados por aire y sin líneas: el
-resumen, la barra de filtros y, si hay un filtro, el resultado.
+resumen, la barra de filtros y el renglón del resultado, que está siempre
+(vacío sin filtro).
 
 El resumen son siete tarjetas con recuentos sobre **toda** la evaluación (hasta
 1000 sesiones), no sobre la página ni el filtro, siempre en este orden: Riesgo
@@ -101,10 +138,10 @@ Análisis no disponible. Suman el total.
   no depende de los números. Contar y agrupar sí, elegir y comparar no.
 - **Dos renglones de sentido:** las tres de nivel llevan la marca de nivel (borde
   de tarjeta, fondo al 8 % del tono y `RotuloNivel`); las cuatro de estado van en
-  un renglón más liviano, en `--sup-2` con `--anillo`, sin marca ni tono. A 1280
-  px las dos filas usan la misma grilla de cuatro columnas, así todas las tarjetas
-  miden lo mismo. Debajo de 760 px los tres niveles van en un renglón y los cuatro
-  estados en dos por dos.
+  un renglón más liviano, en `--sup-2` con `--anillo`, sin marca ni tono. En
+  escritorio los tres niveles ocupan todo el ancho en tres columnas y los cuatro
+  estados van debajo, en un renglón de cuatro. Debajo de 760 px los tres niveles
+  siguen en un renglón y los cuatro estados pasan a dos por dos.
 - **Cada tarjeta es un filtro:** queda marcada (`aria-pressed`) mientras su
   filtro está en la dirección. Tocar una sin marcar deja solo su filtro y conserva
   el orden, así «N de M sesiones» coincide con el número de la tarjeta. Tocar la
@@ -133,17 +170,32 @@ inicio, el predeterminado, o Nivel de riesgo). La barra no tiene lámina propia.
 - **Todo vive en la dirección de la página** (`filtrosDeLaDireccion.ts`): la
   elección sobrevive a la actualización automática, al botón Atrás y a la vuelta
   por las migas. Otra evaluación abre sin filtros. La búsqueda espera a que el
-  docente deje de escribir.
-- **El renglón de resultado** solo se dibuja con un filtro activo: «N de M
-  sesiones» (N, las que cumplen el filtro; M, el total de la evaluación) y, al
-  lado, el único «Quitar filtros», que borra los filtros, conserva el orden y
-  deja el foco en el selector de nivel. Sin filtro no ocupa lugar. La cifra se
-  anuncia una vez por vista y solo cuando el docente filtra: abrir un enlace que
-  ya trae un filtro, Atrás o el refresco no anuncian nada.
-- Con un filtro, un grupo vacío no se dibuja, y cada grupo cuenta sus filas solo
-  cuando están cargadas todas las coincidencias; si no, la cabecera va sin
-  cifra y la única es «N de M sesiones». Si nada coincide, se lee solo «Ninguna
-  sesión coincide con el filtro.», en una lámina y sin un segundo botón.
+  docente deje de escribir. El enlace reproduce la vista dentro de la misma
+  pestaña o en una abierta desde el panel, no en otra pestaña cualquiera ni en
+  otro navegador: la sesión del docente vive en `sessionStorage`, que es de cada
+  pestaña.
+- **El renglón de resultado** está siempre: sin filtro queda vacío, y así la
+  lámina mide lo mismo con o sin filtro. Con un filtro dice «N de M sesiones» (N,
+  las que cumplen el filtro; M, el total de la evaluación) y, al lado, el único
+  «Quitar filtros», que borra los filtros, conserva el orden y deja el foco en el
+  selector de nivel. La cifra se anuncia una vez por vista y solo cuando el
+  docente filtra: abrir un enlace que ya trae un filtro, Atrás o el refresco no
+  anuncian nada. Si el canal está sin conexión y la vista pedida no llegó, el
+  renglón dice «Todavía no se pudo traer esta búsqueda. Abajo se ve la anterior.»
+  en lugar de la cifra, sin anunciarlo (el corte ya lo anuncia el pulso).
+- **Los grupos no dependen del filtro:** «En curso» se dibuja siempre y
+  «Finalizadas» si el examen tiene alguna. El que queda sin filas lo dice adentro:
+  «No hay sesiones en curso.», «Ninguna sesión en curso coincide con el filtro.»
+  o «Ninguna sesión finalizada coincide con el filtro.» (si todavía faltan
+  páginas, «Se ven con «Ver más sesiones».»). Con un filtro, cada
+  grupo cuenta sus filas solo cuando están cargadas todas las coincidencias; si
+  no, la cabecera va sin cifra y la única es «N de M sesiones».
+- **La búsqueda** junta los espacios seguidos y los tabuladores en uno solo y
+  quita los de los bordes: «Sofía  Herrera» encuentra a «Sofía Herrera».
+- **Una sesión de la dirección que no es de la evaluación** (de otro examen,
+  inexistente o escrita a mano) se saca de la dirección, y sobre la lista se lee
+  «Esa sesión no es de esta evaluación o ya no está disponible.». El aviso se va
+  con la próxima navegación y no vuelve con la actualización automática.
 
 Todo se resuelve en el backend sobre toda la evaluación. Con una sesión abierta en
 el detalle, la lista se pide sin filtrar, para que el detalle no se quede con una
@@ -157,16 +209,27 @@ lugar.
 
 - **El veredicto** es la frase de arriba («Hay 2 alertas para revisar.») y el
   único lugar que dice que no hay alertas, que la sesión no se pudo analizar o que
-  el análisis no está disponible. Ningún apartado de abajo lo repite.
+  el análisis no está disponible. Ningún apartado de abajo lo repite. Con una
+  sola alerta dice «Hay una alerta para revisar.». Sin alertas, la bajada dice
+  «Se analizó todo el examen.», o «Se analizó lo que se registró hasta que el
+  intento quedó sin entregar.» en un intento sin entregar.
+- **El aviso de captura**, si la captura quedó incompleta, va antes del análisis
+  y dice qué pasó y qué no quedó registrado, sin sugerir qué hacer. Con eventos
+  perdidos: «Se perdió parte del registro de esta sesión. Puede deberse a una
+  falla técnica.», sin decir cuántos. Con un estado que el panel no conoce: «Puede
+  que parte de esta sesión no haya quedado registrada, por ejemplo por una falla
+  técnica.».
 - **Una tarjeta por alerta vigente**, con `RotuloNivel` y el origen al lado, y la
   explicación del motor. Es el único lugar donde se lee completa la explicación
-  vigente.
+  vigente. La muestra de la portada (`MuestraAlerta`) dibuja sus alertas de
+  ejemplo con esta misma tarjeta: si el panel cambia, la portada cambia con él.
 - **«Cómo cambió el riesgo»** es una escalera de pastillas, de izquierda a
   derecha: el primer paso dice desde el inicio («Desde el inicio: sin alertas») y
   cada paso siguiente es una subida del nivel de la sesión, con «Análisis de las
   HH:MM» arriba y el rótulo del nivel debajo; si el análisis es de otro día que
   el comienzo de la sesión, dice «Análisis del 4/11 a las 00:53» (lo mismo en el
-  historial). Debajo de 480 px pasa a una
+  historial). En una sesión anterior al historial, el primer paso dice «Desde el
+  inicio: el recorrido anterior no quedó guardado». Debajo de 480 px pasa a una
   columna. Es el único lugar que dice cómo cambió el nivel de la sesión.
 - **«Historial de alertas»**: cada aparición o subida de nivel de cada alerta,
   con la hora del análisis en su renglón, el rótulo con el origen y la
@@ -174,7 +237,8 @@ lugar.
   «Ver la explicación». Si la última entrada de un origen tiene el mismo nivel que
   la alerta vigente y otra explicación, lleva el aviso «Un análisis posterior
   reemplazó esta explicación por otra, sin cambiar el nivel de riesgo.» y queda
-  abierta.
+  abierta. En una sesión anterior al historial, una nota dice «Esta sesión es
+  anterior al historial: de cada alerta quedó solo su último análisis.».
 - **«Métricas de la sesión»**: seis, como rótulo y valor, sin cajas, solo con la
   sesión analizada y finalizada. Con la sesión abierta y analizada, una línea
   dice que se muestran al terminar. Si la sesión no se pudo analizar o no se
@@ -189,6 +253,24 @@ lugar.
   se sabe: «No pegó texto, no estuvo en otra ventana ni en otra pestaña…» con
   la sesión terminada, «Hasta ahora no pegó texto…» con la sesión abierta, y
   «En lo que quedó registrado, no pegó texto…» con el registro incompleto.
+- **La hora de cada fila es la de llegada al servidor** (`received_at`). La del
+  reloj del alumno (`occurred_at`) queda en el `title` de esa hora como un dato
+  de apoyo solo para quien pasa el mouse: no es confiable (el reloj del equipo
+  puede estar corrido) y no se lee con el teclado ni con un lector de pantalla,
+  así que nada de lo que el docente necesita puede depender de ella. La marca
+  de captura de la lista no lleva `title`: su texto completo está en el detalle.
+- **La cabecera del registro** dice cuántos eventos hay y cuándo llegaron: «217
+  eventos, de 09:11 a 09:27», o «40 eventos, llegaron a las 03:50» si todos caen
+  en el mismo minuto («llegó», con uno solo). Habla de la llegada porque esa es
+  la hora que muestra.
+- **Si el registro no se pudo traer** y no hay ninguna fila, el aviso dice «No se
+  pudo traer el registro de eventos.» y, según el caso, «Se sigue intentando.» o
+  «Volvé a entrar a la sesión para pedirlo de nuevo.». Con filas en pantalla,
+  dice que lo que se ve es lo último que llegó.
+- **Las duraciones en palabras** («un minuto y 16 segundos», «una hora») salen
+  de un solo formateador, el mismo en el registro y en las métricas
+  (`duracionEnPalabras`). La forma corta de la lista («45 min», «2 h 5 min») es
+  `duracionCompacta`.
 
 ## Las piezas del panel
 
@@ -199,7 +281,7 @@ en `src/styles/nivel.css` y los tokens en `src/styles/tokens.css`; `RotuloNivel`
 **Tres láminas, y ninguna más.**
 
 - `.lamina`: la principal, en `--sup-1` con `--anillo`, `--elev-2` y
-  `--radio-panel`. La usan la lámina de control de la evaluación y cada grupo de
+  `--radio-lamina`, el mismo radio de las otras dos. La usan la lámina de control de la evaluación y cada grupo de
   sesiones.
 - `.lamina--lectura`: la que manda en el detalle, con `--radio-lamina` y
   `--elev-1`. Es «Análisis de la sesión».
@@ -237,20 +319,30 @@ es un paso de letra más chica con la misma estructura.
 «Quitar filtros». No pisa el anillo de foco.
 
 **El botón secundario.** `.boton-secundario` (13 px, 500, 40 px de alto, borde
-fino `--sup-4`) es la única forma de traer más: «Ver más sesiones» en la lista y
-«Mostrar 50 más» / «Mostrar todos» en el registro.
+fino `--borde-control`, como los selectores) es la única forma de traer más:
+«Ver más sesiones» en la lista y «Mostrar 50 más» / «Mostrar todos» en el
+registro.
+
+**Con el dedo.** Con puntero grueso (`pointer: coarse`), los controles chicos
+miden 44 px de alto como mínimo: «Quitar filtros», «Ver la explicación», «Ver en
+el registro», «Todos mis cursos», «Salir», las migas y el «Ver» de la fila. Con
+mouse conservan su medida.
+
+**Con colores forzados.** «Salir», «Todos mis cursos» y la barra llevan borde,
+y las migas van en `LinkText` y subrayadas, para que no se pierdan cuando el
+sistema quita las sombras y los fondos.
 
 **La escalera.** `.pasos` es la lista de pastillas de «Cómo cambió el riesgo»,
 unidas por una flecha chica oculta para los lectores de pantalla.
 
 **Las mayúsculas espaciadas** van solo en los encabezados de columna de la tabla
-de la lista y en los rótulos de los controles de la barra de filtros. En el
-detalle no se usan nunca.
+de la lista. Los rótulos de los controles de la barra de filtros van en
+minúscula inicial, a 12 px y 600. En el detalle no se usan nunca.
 
 **La escala del panel** es fija, con `--panel-*`: `--panel-pieza` (17 px, títulos
 de lámina), `--panel-cuerpo` (14), `--panel-fila` (13), `--panel-nota` (12),
-`--panel-rotulo` (11) y `--panel-cifra` (28 px, el número de las tarjetas del
-resumen).
+`--panel-rotulo` (11) y `--panel-cifra` (de 20 a 24 px según el ancho, el
+número de las tarjetas del resumen).
 
 **El movimiento** usa solo `--mov-estado`, `--mov-entrada` y `--curva`, que
 valen 0 con movimiento reducido.
@@ -260,7 +352,7 @@ valen 0 con movimiento reducido.
 Desde el Sprint 2 el panel muestra el nombre del alumno, que es lo que el docente
 reconoce (`nombreDeAlumno`). En la base no hay un hash: el id de Moodle y el
 nombre se guardan cifrados, y el backend los descifra para el docente autorizado.
-Si no hay nombre, la fila muestra el número del aula virtual; si no se pudo
+Si no hay nombre, la fila dice «Alumno» con el número del aula virtual; si no se pudo
 descifrar ninguno de los dos, dice «Alumno sin identificar» y la fila aparece
 igual, para que el docente sepa que le falta alguien.
 

@@ -316,3 +316,15 @@
   font-weight: 600;
   color: var(--tinta);
 }
+
+/* Con el dedo, «Ver la explicación» y «Ver en el registro» miden 44 px de alto. El resumen crece con su relleno
+   y no con un alto mínimo: así el texto queda centrado y conserva el triángulo nativo. Con mouse no cambia. */
+@media (pointer: coarse) {
+  .historial__plegado > summary {
+    padding-block: calc((44px - var(--panel-alto)) / 2);
+  }
+
+  .momentos__ir {
+    min-height: 44px;
+  }
+}

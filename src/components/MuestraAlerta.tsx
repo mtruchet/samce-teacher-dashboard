@@ -1,19 +1,49 @@
+import type { AlertaDeSesion } from "../services/sesionesService";
+import { TarjetaAlerta } from "./TarjetaAlerta";
+import "./AnalisisSesion.css";
 import "./MuestraAlerta.css";
 
 /**
- * Recorte de una alerta tal como se ve en el panel.
+ * Recorte de una sesión con alertas, tal como se ve en el panel.
  *
  * El rubro esconde su interfaz porque mostrarla sería mostrar a alguien
  * filmado. Acá no hay ese problema, así que la interfaz se muestra: es la
  * prueba más directa de que el sistema trabaja sobre señales y no sobre
  * personas.
  *
- * Los datos son verosímiles y del contexto real, con cifras que no son
- * redondas: los números redondos delatan el relleno.
- *
- * Nada acá nombra un evento del navegador. El docente lee lo que pasó, no
- * cómo se llama el evento que lo registró.
+ * Las alertas se dibujan con la misma tarjeta del detalle (`TarjetaAlerta`),
+ * así que si el panel cambia, la portada cambia con él. Las explicaciones
+ * tienen la forma en que las escribe el motor, con la hora y la pregunta del
+ * hecho, y no agregan ningún dato que el panel no muestre.
  */
+const MOMENTO = "2026-11-03T10:42:00Z";
+
+/** En el orden en que el panel las pone: primero la de mayor nivel. */
+const ALERTAS: AlertaDeSesion[] = [
+  {
+    origin: "event",
+    level: "high",
+    explanation:
+      "A las 10:42, en la pregunta 4, pegó de una sola vez un texto muy largo en una respuesta que todavía estaba vacía, algo poco común en un examen.",
+    level_since: MOMENTO,
+    created_at: MOMENTO,
+    updated_at: MOMENTO,
+  },
+  {
+    origin: "model",
+    level: "medium",
+    explanation: [
+      "Este examen se desarrolló de una forma bastante distinta a lo que suele verse en una evaluación.",
+      "Lo que más se notó:",
+      "• Buena parte de lo que respondió entró pegado y no escrito.",
+      "• El texto muy largo que pegó a las 10:42 en la pregunta 4.",
+    ].join("\n"),
+    level_since: MOMENTO,
+    created_at: MOMENTO,
+    updated_at: MOMENTO,
+  },
+];
+
 export function MuestraAlerta() {
   return (
     <figure className="alerta">
@@ -28,35 +58,12 @@ export function MuestraAlerta() {
       </div>
 
       <div className="alerta__cuerpo">
-        <div className="alerta__encabezado">
-          <span className="alerta__alumno">Ferreyra, Tomás</span>
-          <span className="alerta__momento cifra">min 34 a 37</span>
-        </div>
-
-        <p className="alerta__explicacion">
-          Apareció un bloque de 612 caracteres desde el portapapeles, sin escritura previa
-          proporcional en esa respuesta. La ventana había estado fuera de foco durante los
-          38 segundos anteriores.
-        </p>
-
-        <ul className="alerta__evidencia">
-          <li>
-            <span>Estuvo fuera del examen</span>
-            <span className="alerta__dato cifra">38 segundos</span>
-          </li>
-          <li>
-            <span>Pegó texto desde otro lado</span>
-            <span className="alerta__dato cifra">612 caracteres</span>
-          </li>
-          <li>
-            <span>No había escrito antes en esa respuesta</span>
-            <span className="alerta__dato cifra">minuto 34</span>
-          </li>
+        <p className="alerta__alumno">Tomás Ferreyra</p>
+        <ul className="analisis__alertas">
+          {ALERTAS.map((alerta) => (
+            <TarjetaAlerta key={alerta.origin} alerta={alerta} />
+          ))}
         </ul>
-
-        <p className="alerta__contexto-nota">
-          Otras dos respuestas del mismo intento muestran escritura sostenida sin señales.
-        </p>
       </div>
     </figure>
   );
