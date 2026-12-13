@@ -1,21 +1,9 @@
-import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
-import { LARGO_MAXIMO_BUSQUEDA, NIVELES_FILTRO, type FiltrosSesiones as Filtros } from "../filtrosDeLaDireccion";
+import { useId, type Ref } from "react";
+import { NIVELES_FILTRO, type FiltrosSesiones as Filtros } from "../filtrosDeLaDireccion";
 import { NIVELES } from "../lenguajeAlerta";
 import { CaretDown } from "../iconos";
+import { BusquedaDeAlumno, type ControlBusqueda } from "./BusquedaDeAlumno";
 import "./FiltrosSesiones.css";
-
-/** Cuánto se espera después de la última tecla antes de buscar: no se pide en cada letra. */
-export const ESPERA_BUSQUEDA_MS = 300;
-
-/** Lo que la barra deja hacer desde afuera. */
-export interface ControlBusqueda {
-  /**
-   * Descarta la búsqueda que se estaba esperando escribir y vacía el campo. Lo llama quien borra la búsqueda
-   * antes de que llegue a la dirección (una tarjeta del resumen, «Quitar filtros»): sin esto, la espera
-   * vencía después y sumaba una búsqueda que el docente ya había descartado.
-   */
-  cancelarBusqueda: () => void;
-}
 
 interface Props {
   filtros: Filtros;
@@ -35,8 +23,7 @@ interface Props {
 /**
  * La barra de filtros de la lista de sesiones (HU04): nivel de riesgo, estado, búsqueda por nombre y
  * orden. Es controlada: los valores vienen de la dirección de la página y cada cambio vuelve a ella,
- * así sobreviven a la actualización automática y al botón Atrás. Solo guarda el texto de la búsqueda
- * mientras espera que el docente deje de escribir.
+ * así sobreviven a la actualización automática y al botón Atrás.
  *
  * El orden predeterminado es por hora de inicio. Ordenar por nivel es una opción del docente, que
  * agrupa por nivel dentro de cada grupo y, a igual nivel, conserva la hora de inicio: nunca un
@@ -51,94 +38,6 @@ interface Props {
  */
 export function FiltrosSesiones({ filtros, onCambio, nivelRef, controlRef, onEspera }: Props) {
   const id = useId();
-  const [texto, setTexto] = useState(filtros.q ?? "");
-  const espera = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // La espera llama siempre a la última función recibida, no a la de la vuelta en que se tecleó: si en esos
-  // 300 ms el docente eligió un nivel, la función vieja lo borraba al escribir la búsqueda.
-  const alCambiar = useRef(onCambio);
-  useEffect(() => {
-    alCambiar.current = onCambio;
-  }, [onCambio]);
-
-  // Si la búsqueda cambia desde afuera (Atrás, «Quitar filtros», una tarjeta), el campo la sigue y lo que se
-  // estaba esperando escribir ya no vale. Pero no todo cambio de `q` viene de afuera: react-router confirma
-  // la navegación en una transición, así que la búsqueda que mandó el propio campo llega un rato después, y
-  // el docente pudo seguir tecleando en el medio. Por eso se recuerda lo último que mandó el campo
-  // (`enviada`): si `q` llega con eso, es la vuelta de lo propio y no se toca ni el texto ni la espera.
-  // Con un cambio de afuera, el texto se pisa solo si dice otra cosa: la dirección guarda la búsqueda sin
-  // espacios en los bordes, y pisar «Juan » con «Juan» le borraba al docente el espacio que acababa de escribir.
-  const q = filtros.q ?? "";
-  const enviada = useRef(q);
-  const [ultimaQ, setUltimaQ] = useState(q);
-  // Si el campo dice algo que la lista todavía no buscó. Empieza con la tecla y no cuando vence la espera:
-  // durante esos 300 ms el campo ya mostraba el texto nuevo y la lista seguía entera y sin marcar, con filas
-  // que no cumplían la búsqueda. Termina cuando la búsqueda llega a la dirección, y no cuando se manda:
-  // react-router la confirma un rato después, y en el medio la lista quedaba un cuadro sin marcar.
-  const [enEspera, setEnEspera] = useState(false);
-  const qActual = useRef(q);
-  useEffect(() => {
-    qActual.current = q;
-  }, [q]);
-  // El último cambio de afuera, con la búsqueda que trajo. La referencia se asienta en el efecto y no en el
-  // render: un render descartado no puede dejarla adelantada.
-  const [deAfuera, setDeAfuera] = useState<{ vez: number; q: string } | null>(null);
-  if (q !== ultimaQ) {
-    setUltimaQ(q);
-    // Llegó la búsqueda: sigue en espera solo si el docente siguió tecleando en el medio.
-    setEnEspera(q === enviada.current && espera.current !== null);
-    if (q !== enviada.current) {
-      if (texto.trim() !== q) setTexto(q);
-      setDeAfuera((d) => ({ vez: (d?.vez ?? 0) + 1, q }));
-    }
-  }
-
-  useEffect(() => {
-    if (!deAfuera) return;
-    enviada.current = deAfuera.q;
-    if (espera.current) clearTimeout(espera.current);
-    espera.current = null;
-  }, [deAfuera]);
-
-  useEffect(() => () => {
-    if (espera.current) clearTimeout(espera.current);
-  }, []);
-
-  useImperativeHandle(
-    controlRef,
-    () => ({
-      cancelarBusqueda() {
-        if (espera.current) clearTimeout(espera.current);
-        espera.current = null;
-        enviada.current = "";
-        setTexto("");
-        // El campo ya quedó vacío, pero la lista sigue buscando lo de antes hasta que la dirección pierda la
-        // búsqueda (la borra quien llamó).
-        setEnEspera(qActual.current !== "");
-      },
-    }),
-    []
-  );
-
-  // Antes de pintar: con un efecto común, el primer cuadro con la tecla nueva salía con la lista sin marcar.
-  useLayoutEffect(() => {
-    onEspera?.(enEspera);
-  }, [enEspera, onEspera]);
-  useLayoutEffect(() => () => onEspera?.(false), [onEspera]);
-
-  function escribir(valor: string) {
-    setTexto(valor);
-    setEnEspera(true);
-    if (espera.current) clearTimeout(espera.current);
-    espera.current = setTimeout(() => {
-      espera.current = null;
-      enviada.current = valor.trim();
-      // Si lo escrito ya es la búsqueda de la dirección («Juan» y un espacio), la dirección no cambia y no hay
-      // nada que esperar.
-      if (valor.trim() === qActual.current) setEnEspera(false);
-      alCambiar.current({ q: valor.trim() || undefined });
-    }, ESPERA_BUSQUEDA_MS);
-  }
-
   return (
     <div className="filtros" role="group" aria-label="Filtrar y ordenar las sesiones">
       <div className="filtros__campo">
@@ -175,17 +74,12 @@ export function FiltrosSesiones({ filtros, onCambio, nivelRef, controlRef, onEsp
           <CaretDown size={16} aria-hidden="true" />
         </span>
       </div>
-      <div className="filtros__campo filtros__campo--busqueda">
-        <label htmlFor={`${id}-q`}>Buscar alumno</label>
-        <input
-          id={`${id}-q`}
-          type="search"
-          placeholder="Nombre o apellido"
-          maxLength={LARGO_MAXIMO_BUSQUEDA}
-          value={texto}
-          onChange={(e) => escribir(e.target.value)}
-        />
-      </div>
+      <BusquedaDeAlumno
+        q={filtros.q ?? ""}
+        onBuscar={(q) => onCambio({ q })}
+        controlRef={controlRef}
+        onEspera={onEspera}
+      />
       <div className="filtros__campo filtros__campo--orden">
         <label htmlFor={`${id}-orden`}>Ordenar por</label>
         {/* «Hora de inicio» es el orden predeterminado: en la dirección no se escribe, y en el control lleva

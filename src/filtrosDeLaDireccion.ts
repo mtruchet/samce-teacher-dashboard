@@ -52,7 +52,7 @@ function uno<T extends string>(valor: string | null | undefined, validos: readon
  * La búsqueda con los espacios seguidos (y los tabuladores) hechos uno solo, sin espacios en los bordes y cortada
  * en 100 letras. Vacía, no hay búsqueda. «Sofía  Herrera» no encontraba a nadie: el nombre lleva un solo espacio.
  */
-function busqueda(valor: string | null | undefined): string | undefined {
+export function normalizarBusqueda(valor: string | null | undefined): string | undefined {
   const recortada = Array.from((valor ?? "").replace(/\s+/g, " ").trim()).slice(0, LARGO_MAXIMO_BUSQUEDA).join("").trim();
   return recortada || undefined;
 }
@@ -66,7 +66,7 @@ export function leerFiltros(parametros: URLSearchParams): FiltrosLeidos {
     nivel: uno(parametros.get("nivel"), NIVELES_FILTRO),
     estado: uno(parametros.get("estado"), ESTADOS_FILTRO),
     analisis: uno(parametros.get("analisis"), ANALISIS_FILTRO),
-    q: busqueda(parametros.get("q")),
+    q: normalizarBusqueda(parametros.get("q")),
     orden: parametros.get("orden") === "risk_level" ? "risk_level" : undefined,
   };
 }
@@ -92,7 +92,7 @@ export function escribirFiltros(actuales: URLSearchParams, parciales: Partial<Fi
     nivel: uno(nuevos.nivel, NIVELES_FILTRO),
     estado: uno(nuevos.estado, ESTADOS_FILTRO),
     analisis: uno(nuevos.analisis, ANALISIS_FILTRO),
-    q: busqueda(nuevos.q),
+    q: normalizarBusqueda(nuevos.q),
     orden: nuevos.orden === "risk_level" ? "risk_level" : undefined,
   };
   for (const p of PARAMETROS) {

@@ -24,6 +24,11 @@
   background: rgb(255 255 255 / 20%);
 }
 
+/* La pantalla donde se está, entre los dos atajos: un fondo más claro, como al pasar por encima. */
+.barra__pantalla[aria-current="page"] {
+  background: rgb(255 255 255 / 26%);
+}
+
 /* La barra es fija: al tabular hacia atrás, lo enfocado quedaba debajo de ella a 390 px. */
 html:has(.barra) {
   scroll-padding-top: calc(var(--panel-barra) + var(--e2));
@@ -167,18 +172,30 @@ html:has(.barra) {
   .barra__saludo {
     display: none;
   }
-}
 
-/* A 320 px (el ancho mínimo de WCAG 1.4.10) la barra quedaba justa: «Todos mis cursos» se apretaba contra la
-   salida. Se acortan los espacios y el logotipo, sin sacar nada. */
-@media (max-width: 360px) {
-  .barra__interna,
+  /* Con los dos atajos, a 390 px el del historial quedaba cortado contra la salida. */
+  .barra__interna {
+    gap: var(--e3);
+  }
+
   .barra__contexto {
     gap: var(--e2);
   }
 
   .barra__institucion {
     height: 20px;
+  }
+}
+
+/* A 320 px (el ancho mínimo de WCAG 1.4.10) la barra quedaba justa: «Todos mis cursos» se apretaba contra la
+   salida. Se acortan los espacios, y la salida queda con su ícono, como los atajos; el nombre sigue en la etiqueta. */
+@media (max-width: 360px) {
+  .barra__interna {
+    gap: var(--e2);
+  }
+
+  .barra__salir-rotulo {
+    display: none;
   }
 
   .barra__salir {
@@ -208,6 +225,10 @@ html:has(.barra) {
   .barra__salir,
   .barra__pantalla {
     border: 1px solid ButtonText;
+  }
+
+  .barra__pantalla[aria-current="page"] {
+    border-color: Highlight;
   }
 }
 

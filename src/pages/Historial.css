@@ -1,0 +1,62 @@
+/* El historial usa las piezas del panel (Panel.css, FiltrosSesiones.css, ListaSesiones.css). Acá va lo propio. */
+
+/* Las dos fechas miden lo que mide una fecha, y la búsqueda y el curso se reparten el resto. */
+.filtros--historial {
+  grid-template-columns: 160px 160px repeat(2, minmax(0, 1fr));
+}
+
+.filtros--historial.filtros--sin-curso {
+  grid-template-columns: 160px 160px minmax(0, 1fr);
+}
+
+/* 44 px de alto también con mouse: los pide la tarea para los controles de esta sección. */
+.filtros--historial .filtros__campo input,
+.filtros--historial .filtros__campo select {
+  height: 44px;
+}
+
+/* Dentro de una fecha, Tab pasa también por el botón del calendario, y ahí el navegador ya no da el campo por enfocado:
+   el anillo se iba y solo quedaba el recuadro negro del botón. Se repite el del campo (FiltrosSesiones.css). */
+.filtros--historial input[type="date"]:focus-within {
+  box-shadow:
+    inset 0 0 0 1px var(--borde-control),
+    var(--anillo-foco);
+}
+
+@media (max-width: 760px) {
+  .filtros--historial,
+  .filtros--historial.filtros--sin-curso {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filtros--historial .filtros__campo--curso {
+    grid-column: 1 / -1;
+  }
+}
+
+/* El renglón del resultado guarda su lugar mientras llega la respuesta, así la lista no se corre. */
+.historial__resultado {
+  display: grid;
+  gap: var(--e1);
+  min-block-size: var(--panel-alto);
+  font-size: var(--panel-fila);
+  line-height: var(--panel-alto);
+  color: var(--tinta-media);
+}
+
+.historial__resultado p,
+.historial__error p {
+  margin: 0;
+}
+
+.historial__error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e3) var(--e4);
+}
+
+/* La lista puede vaciarse: la pantalla sigue midiendo lo mismo y el pie no sube. */
+.historial {
+  min-height: calc(100dvh - var(--panel-barra));
+}

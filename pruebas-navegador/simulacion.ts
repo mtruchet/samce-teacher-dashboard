@@ -99,6 +99,54 @@ export const SESIONES: SesionFalsa[] = [
   }),
 ];
 
+/**
+ * El historial (HU07): las finalizadas del examen y, para pasar de una página, las mismas dos veces más en otras dos
+ * evaluaciones, una de un segundo curso. De la que cerró último a la más vieja, como el backend.
+ */
+const OTRO_CURSO = 8;
+const HISTORIAL = [
+  { examen: EXAMEN, nombre: "Primer parcial", curso: CURSO, materia: SESION_DEL_DOCENTE.courseName, dias: 0 },
+  { examen: 2, nombre: "Recuperatorio del primer parcial", curso: CURSO, materia: SESION_DEL_DOCENTE.courseName, dias: 20 },
+  { examen: 3, nombre: "Trabajo práctico integrador", curso: OTRO_CURSO, materia: "Bases de Datos", dias: 40 },
+]
+  .flatMap(({ examen, nombre, curso, materia, dias }, vuelta) =>
+    SESIONES.filter((s) => s.status !== "open").map((s) => ({
+      ...s,
+      id: s.id + vuelta * 1000,
+      started_at: hora(s.started_at, -dias * 1440),
+      closed_at: hora(s.closed_at!, -dias * 1440),
+      attempt_number: undefined,
+      attempts_total: undefined,
+      monitored_quiz_id: examen,
+      quiz_name: nombre,
+      course_id: curso,
+      course_name: materia,
+    }))
+  )
+  .sort((a, b) => Date.parse(b.closed_at) - Date.parse(a.closed_at));
+
+/** El ingreso por el enlace general del campus, con los dos cursos del historial. */
+const INGRESO_GENERAL = {
+  ...SESION_DEL_DOCENTE,
+  courseId: 0,
+  courseName: "",
+  courses: [{ id: CURSO, name: SESION_DEL_DOCENTE.courseName }, { id: OTRO_CURSO, name: "Bases de Datos" }],
+};
+
+function contestarHistorial(route: Route, url: URL) {
+  const q = url.searchParams.get("q")?.toLocaleLowerCase("es");
+  const curso = url.searchParams.get("course");
+  const [desde, hasta] = ["from", "to"].map((p) => url.searchParams.get(p)!);
+  const todas = HISTORIAL.filter((s) => {
+    // El día de Argentina, como el backend.
+    const dia = hora(s.closed_at, -180).slice(0, 10);
+    return dia >= desde && dia <= hasta && (!q || s.student_name.toLocaleLowerCase("es").includes(q)) &&
+      (!curso || s.course_id === Number(curso));
+  });
+  const [limite, salto] = ["limit", "offset"].map((p) => Number(url.searchParams.get(p)));
+  return json(route, { sessions: todas.slice(salto, salto + limite), total: todas.length, truncated: false });
+}
+
 const PESO: Record<Nivel, number> = { low: 1, medium: 2, high: 3 };
 
 /** El resumen se cuenta sobre toda la evaluación, como el backend: sin filtro ni página. */
@@ -298,17 +346,22 @@ export async function cambiarSesiones(page: Page, cambio: (s: SesionFalsa) => ob
   );
 }
 
-/** Deja la sesión del docente guardada y contesta todos los pedidos a la API con los datos falsos. */
-export async function simularBackend(page: Page): Promise<void> {
+/**
+ * Deja la sesión del docente guardada y contesta todos los pedidos a la API con los datos falsos. Con `general`, el
+ * docente entró por el enlace que abarca todos sus cursos.
+ */
+export async function simularBackend(page: Page, { general = false } = {}): Promise<void> {
   await page.addInitScript((sesion) => {
     window.sessionStorage.setItem("samce_session", JSON.stringify(sesion));
-  }, SESION_DEL_DOCENTE);
+  }, general ? INGRESO_GENERAL : SESION_DEL_DOCENTE);
 
   await page.route("**/api/**", async (route) => {
     const url = new URL(route.request().url());
     const ruta = url.pathname.replace(/^\/api/, "");
 
     if (ruta === "/monitored-quizzes") return json(route, EXAMENES);
+
+    if (ruta === "/sessions/history") return contestarHistorial(route, url);
 
     const lista = ruta.match(/^\/monitored-quizzes\/(\d+)\/sessions$/);
     if (lista) return contestarLista(route, url);
@@ -335,12 +388,16 @@ export const VISTAS = {
   detalleNoAnalizado: `/panel?examen=${EXAMEN}&sesion=505`,
   detalleNoSePudo: `/panel?examen=${EXAMEN}&sesion=506`,
   detalleEnCurso: `/panel?examen=${EXAMEN}&sesion=503`,
+  // Con el rango escrito: las sesiones simuladas tienen fecha fija, y los últimos 90 días corren.
+  historial: "/panel/historial?desde=2026-08-01&hasta=2026-12-31",
 } as const;
 
 /** Abre una vista y espera a que tenga contenido real (no el arranque). */
 export async function abrir(page: Page, vista: string): Promise<void> {
   await page.goto(vista);
-  if (vista.includes("sesion=")) {
+  if (vista.startsWith("/panel/historial")) {
+    await page.locator(".tabla--historial tbody tr").first().waitFor();
+  } else if (vista.includes("sesion=")) {
     await page.getByRole("heading", { name: "Registro de eventos" }).waitFor();
     await page.getByRole("heading", { name: "Análisis de la sesión" }).waitFor();
     await page.locator(".eventos tbody tr").first().waitFor();

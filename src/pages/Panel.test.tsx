@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as sesionesService from "../services/sesionesService";
 import { esperar, evento, pagina, resumen, simularSesiones } from "../test/fabricas";
@@ -164,6 +164,48 @@ describe("El pulso del panel en el registro de un intento", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Primer Parcial" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Ver la sesión de Bruno Pérez/i })).toHaveFocus();
     expect(document.title).toBe("Primer Parcial — SAMCE");
+  });
+
+  describe("HU07: la vuelta al historial", () => {
+    const VOLVER = "/panel/historial?desde=2026-08-01&q=bruno";
+    const migas = () => screen.getByRole("navigation", { name: "Dónde estás" });
+    const desdeElHistorial = {
+      pathname: "/panel", search: "?examen=1&sesion=6", state: { volverAlHistorial: VOLVER, lugar: { paginas: 2, sesion: 6, y: 300 } },
+    };
+
+    it("llegando desde el historial, las migas empiezan por él y vuelven a su dirección con los controles", async () => {
+      montar(desdeElHistorial);
+      await esperar();
+      expect(within(migas()).getAllByRole("button").map((b) => b.textContent)).toEqual([
+        "Historial", "Sistemas de Información II", "Primer Parcial",
+      ]);
+      fireEvent.click(within(migas()).getByRole("button", { name: "Historial" }));
+      expect(screen.getByTestId("ruta").textContent! + screen.getByTestId("direccion").textContent!).toBe(VOLVER);
+    });
+
+    it("al pasar de ahí a la evaluación, el paso «Historial» ya no está", async () => {
+      montar(desdeElHistorial);
+      await esperar();
+      fireEvent.click(within(migas()).getByRole("button", { name: "Primer Parcial" }));
+      await esperar();
+      expect(within(migas()).queryByRole("button", { name: "Historial" })).not.toBeInTheDocument();
+    });
+
+    it.each([
+      ["sin estado", null],
+      ["con una vuelta a otra dirección", { volverAlHistorial: "https://otro.sitio/panel/historial" }],
+    ])("%s, las migas son las de siempre", async (_, state) => {
+      montar({ ...desdeElHistorial, state });
+      await esperar();
+      expect(within(migas()).queryByRole("button", { name: "Historial" })).not.toBeInTheDocument();
+    });
+
+    it("si la sesión ya no está, vuelve a la lista y el paso «Historial» sigue", async () => {
+      montar({ ...desdeElHistorial, search: "?examen=1&sesion=999" });
+      await esperar();
+      expect(direccion().get("sesion")).toBeNull();
+      expect(within(migas()).getByRole("button", { name: "Historial" })).toBeInTheDocument();
+    });
   });
 
   it("A2: abrir el panel directamente en una sesión no mueve el foco", async () => {

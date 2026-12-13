@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useNavigationType, useSearchParams } from "react-router-dom";
 import { enCifras } from "../cifras";
+import { aLaVista, centrar } from "../enfoque";
 import { claveDelPedido, hayFiltro as hayFiltroEn, leerFiltros } from "../filtrosDeLaDireccion";
 import { Broadcast, Examen, Materia } from "../iconos";
 import { clearSession, esPanelGeneral, getStoredSession } from "../services/authService";
@@ -21,18 +22,20 @@ import { Fichas, type Ficha } from "../components/Fichas";
 import { AvisoAlertas } from "../components/AvisoAlertas";
 import { AnuncioVivo } from "../components/AnuncioVivo";
 import { useAnuncio } from "../components/useAnuncio";
-import { FiltrosSesiones, type ControlBusqueda } from "../components/FiltrosSesiones";
+import type { ControlBusqueda } from "../components/BusquedaDeAlumno";
+import { FiltrosSesiones } from "../components/FiltrosSesiones";
 import { GruposDeSesiones } from "../components/GruposDeSesiones";
 import { ResultadoDelFiltro } from "../components/ResultadoDelFiltro";
 import { textoDelResultado } from "../components/textoDelResultado";
 import { ResumenEvaluacion } from "../components/ResumenEvaluacion";
 import { Migas, type Escalon } from "../components/Migas";
 import { PulsoEnlace, type EstadoEnlace } from "../components/PulsoEnlace";
-import { Pie } from "../components/Pie";
+import { PieDelPanel } from "../components/PieDelPanel";
 import { SinSesion } from "./SinSesion";
 import { useFiltrosDeLaDireccion } from "./useFiltrosDeLaDireccion";
 import { useSesionesDelExamen } from "./useSesionesDelExamen";
 import { seSigueConsultando } from "../seguimiento";
+import { leerVuelta } from "../vueltaAlHistorial";
 import { API_CONFIG } from "../config/api.config";
 import "./Panel.css";
 
@@ -79,23 +82,6 @@ const ESPERA_DEL_ANUNCIO_MS = 900;
 
 /** El título del documento fuera de una vista con nombre, el mismo de index.html. */
 const TITULO_DEL_PANEL = "SAMCE — Panel Docente";
-
-/**
- * Si el «Ver» de una fila se ve entero: debajo de la barra del panel y del encabezado fijo de columnas de su
- * tabla, y por encima del borde inferior de la pantalla.
- */
-function aLaVista(ver: HTMLElement): boolean {
-  const r = ver.getBoundingClientRect();
-  const barra = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--panel-barra")) || 0;
-  const columnas = ver.closest("table")?.querySelector("thead")?.getBoundingClientRect().height ?? 0;
-  return r.top >= barra + columnas && r.bottom <= window.innerHeight;
-}
-
-/** Lleva el «Ver» al centro de la pantalla, de una vez y sin deslizar. */
-function centrar(ver: HTMLElement) {
-  const r = ver.getBoundingClientRect();
-  window.scrollTo({ top: window.scrollY + r.top + r.height / 2 - window.innerHeight / 2, behavior: "instant" });
-}
 
 /**
  * Numera los intentos de cada alumno dentro de un examen, por orden de
@@ -153,6 +139,11 @@ export function Panel() {
   const cursoElegido = parametros.get("curso");
   const examenElegido = parametros.get("examen");
   const sesionElegida = parametros.get("sesion");
+  // Si a esta sesión se llegó desde el historial (HU07), las migas empiezan por él. Viaja en el estado de la
+  // entrada y no en la dirección: al pasar a otra vista se pierde, porque ya no es el camino de vuelta.
+  const estadoDeLaEntrada: unknown = useLocation().state;
+  const vuelta = leerVuelta(estadoDeLaEntrada);
+  const llegada = useNavigationType();
 
   // Los filtros de la lista (HU04) también viven en la dirección: sobreviven a la actualización
   // automática, al botón Atrás y a la vuelta por las migas. Un enlace copiado abre la misma vista solo
@@ -214,10 +205,10 @@ export function Panel() {
       // detalle, la corrección de la dirección). Otra evaluación abre sin filtros y con el orden
       // predeterminado: la elección no se guarda como preferencia.
       const direccion = conservarFiltros(siguiente);
-      setParametros(direccion, { replace: reemplazar });
+      setParametros(direccion, { replace: reemplazar, state: reemplazar ? estadoDeLaEntrada : undefined });
       return direccion.toString();
     },
-    [setParametros, conservarFiltros]
+    [setParametros, conservarFiltros, estadoDeLaEntrada]
   );
 
   function salir() {
@@ -514,6 +505,12 @@ export function Panel() {
           : "sesiones";
 
   const escalones: Escalon[] = [];
+  if (vuelta) {
+    escalones.push({
+      nombre: "Historial",
+      volver: () => navigate(vuelta.volverAlHistorial, { state: vuelta.lugar }),
+    });
+  }
   if (general) {
     escalones.push({
       nombre: "Todos mis cursos",
@@ -584,8 +581,10 @@ export function Panel() {
     if (!listo) return;
     const antes = anterior.current;
     anterior.current = { clave: claveDeLaVista, nivel, sesion: sesionElegida };
-    if (!antes || antes.clave === claveDeLaVista) return;
-    if (nivel === "sesiones" && antes.nivel === "eventos") {
+    // Viniendo del historial, esta pantalla recién se monta, pero para el docente es una vista nueva como
+    // cualquier otra: empieza arriba y con el foco en el título.
+    if (antes ? antes.clave === claveDeLaVista : !vuelta || llegada !== "PUSH") return;
+    if (antes && nivel === "sesiones" && antes.nivel === "eventos") {
       const ver = antes.sesion
         ? document.querySelector<HTMLButtonElement>(`button[data-sesion="${CSS.escape(antes.sesion)}"]`)
         : null;
@@ -607,7 +606,7 @@ export function Panel() {
     }
     window.scrollTo({ top: 0, behavior: "instant" });
     titular.current?.focus({ preventScroll: true });
-  }, [listo, claveDeLaVista, nivel, sesionElegida]);
+  }, [listo, claveDeLaVista, nivel, sesionElegida, vuelta, llegada]);
 
   // El «Ver» que tenía el foco, para no perderlo con la actualización automática. Cuando una sesión pasa de «En
   // curso» a «Finalizadas» (el alumno entregó), su fila se dibuja de nuevo en la otra tabla, el botón enfocado
@@ -882,23 +881,7 @@ export function Panel() {
         )}
       </main>
 
-      <Pie ancho="panel">
-        <h2 className="pie__titulo">Cómo funciona</h2>
-        <ul>
-          <li className="pie__rol">
-            <span className="pie__cargo">Se registra solo</span>
-            El aula virtual avisa en cuanto un alumno abre el examen
-          </li>
-          <li className="pie__rol">
-            <span className="pie__cargo">Sin preparar nada</span>
-            No hay que activarlo por examen ni por alumno
-          </li>
-          <li className="pie__rol">
-            <span className="pie__cargo">Sin instalar nada</span>
-            El alumno lee un aviso y rinde en el aula virtual de siempre
-          </li>
-        </ul>
-      </Pie>
+      <PieDelPanel />
     </>
   );
 }

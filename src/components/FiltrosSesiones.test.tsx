@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { expectLenguajeLlano } from "../test/lenguaje";
-import { ESPERA_BUSQUEDA_MS, FiltrosSesiones, type ControlBusqueda } from "./FiltrosSesiones";
+import { ESPERA_BUSQUEDA_MS, type ControlBusqueda } from "./BusquedaDeAlumno";
+import { FiltrosSesiones } from "./FiltrosSesiones";
 
 describe("FiltrosSesiones", () => {
   beforeEach(() => vi.useFakeTimers());

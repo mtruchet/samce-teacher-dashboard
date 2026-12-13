@@ -68,12 +68,13 @@ function Navegador() {
     <>
       <button onClick={() => navegar(-1)}>Atrás del navegador</button>
       <output data-testid="direccion">{lugar.search}</output>
+      <output data-testid="ruta">{lugar.pathname}</output>
     </>
   );
 }
 
 /** Monta el panel en `direccion`, con `antes` como las entradas anteriores del historial. */
-export function montar(direccion: string, antes: string[] = []) {
+export function montar(direccion: string | { pathname: string; search: string; state: unknown }, antes: string[] = []) {
   return render(
     <MemoryRouter initialEntries={[...antes, direccion]} initialIndex={antes.length}>
       <Navegador />

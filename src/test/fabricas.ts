@@ -11,6 +11,7 @@ import type {
   NivelDeRiesgo,
   ResumenDeEvaluacion,
   Sesion,
+  SesionDelHistorial,
   SesionNumerada,
 } from "../services/sesionesService";
 import { MODELO_453 } from "./explicaciones";
@@ -161,4 +162,24 @@ export function resumen(cambios: Partial<ResumenDeEvaluacion> = {}): ResumenDeEv
 /** Simula `traerSesiones` con una lista fija. Devuelve el espía, para preguntarle con qué se llamó. */
 export function simularSesiones(sesiones: Sesion[]) {
   return vi.spyOn(sesionesService, "traerSesiones").mockResolvedValue(pagina(sesiones));
+}
+
+/** Una sesión del historial, entregada, del Primer Parcial de Sistemas de Información II. */
+export function sesionDelHistorial(cambios: Partial<SesionDelHistorial> = {}): SesionDelHistorial {
+  return {
+    id: 7,
+    moodle_attempt_id: 7001,
+    moodle_user_id: 41,
+    student_name: "Ana Gómez",
+    status: "closed",
+    started_at: "2026-11-10T13:00:00Z",
+    closed_at: "2026-11-10T13:40:00Z",
+    capture: { state: "ok" },
+    ...conAnalisis(null),
+    monitored_quiz_id: 3,
+    quiz_name: "Primer Parcial",
+    course_id: 2,
+    course_name: "Sistemas de Información II",
+    ...cambios,
+  };
 }

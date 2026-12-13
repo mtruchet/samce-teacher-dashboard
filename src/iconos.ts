@@ -19,6 +19,7 @@ export { SignInIcon as SignIn } from "@phosphor-icons/react/dist/icons/SignIn";
 export { UserCircleIcon as UserCircle } from "@phosphor-icons/react/dist/icons/UserCircle";
 export { UserIcon as Usuario } from "@phosphor-icons/react/dist/icons/User";
 export { SquaresFourIcon as Tablero } from "@phosphor-icons/react/dist/icons/SquaresFour";
+export { ClockCounterClockwiseIcon as Historia } from "@phosphor-icons/react/dist/icons/ClockCounterClockwise";
 export { GraduationCapIcon as Materia } from "@phosphor-icons/react/dist/icons/GraduationCap";
 export { ExamIcon as Examen } from "@phosphor-icons/react/dist/icons/Exam";
 export { PencilSimpleIcon as Rindiendo } from "@phosphor-icons/react/dist/icons/PencilSimple";

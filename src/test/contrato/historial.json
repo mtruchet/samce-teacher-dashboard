@@ -1,0 +1,143 @@
+{
+  "_headers": {
+    "X-Total-Count": "6"
+  },
+  "body": {
+    "sessions": [
+      {
+        "id": 504,
+        "moodle_attempt_id": 9104,
+        "moodle_user_id": 63,
+        "student_name": "Martina Sosa",
+        "status": "abandoned",
+        "started_at": "2026-09-21T13:02:00Z",
+        "closed_at": "2026-09-21T14:02:00Z",
+        "capture": {
+          "state": "ok",
+          "last_event_at": "2026-09-21T13:20:05Z"
+        },
+        "risk_level": null,
+        "alerts_count": 0,
+        "alert_origins": [],
+        "analysis_state": "analyzed",
+        "monitored_quiz_id": 3,
+        "quiz_name": "Primer Parcial",
+        "course_id": 2,
+        "course_name": "Sistemas de Información II"
+      },
+      {
+        "id": 508,
+        "moodle_attempt_id": 9108,
+        "moodle_user_id": 67,
+        "student_name": "Camila Duarte",
+        "status": "closed",
+        "started_at": "2026-09-21T13:05:00Z",
+        "closed_at": "2026-09-21T13:45:00Z",
+        "capture": {
+          "state": "partial",
+          "dropped_events": 16,
+          "last_event_at": "2026-09-21T13:44:50Z"
+        },
+        "risk_level": null,
+        "alerts_count": 0,
+        "alert_origins": [],
+        "analysis_state": "analyzed",
+        "monitored_quiz_id": 3,
+        "quiz_name": "Primer Parcial",
+        "course_id": 2,
+        "course_name": "Sistemas de Información II"
+      },
+      {
+        "id": 501,
+        "moodle_attempt_id": 9101,
+        "moodle_user_id": 61,
+        "student_name": "Lucía Ferreyra",
+        "status": "closed",
+        "started_at": "2026-09-21T13:00:00Z",
+        "closed_at": "2026-09-21T13:40:00Z",
+        "capture": {
+          "state": "ok",
+          "last_event_at": "2026-09-21T13:39:48Z"
+        },
+        "risk_level": "high",
+        "alerts_count": 2,
+        "alert_origins": [
+          "model",
+          "event"
+        ],
+        "analysis_state": "analyzed",
+        "monitored_quiz_id": 3,
+        "quiz_name": "Primer Parcial",
+        "course_id": 2,
+        "course_name": "Sistemas de Información II"
+      },
+      {
+        "id": 507,
+        "moodle_attempt_id": 9107,
+        "moodle_user_id": 66,
+        "student_name": "Bruno Acosta",
+        "status": "closed",
+        "started_at": "2026-09-21T13:04:00Z",
+        "closed_at": "2026-09-21T13:39:00Z",
+        "capture": {
+          "state": "js_disabled"
+        },
+        "risk_level": null,
+        "alerts_count": 0,
+        "alert_origins": [],
+        "analysis_state": "unavailable",
+        "monitored_quiz_id": 3,
+        "quiz_name": "Primer Parcial",
+        "course_id": 2,
+        "course_name": "Sistemas de Información II"
+      },
+      {
+        "id": 502,
+        "moodle_attempt_id": 9102,
+        "moodle_user_id": 62,
+        "student_name": "Tomás Quiroga",
+        "status": "closed",
+        "started_at": "2026-09-21T13:01:00Z",
+        "closed_at": "2026-09-21T13:38:00Z",
+        "capture": {
+          "state": "gap",
+          "gap_minutes": 15,
+          "last_event_at": "2026-09-21T13:22:10Z"
+        },
+        "risk_level": "medium",
+        "alerts_count": 1,
+        "alert_origins": [
+          "event"
+        ],
+        "analysis_state": "analyzed",
+        "monitored_quiz_id": 3,
+        "quiz_name": "Primer Parcial",
+        "course_id": 2,
+        "course_name": "Sistemas de Información II"
+      },
+      {
+        "id": 506,
+        "moodle_attempt_id": 9106,
+        "moodle_user_id": 65,
+        "student_name": "Valentina Ríos",
+        "status": "closed",
+        "started_at": "2026-09-21T13:03:00Z",
+        "closed_at": "2026-09-21T13:30:00Z",
+        "capture": {
+          "state": "no_start",
+          "last_event_at": "2026-09-21T13:03:40Z"
+        },
+        "risk_level": null,
+        "alerts_count": 0,
+        "alert_origins": [],
+        "analysis_state": "insufficient_evidence",
+        "monitored_quiz_id": 3,
+        "quiz_name": "Primer Parcial",
+        "course_id": 2,
+        "course_name": "Sistemas de Información II"
+      }
+    ],
+    "total": 6,
+    "truncated": false
+  }
+}

@@ -9,12 +9,13 @@ import { getStoredSession } from "./services/authService";
  *
  * Sin esto, entrar al panel traía además la portada entera con sus gráficos: el
  * docente que lo abre en el medio de un examen esperaba por dibujos que no va a
- * mirar. Son cuatro pantallas que casi nunca se visitan en la misma sesión, así
+ * mirar. Son cinco pantallas que casi nunca se visitan en la misma sesión, así
  * que separarlas no le cuesta nada a nadie.
  */
 const Landing = lazy(() => import("./pages/Landing").then((m) => ({ default: m.Landing })));
 const AuthCallback = lazy(() => import("./pages/AuthCallback").then((m) => ({ default: m.AuthCallback })));
 const Panel = lazy(() => import("./pages/Panel").then((m) => ({ default: m.Panel })));
+const Historial = lazy(() => import("./pages/Historial").then((m) => ({ default: m.Historial })));
 const SinSesion = lazy(() => import("./pages/SinSesion").then((m) => ({ default: m.SinSesion })));
 
 /**
@@ -42,6 +43,16 @@ function App() {
               <LimiteDeError>
                 <RutaProtegida>
                   <Panel />
+                </RutaProtegida>
+              </LimiteDeError>
+            }
+          />
+          <Route
+            path="/panel/historial"
+            element={
+              <LimiteDeError>
+                <RutaProtegida>
+                  <Historial />
                 </RutaProtegida>
               </LimiteDeError>
             }

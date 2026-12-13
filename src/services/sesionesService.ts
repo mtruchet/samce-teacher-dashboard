@@ -303,6 +303,54 @@ export interface PaginaDeSesiones {
   resumen: ResumenDeEvaluacion | null;
 }
 
+/** Lo que el panel pide al historial. Los días son de Argentina, «AAAA-MM-DD», y los dos entran. */
+export interface PedidoDeHistorial {
+  desde: string;
+  hasta: string;
+  q?: string;
+  /** Uno de los cursos del docente; sin él, todos. */
+  curso?: number;
+}
+
+/**
+ * Una sesión finalizada del historial: la de la lista de una evaluación, más la evaluación y el curso. Sin
+ * «intento N de M», que se cuenta dentro de una evaluación y se ve al abrirla.
+ */
+export interface SesionDelHistorial extends Omit<Sesion, "attempt_number" | "attempts_total"> {
+  monitored_quiz_id: number;
+  quiz_name: string;
+  course_id: number;
+  /** Vacío si el campus no mandó el nombre del curso. */
+  course_name: string;
+}
+
+export interface Historial {
+  /** La página pedida, de la que cerró último a la más vieja. */
+  sessions: SesionDelHistorial[];
+  /** Cuántas cumplen lo pedido. */
+  total: number;
+  /** El rango tiene más sesiones de las que el backend lee (`SESIONES_TOPE`): quedaron las más recientes. */
+  truncated: boolean;
+}
+
+/** Las sesiones finalizadas de todas las evaluaciones del docente, con el cierre en un rango de días (HU07). */
+export function traerHistorial(
+  pedido: PedidoDeHistorial,
+  limite: number,
+  desplazamiento: number,
+  senal?: AbortSignal
+): Promise<Historial> {
+  const consulta = new URLSearchParams({
+    from: pedido.desde,
+    to: pedido.hasta,
+    limit: String(Math.min(limite, SESIONES_TOPE)),
+    offset: String(desplazamiento),
+  });
+  if (pedido.q) consulta.set("q", pedido.q);
+  if (pedido.curso) consulta.set("course", String(pedido.curso));
+  return pedir<Historial>(`${API_CONFIG.ENDPOINTS.HISTORY}?${consulta}`, senal);
+}
+
 /**
  * Los eventos de una sesión, por orden de llegada al servidor.
  *
