@@ -1,4 +1,6 @@
-import { SignOut, Tablero, UserCircle } from "../iconos";
+import { Link } from "react-router-dom";
+import { Historia, SignOut, Tablero, UserCircle } from "../iconos";
+import { RUTA_DEL_HISTORIAL } from "../vueltaAlHistorial";
 import "./BarraPanel.css";
 
 /**
@@ -17,6 +19,9 @@ import "./BarraPanel.css";
  * curso hay que pasar de nuevo por el campus, porque ese token autoriza una
  * materia sola y quién da qué lo sabe Moodle.
  *
+ * Después va el historial (HU07), que reúne las sesiones finalizadas de todas las evaluaciones. Está en las dos
+ * entradas: desde un curso, reúne las de ese curso.
+ *
  * El rol no se muestra: al panel solo entra quien tiene la capacidad de
  * docente, así que decirlo no informa nada que no se sepa.
  *
@@ -32,10 +37,12 @@ interface Props {
   docente: string;
   /** El atajo del encabezado. Lo resuelve el panel, que sabe con qué alcance se entró. */
   cursos: DestinoDeCursos;
+  /** Si la pantalla es el historial: su enlace se marca como la página actual. */
+  enElHistorial?: boolean;
   onSalir: () => void;
 }
 
-export function BarraPanel({ docente, cursos, onSalir }: Props) {
+export function BarraPanel({ docente, cursos, enElHistorial = false, onSalir }: Props) {
   // En angosto queda sólo el ícono: el rótulo entero no entra junto al logotipo
   // y la salida, y esconder el atajo no es una opción cuando es el único camino
   // a los demás cursos. El nombre viaja igual en la etiqueta, así que quien usa
@@ -59,7 +66,7 @@ export function BarraPanel({ docente, cursos, onSalir }: Props) {
         <p className="barra__contexto">
           <span className="barra__marca">SAMCE</span>
 
-          {/* Sólo esto se pulsa. El nombre del proyecto queda afuera, porque no
+          {/* Sólo esto y el historial se pulsan. El nombre del proyecto queda afuera, porque no
               lleva a ningún lado. */}
           {"href" in cursos ? (
             <a className="barra__pantalla" href={cursos.href} aria-label="Todos mis cursos">
@@ -75,6 +82,15 @@ export function BarraPanel({ docente, cursos, onSalir }: Props) {
               {atajo}
             </button>
           )}
+          <Link
+            className="barra__pantalla"
+            to={RUTA_DEL_HISTORIAL}
+            aria-label="Historial"
+            aria-current={enElHistorial ? "page" : undefined}
+          >
+            <Historia size={15} weight="duotone" aria-hidden="true" />
+            <span className="barra__pantalla-rotulo">Historial</span>
+          </Link>
         </p>
 
         <div className="barra__derecha">
@@ -83,9 +99,9 @@ export function BarraPanel({ docente, cursos, onSalir }: Props) {
             Hola, <b>{docente}</b>
           </p>
 
-          <button className="barra__salir" onClick={onSalir} type="button">
+          <button className="barra__salir" onClick={onSalir} type="button" aria-label="Salir">
             <SignOut size={15} weight="bold" aria-hidden="true" />
-            Salir
+            <span className="barra__salir-rotulo">Salir</span>
           </button>
         </div>
       </div>

@@ -36,6 +36,9 @@ y el nivel queda en la dirección (`/panel?curso=2&examen=25`), así el botón d
 volver del navegador funciona y recargar en medio de un examen no devuelve al
 principio.
 
+Al lado, «Historial» (`/panel/historial`) reúne las sesiones finalizadas de todas las evaluaciones, con un rango de
+fechas, una búsqueda por alumno y un filtro por curso, y cada una abre ese mismo detalle.
+
 De cada alumno se muestra su nombre, que es lo que el docente reconoce. El
 nombre viaja cifrado desde el aula virtual y el panel no lo guarda: lo pide en
 cada consulta y vive sólo mientras la pantalla está abierta. Si la sesión es

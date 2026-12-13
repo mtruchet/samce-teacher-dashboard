@@ -32,5 +32,6 @@ export const API_CONFIG = {
   ENDPOINTS: {
     AUTH_MOODLE_VERIFY: "/auth/moodle/verify",
     MONITORED_QUIZZES: "/monitored-quizzes",
+    HISTORY: "/sessions/history",
   },
 } as const;

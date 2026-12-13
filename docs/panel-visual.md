@@ -272,6 +272,35 @@ lugar.
   (`duracionEnPalabras`). La forma corta de la lista («45 min», «2 h 5 min») es
   `duracionCompacta`.
 
+## El historial
+
+«Historial», en la barra, abre `/panel/historial` (HU07): las sesiones finalizadas de todas las evaluaciones del
+docente, de la que cerró último a la más vieja. Entrando por el enlace general reúne todos sus cursos; desde un
+curso, ese solo.
+
+- **Cada fila** dice el alumno, el estado («Entregó» o «Sin entregar»), la evaluación y el curso, el análisis con la
+  misma marca de la lista, cuándo empezó y cuándo terminó, y la captura incompleta si la hubo. No lleva «intento N de
+  M», que se cuenta dentro de una evaluación y se ve al abrirla, ni el índice de integridad. El cierre de un intento
+  sin entregar es cuando el aula virtual procesó el abandono, no cuando el alumno dejó de rendir.
+- **Los controles** son «Desde», «Hasta», «Buscar alumno» y, con varios cursos, «Curso». Sin tocarlos muestra los
+  últimos 90 días, por el día de cierre en la hora de Argentina. Viven en la dirección (`desde`, `hasta`, `q`,
+  `curso`, en `controlesDelHistorial.ts`) y lo predeterminado no se escribe. Una fecha que no existe o un curso ajeno
+  en la dirección se ignoran.
+- **Abrir una fila** lleva al detalle de siempre, en su evaluación, y las migas empiezan por «Historial». Al volver,
+  por ahí o con Atrás, están el mismo rango, la misma búsqueda, el mismo curso, las mismas filas cargadas, la misma
+  altura de la página y el foco en la fila de la que se salió. Lo que no va en la dirección viaja en el estado de la
+  entrada del navegador (`vueltaAlHistorial.ts`).
+- **No se actualiza sola:** son sesiones terminadas. Pide al entrar y al cambiar un control; la búsqueda espera a que
+  el docente deje de escribir. Mientras llega la respuesta, la lista anterior se ve atenuada y la cifra no se muestra.
+- **Lo que dice:** «N de M sesiones»; «Ninguna sesión finalizada coincide. Probá con otras fechas o con otra
+  búsqueda.»; con las fechas al revés, «La fecha «Desde» es posterior a «Hasta». Cambiá una de las dos.»; y, si el
+  rango pasa el tope del backend, «El rango tiene más de 1000 sesiones. Solo se consideran las 1000 más recientes.
+  Acotá las fechas para incluir las anteriores.», con búsqueda o sin ella, porque busca dentro de esas 1000. Si no
+  pudo traerlo, «No se pudo traer el historial.» con «Reintentar».
+- **Un límite conocido:** el detalle se abre por el camino de la evaluación, así que la evaluación tiene que estar
+  entre las 200 más recientes del docente y la sesión entre las 1000 de su evaluación. Si no, el panel muestra la
+  lista con el aviso de que esa sesión no está disponible.
+
 ## Las piezas del panel
 
 Una sola forma para cada cosa. Las clases viven en `src/styles/base.css`, el tono

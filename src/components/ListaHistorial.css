@@ -1,0 +1,98 @@
+/* La tabla del historial: la de ListaSesiones.css con otras columnas. Acá van solo las diferencias. */
+
+.tabla--historial th.tabla__evaluacion,
+.tabla--historial td.tabla__evaluacion {
+  width: 20%;
+  white-space: normal;
+}
+
+.tabla--historial th.tabla__analisis,
+.tabla--historial td.tabla__analisis {
+  width: 24%;
+}
+
+/* El ancho de «21/11/2026 10:24» con sus rellenos: la fecha no se parte. */
+.tabla--historial th.tabla__hora,
+.tabla--historial td.tabla__hora,
+.tabla--historial th.tabla__fin,
+.tabla--historial td.tabla__fin {
+  width: 136px;
+  padding-inline: var(--e2);
+}
+
+.tabla--historial th.tabla__eventos,
+.tabla--historial td.tabla__eventos {
+  width: 72px;
+}
+
+/* En una tableta la tabla todavía entra en columnas si la hora baja al renglón de abajo de su fecha. */
+@media (max-width: 960px) {
+  .tabla--historial th.tabla__hora,
+  .tabla--historial td.tabla__hora,
+  .tabla--historial th.tabla__fin,
+  .tabla--historial td.tabla__fin {
+    width: 92px;
+    white-space: normal;
+  }
+}
+
+.evaluacion__nombre,
+.evaluacion__curso {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.evaluacion__nombre {
+  color: var(--tinta);
+}
+
+.evaluacion__curso {
+  font-size: var(--panel-nota);
+}
+
+/* Apilada, como la lista: el alumno y «Ver» arriba; debajo la evaluación, el análisis y las dos horas, alineados con
+   el nombre. */
+@media (max-width: 760px) {
+  .tabla--historial tbody tr {
+    grid-template-areas:
+      "alumno eventos"
+      "evaluacion evaluacion"
+      "analisis analisis"
+      "hora hora"
+      "fin fin";
+    row-gap: var(--e1);
+  }
+
+  .tabla--historial td.tabla__evaluacion,
+  .tabla--historial td.tabla__analisis,
+  .tabla--historial td.tabla__hora,
+  .tabla--historial td.tabla__fin {
+    width: auto;
+    justify-self: start;
+    text-align: left;
+    padding: 0 var(--e1) 0 calc(var(--e3) + 16px + var(--e3));
+  }
+
+  .tabla--historial td.tabla__evaluacion {
+    grid-area: evaluacion;
+  }
+
+  .tabla--historial td.tabla__hora,
+  .tabla--historial td.tabla__fin {
+    font-size: var(--panel-nota);
+    color: var(--tinta-media);
+  }
+
+  .tabla--historial td.tabla__hora {
+    grid-area: hora;
+  }
+
+  .tabla--historial td.tabla__fin {
+    grid-area: fin;
+    white-space: nowrap;
+  }
+
+  .tabla--historial td.tabla__eventos {
+    width: auto;
+  }
+}

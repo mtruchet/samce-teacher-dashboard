@@ -1,27 +1,9 @@
 import type { SesionNumerada } from "../services/sesionesService";
+import { estadoDeLaSesion } from "../estadoDeLaSesion";
 import { fechaCorta, horaCorta } from "../eventos";
 
 import { Transcurrido } from "./Transcurrido";
 import "./FichaSesion.css";
-
-/**
- * Cómo se llama en pantalla el estado de la sesión.
- *
- * Los tres que manda el backend, cada uno con su palabra. Son las mismas que
- * usa la lista de sesiones («sin entregar», «Rindiendo ahora», «Entregó»): dos
- * pantallas del mismo dato no pueden decir cosas distintas. Van con mayúscula
- * inicial porque encabezan la ficha. Un valor que este panel todavía no conozca
- * no dice nada, porque afirmar cualquiera de los polos es peor que no mostrar
- * el rótulo.
- */
-function estado(status: SesionNumerada["status"]): string {
-  const nombres: Record<string, string> = {
-    open: "Rindiendo ahora",
-    closed: "Entregó",
-    abandoned: "Sin entregar",
-  };
-  return nombres[status] ?? "";
-}
 
 /**
  * La ficha de la sesión: un renglón de la cabecera del detalle, debajo del nombre del alumno.
@@ -37,7 +19,7 @@ function estado(status: SesionNumerada["status"]): string {
  * procesó el abandono, no cuando el alumno dejó de rendir.
  */
 export function FichaSesion({ sesion }: { sesion: SesionNumerada }) {
-  const rotulo = estado(sesion.status);
+  const rotulo = estadoDeLaSesion(sesion.status);
   const abierta = sesion.status === "open";
   return (
     <div className="detalle__sesion">

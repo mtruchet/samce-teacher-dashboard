@@ -12,11 +12,12 @@
  * "N" }, "body": … }`. Si el backend cambia una respuesta, se regeneran allá con
  * `go test ./src/api/infrastructure/entrypoints/api/handlers -run TestContract -update` y se vuelven a copiar acá.
  *
- * Son tres: la lista (`sesiones_con_resumen.json`, con la forma real de `capture`: `last_event_at` cuando llegó
+ * Son cuatro: la lista (`sesiones_con_resumen.json`, con la forma real de `capture`: `last_event_at` cuando llegó
  * algún evento, `gap_minutes` con el corte y `dropped_events` con los eventos perdidos), el análisis de una sesión
  * cerrada con una métrica nula (`analisis_cerrado.json`) y el de una que no se pudo analizar, con motivo y
  * `metrics: null` (`analisis_sin_evidencia.json`), que es como el backend real manda las abiertas y las no
- * analizadas. La lista viene en el orden de la consulta del backend: las sesiones se buscan por id.
+ * analizadas, y el historial (`historial.json`, HU07), con la evaluación y el curso de cada sesión y sin el número de
+ * intento. La lista viene en el orden de la consulta del backend: las sesiones se buscan por id.
  *
  * Los nombres de los alumnos son ficticios.
  */
@@ -24,11 +25,12 @@ import { createElement } from "react";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  NIVELES_DE_RIESGO, traerAnalisis, traerSesiones, type Captura,
+  NIVELES_DE_RIESGO, traerAnalisis, traerHistorial, traerSesiones, type Captura,
   type AlertaDeSesion, type Analisis, type EntradaDelHistorial, type EstadoDelAnalisis, type Metricas,
-  type ResumenDeEvaluacion, type Sesion, type SesionNumerada,
+  type Historial, type ResumenDeEvaluacion, type Sesion, type SesionDelHistorial, type SesionNumerada,
 } from "./sesionesService";
 import { ESTADOS_DE_CAPTURA } from "../niveles";
+import { ListaHistorial } from "../components/ListaHistorial";
 import { ListaSesiones } from "../components/ListaSesiones";
 import { ResumenEvaluacion } from "../components/ResumenEvaluacion";
 import { AnalisisSesion } from "../components/AnalisisSesion";
@@ -36,6 +38,7 @@ import { esperar } from "../test/fabricas";
 import { expectLenguajeLlano, MARCA_DE_CAPTURA } from "../test/lenguaje";
 import crudoDeLaLista from "../test/contrato/sesiones_con_resumen.json?raw";
 import crudoDelAnalisis from "../test/contrato/analisis_cerrado.json?raw";
+import crudoDelHistorial from "../test/contrato/historial.json?raw";
 import crudoSinEvidencia from "../test/contrato/analisis_sin_evidencia.json?raw";
 
 type Objeto = Record<string, unknown>;
@@ -53,6 +56,13 @@ const SESION_OBLIGATORIOS = [
 ] as const satisfies readonly (keyof Sesion)[];
 /** Solo en las sesiones que terminaron. */
 const SESION_OPCIONALES = ["closed_at"] as const satisfies readonly (keyof Sesion)[];
+/** El historial: los mismos, sin el intento y con la evaluación y el curso. Siempre con su cierre. */
+const SESION_DEL_HISTORIAL = [
+  "id", "moodle_attempt_id", "moodle_user_id", "student_name", "status", "started_at", "closed_at", "capture",
+  "risk_level", "alerts_count", "alert_origins", "analysis_state", "monitored_quiz_id", "quiz_name", "course_id",
+  "course_name",
+] as const satisfies readonly (keyof SesionDelHistorial)[];
+const HISTORIAL = ["sessions", "total", "truncated"] as const satisfies readonly (keyof Historial)[];
 const RESUMEN = [
   "total", "risk_high", "risk_medium", "risk_low", "no_alerts", "not_analyzed", "insufficient_evidence", "unavailable",
 ] as const satisfies readonly (keyof ResumenDeEvaluacion)[];
@@ -70,6 +80,8 @@ const CAPTURA = ["state", "gap_minutes", "dropped_events", "last_event_at"] as c
 const LISTAS_COMPLETAS: boolean[] = [
   true satisfies Completa<Captura, typeof CAPTURA>,
   true satisfies Completa<Sesion, [...typeof SESION_OBLIGATORIOS, ...typeof SESION_OPCIONALES]>,
+  true satisfies Completa<SesionDelHistorial, typeof SESION_DEL_HISTORIAL>,
+  true satisfies Completa<Historial, typeof HISTORIAL>,
   true satisfies Completa<ResumenDeEvaluacion, typeof RESUMEN>,
   true satisfies Completa<Analisis, typeof ANALISIS>,
   true satisfies Completa<AlertaDeSesion, typeof ALERTA>,
@@ -361,6 +373,27 @@ describe("El contrato con el backend (pendiente 16)", () => {
     expect(container.querySelectorAll(".resumen__tarjeta")).toHaveLength(7);
     expect(container.textContent).toContain("intento 2 de 2");
     // La marca de captura queda afuera: sus textos son del Sprint 3 y no entran en esta revisión.
+    expectLenguajeLlano(container, MARCA_DE_CAPTURA);
+  });
+
+  it("el historial trae exactamente sus campos, sin el intento, y la lista dibuja todas sus filas (HU07)", async () => {
+    const { _headers, body } = JSON.parse(crudoDelHistorial) as { _headers: Objeto; body: Objeto };
+    const sesiones = body.sessions as Objeto[];
+    expect(revisarCampos("body", body, HISTORIAL)).toEqual([]);
+    expect(String(body.total)).toBe(_headers["X-Total-Count"]);
+    expect(sesiones.flatMap((s, i) => revisarCampos(`sessions[${i}]`, s, SESION_DEL_HISTORIAL))).toEqual([]);
+    expect(sesiones.flatMap((s, i) => problemasDeLaCaptura(`sessions[${i}].capture`, s.capture))).toEqual([]);
+    expect(sesiones.every((s) => s.status !== "open")).toBe(true);
+
+    const fetch = simularBackend({ _headers, body });
+    const pedido = { desde: "2026-09-01", hasta: "2026-09-30", q: "Núñez", curso: 2 };
+    const historial = await traerHistorial(pedido, 50, 0);
+    expect(fetch.mock.calls[0][0]).toContain(
+      "/sessions/history?from=2026-09-01&to=2026-09-30&limit=50&offset=0&q=N%C3%BA%C3%B1ez&course=2"
+    );
+    const { container } = render(createElement(ListaHistorial, { sesiones: historial.sessions, onVer: () => {} }));
+    expect(container.querySelectorAll("tbody tr")).toHaveLength(historial.total);
+    for (const celda of container.querySelectorAll("tbody td")) expect(celda.textContent!.trim()).not.toBe("");
     expectLenguajeLlano(container, MARCA_DE_CAPTURA);
   });
 
