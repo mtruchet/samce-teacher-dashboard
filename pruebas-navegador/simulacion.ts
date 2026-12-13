@@ -1,5 +1,8 @@
 import type { Page, Route } from "@playwright/test";
 import sesionesDelContrato from "../src/test/contrato/sesiones_con_resumen.json" with { type: "json" };
+import verificacionIntacta from "../src/test/contrato/verificacion_intacta.json" with { type: "json" };
+import verificacionSinSellar from "../src/test/contrato/verificacion_sin_sellar.json" with { type: "json" };
+import verificacionSinVerificar from "../src/test/contrato/verificacion_sellada_sin_verificar.json" with { type: "json" };
 import analisisCerrado from "../src/test/contrato/analisis_cerrado.json" with { type: "json" };
 
 /**
@@ -366,11 +369,15 @@ export async function simularBackend(page: Page, { general = false } = {}): Prom
     const lista = ruta.match(/^\/monitored-quizzes\/(\d+)\/sessions$/);
     if (lista) return contestarLista(route, url);
 
-    const detalle = ruta.match(/^\/monitored-quizzes\/(\d+)\/sessions\/(\d+)\/(analysis|events)$/);
+    const detalle = ruta.match(/^\/monitored-quizzes\/(\d+)\/sessions\/(\d+)\/(analysis|events|verification)$/);
     if (detalle) {
       const sesion = SESIONES.find((s) => s.id === Number(detalle[2]));
       if (!sesion) return route.fulfill({ status: 404, body: "" });
       if (detalle[3] === "analysis") return json(route, analisisDe(sesion));
+      if (detalle[3] === "verification") {
+        if (sesion.status === "open") return json(route, verificacionSinSellar);
+        return json(route, route.request().method() === "POST" ? verificacionIntacta : verificacionSinVerificar);
+      }
       const despuesDe = Number(url.searchParams.get("after_id") ?? "0");
       return json(route, eventosDe(sesion).filter((e) => e.id > despuesDe));
     }

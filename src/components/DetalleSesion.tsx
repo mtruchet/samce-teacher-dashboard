@@ -14,8 +14,10 @@ import { seSigueConsultando } from "../seguimiento";
 
 import { AnalisisSesionVista } from "./AnalisisSesion";
 import { CronologiaSesion } from "./CronologiaSesion";
+import { IntegridadRegistros } from "./IntegridadRegistros";
 import { ListaEventos } from "./ListaEventos";
 import { useAnalisisDeSesion } from "./useAnalisisDeSesion";
+import { useIntegridad } from "./useIntegridad";
 import "./DetalleSesion.css";
 
 /**
@@ -84,12 +86,15 @@ function DetalleSesionSinMemo({ sesion, onVencida, onConsulta }: Props) {
   // plazo). Con red lenta, el registro llegaba primero, se dibujaba arriba y el análisis aparecía después y
   // lo empujaba varios cientos de píxeles hacia abajo, con el docente ya leyéndolo.
   const estadoAnalisis = useAnalisisDeSesion(sesion, onVencida);
+  // El estado del sello también va arriba del registro, así que se espera igual.
+  const integridad = useIntegridad(sesion, onVencida);
   const [plazoVencido, setPlazoVencido] = useState(false);
   useEffect(() => {
     const plazo = window.setTimeout(() => setPlazoVencido(true), PLAZO_DEL_ANALISIS_MS);
     return () => window.clearTimeout(plazo);
   }, []);
-  const analisisResuelto = estadoAnalisis.analisis !== null || estadoAnalisis.sinConexion || plazoVencido;
+  const analisisResuelto =
+    ((estadoAnalisis.analisis !== null || estadoAnalisis.sinConexion) && integridad.resuelta) || plazoVencido;
   // El evento al que se pidió ir desde «Momentos para revisar».
   const [destacado, setDestacado] = useState<{ id: number; vez: number } | null>(null);
   // La consulta corta a las `PAGINAS_MAXIMAS`, y sin esto el corte era mudo:
@@ -262,6 +267,8 @@ function DetalleSesionSinMemo({ sesion, onVencida, onConsulta }: Props) {
       ) : null}
 
       <AnalisisSesionVista sesion={sesion} estado={estadoAnalisis} />
+
+      {analisisResuelto ? <IntegridadRegistros sesionId={sesion.id} estado={integridad} /> : null}
 
       {/* El registro va en una lámina más liviana que la del análisis: el ojo
           tiene que caer primero en el análisis, y el registro queda para

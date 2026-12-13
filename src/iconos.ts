@@ -36,6 +36,9 @@ export { InfoIcon as Info } from "@phosphor-icons/react/dist/icons/Info";
    analizó; el círculo con raya, que no se pudo analizar. */
 export { ClockIcon as Reloj } from "@phosphor-icons/react/dist/icons/Clock";
 export { ProhibitIcon as NoSePudo } from "@phosphor-icons/react/dist/icons/Prohibit";
+/* Los registros de una sesión no son los que se sellaron. Un eslabón cortado y no una advertencia: habla de los
+   datos guardados, no del examen. */
+export { LinkBreakIcon as SelloRoto } from "@phosphor-icons/react/dist/icons/LinkBreak";
 /* El origen de una alerta: capas para la de toda la sesión, alfiler para la de
    un momento. Salen del campo `origin`, nunca del texto. */
 export { StackIcon as Capas } from "@phosphor-icons/react/dist/icons/Stack";

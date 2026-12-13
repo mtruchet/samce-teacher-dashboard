@@ -1,0 +1,153 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as servicio from "../services/sesionesService";
+import { esperar, sesionNumerada, verificacion } from "../test/fabricas";
+import { expectLenguajeLlano } from "../test/lenguaje";
+import { IntegridadRegistros } from "./IntegridadRegistros";
+import { CADENCIA_DEL_SELLO_MS, useIntegridad } from "./useIntegridad";
+
+const PUBLICADA = { verified_at: "2026-12-14T13:05:00.000Z", published_at: "2026-12-13T22:59:43.000Z" };
+const SESION = sesionNumerada({ status: "closed", closed_at: "2026-12-13T22:00:00Z" });
+
+function Apartado({ sesion = SESION, onVencida = () => {} }) {
+  return <IntegridadRegistros sesionId={sesion.id} estado={useIntegridad(sesion, onVencida)} />;
+}
+
+async function montar(guardada: Partial<servicio.Verificacion> = {}, props = {}) {
+  const traer = vi.spyOn(servicio, "traerVerificacion").mockResolvedValue(verificacion(guardada));
+  const r = render(<Apartado {...props} />);
+  await esperar();
+  return { ...r, traer };
+}
+
+const boton = () => screen.queryByRole("button", { name: /^(Verificar|Verificando…|Reintentar)$/ });
+const anuncio = () => screen.getByRole("status", { name: "Resultado de la verificación" }).textContent;
+
+describe("Integridad de los registros (HU09)", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it("sellada y sin verificar ofrece el botón, sin ninguna fecha", async () => {
+    const { container, traer } = await montar({ sealed_after_close: true });
+    expect(traer).toHaveBeenCalledWith(3, 7, expect.any(AbortSignal));
+    expect(screen.getByRole("region", { name: "Integridad de los registros" })).toBeInTheDocument();
+    expect(boton()).toHaveTextContent("Verificar");
+    expect(container.textContent).not.toMatch(/Verificado el|Huella sellada|\d{1,2}\/\d{1,2}\/\d{4}/);
+    expect(anuncio()).toBe("");
+  });
+
+  it.each([
+    ["intact", "Íntegro"], ["altered", "Alterado"], ["unavailable", "No se pudo consultar la red"],
+    ["pending", "Sellado en curso"], ["not_sealed_yet", "Todavía sin sellar"], ["", "Registros sellados"],
+  ] as const)("con %s dice «%s», en palabras llanas y sin el índice", async (result, frase) => {
+    const { container } = await montar({ result, reason: "recibo_no_coincide", ...PUBLICADA });
+    expect(screen.getByText(frase)).toBeInTheDocument();
+    expectLenguajeLlano(container);
+    expect(container.textContent).not.toMatch(/índice|recibo_no_coincide/i);
+  });
+
+  it.each(["pending", "not_sealed_yet"] as const)("con %s no hay nada para verificar ni para descargar", async (result) => {
+    await montar({ result, receipt: null });
+    expect(boton()).toBeNull();
+    expect(screen.queryByText("Descargar el comprobante")).toBeNull();
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  it("verificar muestra la espera, no se pide dos veces y anuncia el resultado", async () => {
+    await montar();
+    let contestar: (v: servicio.Verificacion) => void = () => {};
+    const pedir = vi.spyOn(servicio, "verificar").mockReturnValue(new Promise((r) => (contestar = r)));
+    boton()!.focus();
+    fireEvent.click(boton()!);
+    expect(boton()).toHaveTextContent("Verificando…");
+    expect(boton()).toHaveAttribute("aria-disabled", "true");
+    expect(boton()).toHaveFocus();
+    fireEvent.click(boton()!);
+    expect(pedir).toHaveBeenCalledTimes(1);
+    expect(anuncio()).toBe("");
+
+    await act(async () => contestar(verificacion({ result: "intact", ...PUBLICADA, block_number: 7 })));
+    expect(screen.getByText("Íntegro")).toBeInTheDocument();
+    expect(anuncio()).toBe("Íntegro. Los registros de esta sesión son los mismos que se sellaron.");
+    expect(boton()).toHaveTextContent("Verificar");
+    expect(boton()).toHaveFocus();
+  });
+
+  it("si el pedido no llega lo dice, y se puede volver a pedir", async () => {
+    await montar({ result: "intact", ...PUBLICADA });
+    vi.spyOn(servicio, "verificar").mockRejectedValueOnce(new Error("sin red")).mockResolvedValue(verificacion({ result: "unavailable" }));
+    fireEvent.click(boton()!);
+    await esperar();
+    expect(anuncio()).toBe("No se pudo pedir la verificación. Probá de nuevo.");
+    // Lo anterior sigue a la vista: es la última verificación que hubo.
+    expect(screen.getByText("Íntegro")).toBeInTheDocument();
+    fireEvent.click(boton()!);
+    await esperar();
+    expect(boton()).toHaveTextContent("Reintentar");
+    expect(anuncio()).toMatch(/^No se pudo consultar la red\./);
+  });
+
+  it("«Alterado» no usa nada de los niveles de riesgo", async () => {
+    const { container } = await montar({ result: "altered", reason: "registros_cambiados", ...PUBLICADA });
+    expect(container.querySelector(".integridad__alterado")).not.toBeNull();
+    expect(container.querySelector("[data-nivel], .marca-nivel, .rotulo-nivel, .medidor")).toBeNull();
+    expect(container.textContent).not.toMatch(/riesgo/i);
+  });
+
+  it("deja comprobarlo por fuera: la huella, el comprobante y la página de la red", async () => {
+    await montar({ result: "intact", ...PUBLICADA });
+    const enlace = screen.getByRole("link", { name: /Comprobarlo en bfa\.ar/ });
+    expect(enlace).toHaveAttribute("href", "https://bfa.ar/sello");
+    expect(enlace).toHaveAttribute("target", "_blank");
+    expect(enlace.getAttribute("rel")).toContain("noopener");
+    expect(screen.getByText(/lo entrega quien hace la auditoría/)).toBeInTheDocument();
+    expect(screen.getByText(verificacion().digest!).closest("details")).not.toHaveAttribute("open");
+    expect(screen.getByText(/No prueba que lo registrado sea cierto/)).toBeInTheDocument();
+
+    let contenido: Blob | undefined;
+    URL.createObjectURL = vi.fn((b: Blob) => { contenido = b; return "blob:x"; }) as never;
+    URL.revokeObjectURL = vi.fn();
+    let nombre = "";
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { nombre = this.download; });
+    fireEvent.click(screen.getByRole("button", { name: "Descargar el comprobante" }));
+    expect(nombre).toBe("sesion-7.rd");
+    vi.useRealTimers();
+    const texto = await new Promise((listo) => {
+      const lector = new FileReader();
+      lector.onload = () => listo(lector.result);
+      lector.readAsText(contenido!);
+    });
+    expect(texto).toBe(verificacion().receipt);
+  });
+
+  it("mientras no está sellada vuelve a mirar cada minuto, y después no", async () => {
+    const { traer } = await montar({ result: "not_sealed_yet" });
+    traer.mockResolvedValueOnce(verificacion({ result: "pending" })).mockResolvedValue(verificacion());
+    await esperar(CADENCIA_DEL_SELLO_MS);
+    expect(screen.getByText("Sellado en curso")).toBeInTheDocument();
+    await esperar(CADENCIA_DEL_SELLO_MS);
+    expect(boton()).toBeInTheDocument();
+    await esperar(5 * CADENCIA_DEL_SELLO_MS);
+    expect(traer).toHaveBeenCalledTimes(3);
+  });
+
+  it("si no se pudo traer lo dice, y con el ingreso vencido avisa", async () => {
+    vi.spyOn(servicio, "traerVerificacion").mockRejectedValueOnce(new Error("500")).mockResolvedValue(verificacion());
+    render(<Apartado />);
+    await esperar();
+    expect(screen.getByText("No se pudo traer el estado del sello de esta sesión.")).toBeInTheDocument();
+    await esperar(CADENCIA_DEL_SELLO_MS);
+    expect(boton()).toBeInTheDocument();
+
+    const onVencida = vi.fn();
+    vi.spyOn(servicio, "verificar").mockRejectedValue(new servicio.SesionVencida());
+    render(<Apartado onVencida={onVencida} />);
+    await esperar();
+    fireEvent.click(screen.getAllByRole("button", { name: "Verificar" })[1]);
+    await esperar();
+    expect(onVencida).toHaveBeenCalledTimes(1);
+  });
+});

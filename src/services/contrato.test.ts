@@ -12,12 +12,12 @@
  * "N" }, "body": … }`. Si el backend cambia una respuesta, se regeneran allá con
  * `go test ./src/api/infrastructure/entrypoints/api/handlers -run TestContract -update` y se vuelven a copiar acá.
  *
- * Son cuatro: la lista (`sesiones_con_resumen.json`, con la forma real de `capture`: `last_event_at` cuando llegó
+ * Son cinco: la lista (`sesiones_con_resumen.json`, con la forma real de `capture`: `last_event_at` cuando llegó
  * algún evento, `gap_minutes` con el corte y `dropped_events` con los eventos perdidos), el análisis de una sesión
  * cerrada con una métrica nula (`analisis_cerrado.json`) y el de una que no se pudo analizar, con motivo y
  * `metrics: null` (`analisis_sin_evidencia.json`), que es como el backend real manda las abiertas y las no
  * analizadas, y el historial (`historial.json`, HU07), con la evaluación y el curso de cada sesión y sin el número de
- * intento. La lista viene en el orden de la consulta del backend: las sesiones se buscan por id.
+ * intento, y la verificación de una sesión sellada (`verificacion_*.json`, HU09), en cuatro situaciones. La lista viene en el orden de la consulta del backend: las sesiones se buscan por id.
  *
  * Los nombres de los alumnos son ficticios.
  */
@@ -25,10 +25,11 @@ import { createElement } from "react";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  NIVELES_DE_RIESGO, traerAnalisis, traerHistorial, traerSesiones, type Captura,
+  NIVELES_DE_RIESGO, traerAnalisis, traerHistorial, traerSesiones, traerVerificacion, verificar, type Captura,
   type AlertaDeSesion, type Analisis, type EntradaDelHistorial, type EstadoDelAnalisis, type Metricas,
-  type Historial, type ResumenDeEvaluacion, type Sesion, type SesionDelHistorial, type SesionNumerada,
+  type Historial, type ResumenDeEvaluacion, type Sesion, type SesionDelHistorial, type SesionNumerada, type Verificacion,
 } from "./sesionesService";
+import { leerIntegridad } from "../integridad";
 import { ESTADOS_DE_CAPTURA } from "../niveles";
 import { ListaHistorial } from "../components/ListaHistorial";
 import { ListaSesiones } from "../components/ListaSesiones";
@@ -39,6 +40,10 @@ import { expectLenguajeLlano, MARCA_DE_CAPTURA } from "../test/lenguaje";
 import crudoDeLaLista from "../test/contrato/sesiones_con_resumen.json?raw";
 import crudoDelAnalisis from "../test/contrato/analisis_cerrado.json?raw";
 import crudoDelHistorial from "../test/contrato/historial.json?raw";
+import crudoIntacta from "../test/contrato/verificacion_intacta.json?raw";
+import crudoAlterada from "../test/contrato/verificacion_alterada.json?raw";
+import crudoSinSellar from "../test/contrato/verificacion_sin_sellar.json?raw";
+import crudoSinVerificar from "../test/contrato/verificacion_sellada_sin_verificar.json?raw";
 import crudoSinEvidencia from "../test/contrato/analisis_sin_evidencia.json?raw";
 
 type Objeto = Record<string, unknown>;
@@ -63,6 +68,10 @@ const SESION_DEL_HISTORIAL = [
   "course_name",
 ] as const satisfies readonly (keyof SesionDelHistorial)[];
 const HISTORIAL = ["sessions", "total", "truncated"] as const satisfies readonly (keyof Historial)[];
+const VERIFICACION = [
+  "result", "reason", "verified_at", "sealed_at", "published_at", "seal_expected_from", "sealed_after_close",
+  "analysis_complete", "later_analyses", "digest", "receipt", "block_number", "network_name", "check_url",
+] as const satisfies readonly (keyof Verificacion)[];
 const RESUMEN = [
   "total", "risk_high", "risk_medium", "risk_low", "no_alerts", "not_analyzed", "insufficient_evidence", "unavailable",
 ] as const satisfies readonly (keyof ResumenDeEvaluacion)[];
@@ -82,6 +91,7 @@ const LISTAS_COMPLETAS: boolean[] = [
   true satisfies Completa<Sesion, [...typeof SESION_OBLIGATORIOS, ...typeof SESION_OPCIONALES]>,
   true satisfies Completa<SesionDelHistorial, typeof SESION_DEL_HISTORIAL>,
   true satisfies Completa<Historial, typeof HISTORIAL>,
+  true satisfies Completa<Verificacion, typeof VERIFICACION>,
   true satisfies Completa<ResumenDeEvaluacion, typeof RESUMEN>,
   true satisfies Completa<Analisis, typeof ANALISIS>,
   true satisfies Completa<AlertaDeSesion, typeof ALERTA>,
@@ -395,6 +405,22 @@ describe("El contrato con el backend (pendiente 16)", () => {
     expect(container.querySelectorAll("tbody tr")).toHaveLength(historial.total);
     for (const celda of container.querySelectorAll("tbody td")) expect(celda.textContent!.trim()).not.toBe("");
     expectLenguajeLlano(container, MARCA_DE_CAPTURA);
+  });
+
+  it("la verificación trae exactamente sus campos, y cada situación dice lo suyo (HU09)", async () => {
+    for (const [crudo, frase] of [
+      [crudoIntacta, "Íntegro"], [crudoAlterada, "Alterado"], [crudoSinSellar, "Todavía sin sellar"], [crudoSinVerificar, "Registros sellados"],
+    ]) {
+      const cuerpo = JSON.parse(crudo) as Objeto;
+      expect(revisarCampos(frase, cuerpo, VERIFICACION)).toEqual([]);
+      expect(leerIntegridad(cuerpo as unknown as Verificacion).frase).toBe(frase);
+    }
+    const fetch = simularBackend({ _headers: {}, body: JSON.parse(crudoIntacta) as Objeto });
+    expect((await verificar(3, 501)).result).toBe("intact");
+    await traerVerificacion(3, 501);
+    const [post, get] = fetch.mock.calls as unknown as Array<[string, RequestInit]>;
+    expect(post[0]).toContain("/monitored-quizzes/3/sessions/501/verification");
+    expect([post[1].method, get[1].method]).toEqual(["POST", undefined]);
   });
 
   it("el detalle de una sesión que no se pudo analizar muestra el motivo y no dibuja métricas", async () => {

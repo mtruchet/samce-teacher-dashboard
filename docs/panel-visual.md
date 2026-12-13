@@ -203,8 +203,8 @@ copia vieja.
 
 ## El detalle de la sesión
 
-Dos láminas, una debajo de la otra: «Análisis de la sesión», la que manda, y
-«Registro de eventos», en segundo plano. Cada dato se lee completo en un solo
+Tres láminas, una debajo de la otra: «Análisis de la sesión», la que manda,
+«Integridad de los registros» y «Registro de eventos», en segundo plano. Cada dato se lee completo en un solo
 lugar.
 
 - **El veredicto** es la frase de arriba («Hay 2 alertas para revisar.») y el
@@ -245,6 +245,23 @@ lugar.
   analizó, abierta o terminada, el apartado no se dibuja, porque el veredicto ya
   lo dice. Nunca muestran un valor
   esperado ni una comparación.
+- **«Integridad de los registros»** (HU09) dice si los registros de la sesión
+  siguen siendo los que se sellaron en la Blockchain Federal Argentina. Tiene la
+  forma del veredicto, con el botón «Verificar» al costado y, debajo, cómo
+  comprobarlo sin SAMCE: el comprobante, la página de la red y la huella.
+  - **Solo «Alterado» dice que algo cambió**, y habla de los datos guardados, no
+    del alumno. Lleva la pizarra de la marca y un eslabón cortado: nunca el color
+    ni la marca de un nivel de riesgo. «Íntegro» lleva el verde de «sin alertas».
+    Los demás estados son neutros.
+  - «No se pudo consultar la red» aclara que no quiere decir que algo haya
+    cambiado, y el botón pasa a «Reintentar».
+  - Sin sello («Todavía sin sellar», con desde cuándo se sella) o con el sello en
+    curso no hay botón. La pantalla vuelve a mirar cada minuto hasta que se sella.
+  - Al entrar muestra la última verificación. Si nunca se verificó no hay ninguna
+    fecha: la del sello la dice la red, y recién se sabe al verificar.
+  - El resultado de apretar el botón se anuncia a los lectores de pantalla. El
+    código de la razón nunca se muestra, y tampoco se ofrece el documento sellado:
+    lo entrega quien audita.
 - **«Momentos para revisar»** va dentro de la lámina del registro, arriba de la
   tabla, como su índice: cada pegado y cada salida de la ventana o de la pantalla
   completa, de lo más viejo a lo más nuevo, con el mismo ícono y el mismo nombre

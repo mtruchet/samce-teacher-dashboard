@@ -15,6 +15,10 @@ afterEach(() => {
   cleanup();
 });
 
+// Ninguna prueba sale a la red: la que necesita una respuesta la simula. Sin esto, un componente que consulta algo
+// que la prueba no simuló le preguntaba al backend de la máquina de quien la corre, si estaba levantado.
+globalThis.fetch = () => Promise.reject(new Error("sin red en las pruebas"));
+
 // jsdom no desplaza la página: sin esto, cada cambio de vista del panel (que la sube antes de enfocar el h1)
 // llenaba la salida de «Not implemented: window.scrollTo».
 window.scrollTo = () => {};

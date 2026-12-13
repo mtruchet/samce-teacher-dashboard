@@ -13,6 +13,7 @@ import type {
   Sesion,
   SesionDelHistorial,
   SesionNumerada,
+  Verificacion,
 } from "../services/sesionesService";
 import { MODELO_453 } from "./explicaciones";
 
@@ -180,6 +181,27 @@ export function sesionDelHistorial(cambios: Partial<SesionDelHistorial> = {}): S
     quiz_name: "Primer Parcial",
     course_id: 2,
     course_name: "Sistemas de Información II",
+    ...cambios,
+  };
+}
+
+/** La verificación de una sesión sellada que todavía nunca se verificó. */
+export function verificacion(cambios: Partial<Verificacion> = {}): Verificacion {
+  return {
+    result: "",
+    reason: null,
+    verified_at: null,
+    sealed_at: "2026-09-21T15:20:00.000Z",
+    published_at: null,
+    seal_expected_from: null,
+    sealed_after_close: false,
+    analysis_complete: true,
+    later_analyses: false,
+    digest: "0d74852e1dac4fdbea5d26b73476ec0687931d63f52dbe15c3ad62a43d468cac",
+    receipt: "MHgtYWItMHhjZA==",
+    block_number: null,
+    network_name: "Blockchain Federal Argentina",
+    check_url: "https://bfa.ar/sello",
     ...cambios,
   };
 }
