@@ -54,7 +54,7 @@ async function montar(direccion = "/panel/historial", ingreso: object = GENERAL)
 }
 
 const lugar = () => screen.getByTestId("lugar").textContent;
-const resultado = () => document.querySelector(".historial__resultado")!;
+const resultado = () => document.querySelector(".pantalla-historial__resultado")!;
 
 describe("El historial del panel (HU07)", () => {
   beforeEach(() => {

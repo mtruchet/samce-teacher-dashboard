@@ -16,7 +16,7 @@ async function sinDesborde(page: Page) {
   expect(sobra).toBeLessThanOrEqual(0);
 }
 
-const resultado = (page: Page) => page.locator(".historial__resultado");
+const resultado = (page: Page) => page.locator(".pantalla-historial__resultado");
 
 for (const ancho of [320, 390, 768, 1280]) {
   test(`a ${ancho} px entra en el ancho, ningún dato pisa a otro y los controles miden 44 px`, async ({ page }) => {
@@ -86,6 +86,22 @@ test("se entra por la barra del panel, con el foco en el título", async ({ page
   await expect(page.getByRole("heading", { level: 1, name: "Historial" })).toBeFocused();
 });
 
+test("el detalle abierto desde el historial se dibuja igual que abierto directo", async ({ page }) => {
+  // Las hojas de las dos pantallas quedan cargadas juntas: una clase repetida del historial estiraba el detalle.
+  const cajas = () =>
+    page.locator("main").evaluate((m) =>
+      [...m.querySelectorAll("section, .apartado, .historial, .historial__entrada")].map((e) => Math.round(e.getBoundingClientRect().height))
+    );
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await abrir(page, `${VISTAS.detalleAlto}&curso=7`);
+  const directo = await cajas();
+  await abrir(page, VISTAS.historial);
+  await page.locator('button[data-sesion="501"]').click();
+  await page.locator(".historial__entrada").first().waitFor();
+  await page.locator(".eventos tbody tr").first().waitFor();
+  expect(await cajas()).toEqual(directo);
+});
+
 for (const ancho of [390, 1280]) {
   for (const [como, volver] of [
     ["con Atrás", (page: Page) => page.goBack()],
@@ -149,9 +165,10 @@ test("una fecha escrita con el teclado busca recién cuando está completa", asy
     if (r.url().includes("/sessions/history")) pedidos.push(new URL(r.url()).searchParams.get("from")!);
   });
   await page.getByLabel("Desde").focus();
-  await page.keyboard.type("15102026");
-  await expect(page).toHaveURL(/desde=2026-10-15/);
+  // El mismo día y mes: el orden de los dos en el campo depende del idioma del sistema.
+  await page.keyboard.type("10102026");
+  await expect(page).toHaveURL(/desde=2026-10-10/);
   // El año va pasando por 0002, 0020 y 0202: ninguno se pide. Con el año ya puesto, cada parte sí es una fecha.
-  await expect.poll(() => pedidos.at(-1)).toBe("2026-10-15");
+  await expect.poll(() => pedidos.at(-1)).toBe("2026-10-10");
   expect(pedidos.filter((d) => !d.startsWith("2026-"))).toEqual([]);
 });

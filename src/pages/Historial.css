@@ -57,6 +57,6 @@
 }
 
 /* La lista puede vaciarse: la pantalla sigue midiendo lo mismo y el pie no sube. */
-.historial {
+.pantalla-historial {
   min-height: calc(100dvh - var(--panel-barra));
 }

@@ -144,7 +144,7 @@ export function Historial() {
         onSalir={salir}
       />
 
-      <main className="marco marco--panel panel historial" id="historial">
+      <main className="marco marco--panel panel pantalla-historial" id="historial">
         <div className="panel__cabecera">
           <Migas
             escalones={[
@@ -168,7 +168,7 @@ export function Historial() {
           />
           {/* Siempre está, para que el lector anuncie cada resultado. Mientras llega uno nuevo queda vacía: la cifra
               de antes ya no es la de lo que dicen los controles. */}
-          <div className="historial__resultado" role="status">
+          <div className="pantalla-historial__resultado" role="status">
             {aviso ? <p>{aviso}</p> : null}
             {!pendiente && mostrada && mostrada.total > 0 ? (
               <p className="cifra">{textoDelResultado(mostrada.sessions.length, mostrada.total)}</p>
@@ -178,7 +178,7 @@ export function Historial() {
         </section>
 
         {fallo ? (
-          <div className="panel__vacio historial__error" role="alert">
+          <div className="panel__vacio pantalla-historial__error" role="alert">
             <p>{TEXTO_ERROR}</p>
             <button type="button" className="boton-secundario" onClick={reintentar}>
               Reintentar
