@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as sesionesService from "../services/sesionesService";
-import { alerta, analisis, esperar, evento, sesionNumerada } from "../test/fabricas";
+import { alerta, analisis, esperar, evento, sesionNumerada, verificacion } from "../test/fabricas";
 import { horaCorta, horaExacta } from "../eventos";
 import { ingresar } from "../test/panel";
 import { DetalleSesion, PLAZO_DEL_ANALISIS_MS } from "./DetalleSesion";
@@ -13,6 +13,7 @@ describe("DetalleSesion", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     // El apartado «Análisis de la sesión» hace su propia consulta; acá solo importa el registro.
+    vi.spyOn(sesionesService, "traerVerificacion").mockResolvedValue(verificacion());
     vi.spyOn(sesionesService, "traerAnalisis").mockResolvedValue(analisis({ state: "not_analyzed", calculated_at: null }));
   });
 
@@ -578,8 +579,8 @@ describe("DetalleSesion", () => {
     // Antes de la tabla: es su índice.
     const tabla = within(registro).getByRole("table");
     expect(momentos.compareDocumentPosition(tabla) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // Sin lámina propia.
-    expect(document.querySelectorAll(".lamina")).toHaveLength(2);
+    // Sin lámina propia: las tres son el análisis, la integridad y el registro.
+    expect(document.querySelectorAll(".lamina")).toHaveLength(3);
   });
 
   it("HU05_T02, momentos: «Ver en el registro» lleva el foco a la fila, aunque esté fuera de las primeras 50 (la más vieja de 120)", async () => {
@@ -716,6 +717,7 @@ describe("DetalleSesion", () => {
  */
 describe("DetalleSesion, el orden de llegada", () => {
   beforeEach(() => {
+    vi.spyOn(sesionesService, "traerVerificacion").mockResolvedValue(verificacion());
     vi.useFakeTimers();
     vi.spyOn(sesionesService, "traerEventos").mockResolvedValue([evento(1, "focus_lost")]);
   });

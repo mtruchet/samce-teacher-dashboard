@@ -165,8 +165,8 @@ export class SesionVencida extends Error {
   }
 }
 
-async function pedir<T>(ruta: string, senal?: AbortSignal): Promise<T> {
-  return (await (await pedirRespuesta(ruta, senal)).json()) as T;
+async function pedir<T>(ruta: string, senal?: AbortSignal, metodo?: "POST"): Promise<T> {
+  return (await (await pedirRespuesta(ruta, senal, metodo)).json()) as T;
 }
 
 /**
@@ -176,13 +176,14 @@ async function pedir<T>(ruta: string, senal?: AbortSignal): Promise<T> {
  * detalle), la cancela y el pedido se corta en vez de terminar de descargarse para tirarlo. Se combina con el
  * plazo, que sigue valiendo. El corte rechaza con un AbortError, que quien pidió ya descarta por viejo.
  */
-async function pedirRespuesta(ruta: string, senal?: AbortSignal): Promise<Response> {
+async function pedirRespuesta(ruta: string, senal?: AbortSignal, metodo?: "POST"): Promise<Response> {
   const sesion = getStoredSession();
   if (!sesion) {
     throw new SesionVencida();
   }
 
   const respuesta = await fetch(`${API_CONFIG.BASE_URL}${ruta}`, {
+    ...(metodo ? { method: metodo } : {}),
     headers: { Authorization: `Bearer ${sesion.token}` },
     signal: senal ? AbortSignal.any([senal, AbortSignal.timeout(PLAZO)]) : AbortSignal.timeout(PLAZO),
   });
@@ -445,6 +446,53 @@ export async function traerAnalisis(examenId: number, sesionId: number, senal?: 
   );
   // Sin la lista de alertas (una respuesta rota o de otra forma) se muestra como sin alertas, no en blanco.
   return { ...analisis, alerts: Array.isArray(analisis?.alerts) ? analisis.alerts : [] };
+}
+
+/**
+ * Lo que se sabe de la integridad de los registros de una sesión (HU09).
+ *
+ * intact: son los mismos que se sellaron. altered: algo no coincide con lo publicado. not_sealed_yet y pending:
+ * todavía no hay con qué comparar. unavailable: no se pudo consultar la red, que no dice nada de los registros.
+ * purged: ya no se conservan. Vacío: está sellada y nunca se verificó.
+ */
+export type ResultadoDeVerificacion =
+  | "intact" | "altered" | "not_sealed_yet" | "pending" | "unavailable" | "purged" | "";
+
+export interface Verificacion {
+  result: ResultadoDeVerificacion;
+  /** Un código para quien investigue. No se muestra: solo elige qué dice «Alterado». */
+  reason: string | null;
+  verified_at: string | null;
+  sealed_at: string | null;
+  /** Cuándo quedó la huella en la red, según la red. */
+  published_at: string | null;
+  /** Desde cuándo se puede sellar. Nulo si la sesión sigue abierta o ya está sellada. */
+  seal_expected_from: string | null;
+  /** El sello es muy posterior al cierre. */
+  sealed_after_close: boolean;
+  /** Falso si se selló sin el análisis del cierre. */
+  analysis_complete: boolean;
+  later_analyses: boolean;
+  /** La huella, en hexadecimal. */
+  digest: string | null;
+  /** El comprobante, en el formato que acepta la página de la red. */
+  receipt: string | null;
+  block_number: number | null;
+  network_name: string | null;
+  check_url: string | null;
+}
+
+const rutaDeVerificacion = (examenId: number, sesionId: number) =>
+  `${API_CONFIG.ENDPOINTS.MONITORED_QUIZZES}/${examenId}/sessions/${sesionId}/verification`;
+
+/** La última verificación de una sesión, o el estado de su sello. No consulta la red. */
+export function traerVerificacion(examenId: number, sesionId: number, senal?: AbortSignal): Promise<Verificacion> {
+  return pedir<Verificacion>(rutaDeVerificacion(examenId, sesionId), senal);
+}
+
+/** Verifica ahora, contra la red. Puede tardar unos diez segundos. */
+export function verificar(examenId: number, sesionId: number, senal?: AbortSignal): Promise<Verificacion> {
+  return pedir<Verificacion>(rutaDeVerificacion(examenId, sesionId), senal, "POST");
 }
 
 /**

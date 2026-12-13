@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as sesionesService from "../services/sesionesService";
-import { analisis, esperar, evento, sesionNumerada } from "../test/fabricas";
+import { analisis, esperar, evento, sesionNumerada, verificacion } from "../test/fabricas";
 import { DetalleSesion } from "./DetalleSesion";
 
 /**
@@ -18,6 +18,7 @@ vi.mock("../services/sesionesService", async (original) => ({
   // El registro se dibuja recién cuando llegó el análisis (ver `DetalleSesion`): sin contestarlo, salía a
   // buscarlo al backend de verdad y el registro esperaba el plazo.
   traerAnalisis: vi.fn(),
+  traerVerificacion: vi.fn(),
 }));
 
 const POR_PAGINA = 3;
@@ -28,6 +29,7 @@ const pagina = (desde: number, cuantos = POR_PAGINA) =>
 describe("DetalleSesion, la paginación del registro", () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    vi.mocked(sesionesService.traerVerificacion).mockResolvedValue(verificacion());
     vi.mocked(sesionesService.traerAnalisis).mockResolvedValue(analisis({ state: "not_analyzed", calculated_at: null }));
   });
   afterEach(() => {

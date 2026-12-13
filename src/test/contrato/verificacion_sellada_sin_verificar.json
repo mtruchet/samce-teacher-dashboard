@@ -1,0 +1,16 @@
+{
+  "result": "",
+  "reason": null,
+  "verified_at": null,
+  "sealed_at": "2026-09-21T13:56:00.000Z",
+  "published_at": null,
+  "seal_expected_from": null,
+  "sealed_after_close": false,
+  "analysis_complete": true,
+  "later_analyses": false,
+  "digest": "00070e151c232a31383f464d545b626970777e858c939aa1a8afb6bdc4cbd2d9",
+  "receipt": "MHgtMGEwYTBhMGEwYTBhMGEwYTBhMGEwYTBhMGEwYTBhMGEwYTBhMGEwYTBhMGEwYTBhMGEwYTBhMGEwYTBhMGEwYTBhMGEtMHgxYjFiMWIxYjFiMWIxYjFiMWIxYjFiMWIxYjFiMWIxYjFiMWIxYjFiMWIxYjFiMWIxYjFiMWIxYjFiMWIxYjFi",
+  "block_number": null,
+  "network_name": "Blockchain Federal Argentina",
+  "check_url": "https://bfa.ar/sello"
+}

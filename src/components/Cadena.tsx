@@ -126,8 +126,8 @@ export function Cadena() {
       </figure>
 
       <p className="cadena__pie">
-        Las huellas se publican en una red blockchain pública o de prueba. La comprobación se
-        puede hacer de forma independiente, sin pedirnos permiso.
+        Las huellas se publican en la Blockchain Federal Argentina. La comprobación se puede
+        hacer de forma independiente, sin pedirnos permiso.
       </p>
     </div>
   );

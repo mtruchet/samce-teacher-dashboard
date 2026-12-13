@@ -1,0 +1,16 @@
+{
+  "result": "not_sealed_yet",
+  "reason": null,
+  "verified_at": null,
+  "sealed_at": null,
+  "published_at": null,
+  "seal_expected_from": null,
+  "sealed_after_close": false,
+  "analysis_complete": false,
+  "later_analyses": false,
+  "digest": null,
+  "receipt": null,
+  "block_number": null,
+  "network_name": null,
+  "check_url": null
+}

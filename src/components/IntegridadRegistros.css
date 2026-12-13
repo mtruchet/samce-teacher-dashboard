@@ -1,0 +1,107 @@
+/* «Integridad de los registros»: la forma del veredicto (AnalisisSesion.css) con su botón al costado. */
+.integridad {
+  display: grid;
+  gap: var(--e4);
+}
+
+.integridad__resultado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--e4);
+}
+
+.integridad__resultado > .veredicto {
+  flex: 1 1 320px;
+}
+
+/* Los dos tonos propios. Íntegro lleva el verde de «sin alertas»; alterado, la pizarra de la marca, que no es el
+   color de ningún nivel de riesgo: el aviso es sobre los datos guardados y no sobre el examen. */
+.integridad__integro .veredicto__icono {
+  background: var(--veredicto-bien-fondo);
+  color: var(--veredicto-bien-tinta);
+}
+
+.integridad__alterado .veredicto__icono {
+  background: var(--nivel-3-fondo);
+  color: var(--nivel-3-tinta);
+}
+
+.integridad__verificar {
+  flex: none;
+  height: 44px;
+}
+
+.integridad__verificar[aria-disabled="true"] {
+  cursor: progress;
+  color: var(--tinta-media);
+}
+
+/* Cómo comprobarlo sin el sistema: en segundo plano, debajo del resultado. */
+.integridad__comprobar {
+  display: grid;
+  gap: var(--e2);
+  padding: var(--e4);
+  border-radius: var(--radio-ficha);
+  background: var(--sup-2);
+}
+
+.integridad__alcance,
+.integridad__nota {
+  margin: 0;
+  max-width: var(--medida-panel);
+  font-size: var(--panel-fila);
+  line-height: var(--panel-alto);
+  color: var(--tinta-media);
+}
+
+.integridad__nota {
+  font-size: var(--panel-nota);
+}
+
+/* Los botones de texto llevan relleno: se corren lo mismo, así la palabra cae donde el resto de los renglones. */
+.integridad__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e1) var(--e4);
+  margin-inline-start: calc(-1 * var(--e2));
+}
+
+.integridad__acciones .boton-texto {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e1);
+  min-height: 44px;
+}
+
+.integridad__huella summary {
+  width: fit-content;
+  min-height: 44px;
+  align-content: center;
+  font-size: var(--panel-fila);
+  font-weight: 600;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.integridad__huella code {
+  display: block;
+  font-size: var(--panel-nota);
+  overflow-wrap: anywhere;
+  color: var(--tinta-media);
+}
+
+@media (max-width: 640px) {
+  .integridad__verificar {
+    flex: 1 1 100%;
+  }
+}
+
+/* Con colores forzados los fondos desaparecen: la caja se dibuja con el borde del sistema. */
+@media (forced-colors: active) {
+  .integridad__comprobar {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
