@@ -14,7 +14,7 @@ describe("FichaSesion", () => {
       ...SESION, intento: 5, intentos: 5, status: "closed" as const,
       started_at: "2026-11-03T12:11:33Z", closed_at: "2026-11-03T12:27:46Z",
     };
-    const { container } = render(<FichaSesion sesion={entregada} />);
+    const { container } = render(<FichaSesion sesion={entregada} onVencida={() => {}} />);
 
     const ficha = container.querySelector(".detalle__sesion") as HTMLElement;
     expect(within(ficha).getByText("Entregó")).toBeInTheDocument();
@@ -32,7 +32,7 @@ describe("FichaSesion", () => {
   });
 
   it("con un solo intento no dice qué intento es, y abierta no dice cuánto duró", () => {
-    const { container } = render(<FichaSesion sesion={SESION} />);
+    const { container } = render(<FichaSesion sesion={SESION} onVencida={() => {}} />);
 
     const ficha = container.querySelector(".detalle__sesion") as HTMLElement;
     expect(within(ficha).getByText("Rindiendo ahora")).toHaveClass("detalle__estado", "detalle__estado--vivo");
@@ -42,14 +42,14 @@ describe("FichaSesion", () => {
   });
 
   it("aclara el número de intento cuando el alumno rindió más de una vez", () => {
-    render(<FichaSesion sesion={{ ...SESION, intento: 2, intentos: 2 }} />);
+    render(<FichaSesion sesion={{ ...SESION, intento: 2, intentos: 2 }} onVencida={() => {}} />);
     expect(screen.getByText(/Intento 2 de 2/)).toBeInTheDocument();
   });
 
   it("no le dice «entregó» a un intento que quedó sin entregar, ni le pone duración", () => {
     // «abandoned» es justo lo que no se entregó. La lista, del mismo dato, dice «sin entregar»: dos pantallas
     // del mismo registro no pueden contradecirse.
-    render(<FichaSesion sesion={{ ...SESION, status: "abandoned", closed_at: "2026-09-21T14:40:00Z" }} />);
+    render(<FichaSesion sesion={{ ...SESION, status: "abandoned", closed_at: "2026-09-21T14:40:00Z" }} onVencida={() => {}} />);
     expect(screen.getByText("Sin entregar")).toBeInTheDocument();
     expect(screen.queryByText("Entregó")).not.toBeInTheDocument();
     // Sin duración, como en la lista: el cierre de un abandono no es cuándo dejó de rendir.

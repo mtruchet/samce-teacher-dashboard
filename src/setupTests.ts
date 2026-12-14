@@ -22,3 +22,13 @@ globalThis.fetch = () => Promise.reject(new Error("sin red en las pruebas"));
 // jsdom no desplaza la página: sin esto, cada cambio de vista del panel (que la sube antes de enfocar el h1)
 // llenaba la salida de «Not implemented: window.scrollTo».
 window.scrollTo = () => {};
+
+// jsdom no abre diálogos modales. Esto alcanza para probar lo nuestro; el foco adentro, el fondo inerte y Escape los
+// pone el navegador, y se prueban en uno (pruebas-navegador/exportar.spec.ts).
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.open = false;
+  this.dispatchEvent(new Event("close"));
+};

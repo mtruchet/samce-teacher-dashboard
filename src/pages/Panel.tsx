@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useNavigationType, useSearchParams } from "react-router-dom";
-import { enCifras } from "../cifras";
 import { aLaVista, centrar } from "../enfoque";
 import { claveDelPedido, hayFiltro as hayFiltroEn, leerFiltros } from "../filtrosDeLaDireccion";
 import { Broadcast, Examen, Materia } from "../iconos";
@@ -12,10 +11,12 @@ import {
   type ExamenMonitoreado,
   type SesionDeExamen,
   type SesionNumerada,
+  exportarLista,
   nombreDeAlumno,
 } from "../services/sesionesService";
 import { Arranque } from "../components/Arranque";
 import { BarraPanel } from "../components/BarraPanel";
+import { BotonExportar } from "../components/BotonExportar";
 import { DetalleSesion } from "../components/DetalleSesion";
 import { FichaSesion } from "../components/FichaSesion";
 import { Fichas, type Ficha } from "../components/Fichas";
@@ -26,7 +27,7 @@ import type { ControlBusqueda } from "../components/BusquedaDeAlumno";
 import { FiltrosSesiones } from "../components/FiltrosSesiones";
 import { GruposDeSesiones } from "../components/GruposDeSesiones";
 import { ResultadoDelFiltro } from "../components/ResultadoDelFiltro";
-import { textoDelResultado } from "../components/textoDelResultado";
+import { textoDelResultado, textoDelTope, tituloDeLaExportacion } from "../components/textoDelResultado";
 import { ResumenEvaluacion } from "../components/ResumenEvaluacion";
 import { Migas, type Escalon } from "../components/Migas";
 import { PulsoEnlace, type EstadoEnlace } from "../components/PulsoEnlace";
@@ -731,7 +732,7 @@ export function Panel() {
                   {/* tabIndex -1: recibe el foco al abrir una sesión, sin ser una parada del tabulador. */}
                   <h1 className="panel__curso" ref={titular} tabIndex={-1}>{titulo}</h1>
                   {/* Con la misma condición que el detalle de abajo: la ficha no aparece sin su registro. */}
-                  {recibido && nivel === "eventos" && sesionMostrada ? <FichaSesion sesion={sesionMostrada} /> : null}
+                  {recibido && nivel === "eventos" && sesionMostrada ? <FichaSesion sesion={sesionMostrada} onVencida={vencer} /> : null}
                 </div>
                 {/* Qué estado muestra y en qué orden se decide está junto a
                     `estadoPulso`, arriba. */}
@@ -827,13 +828,23 @@ export function Panel() {
                     controlRef={busqueda}
                     onEspera={setBusquedaEnEspera}
                   />
-                  <ResultadoDelFiltro
-                    conFiltro={conFiltro}
-                    cuantas={cuantasDelFiltro}
-                    deCuantas={totalDeLaEvaluacion}
-                    sinTraer={vistaSinTraer}
-                    onQuitar={quitar}
-                  />
+                  <div className="control__pie">
+                    <ResultadoDelFiltro
+                      conFiltro={conFiltro}
+                      cuantas={cuantasDelFiltro}
+                      deCuantas={totalDeLaEvaluacion}
+                      sinTraer={vistaSinTraer}
+                      onQuitar={quitar}
+                    />
+                    {/* Exporta lo que dice la dirección, así que espera a que la lista sea la de esa dirección. */}
+                    <BotonExportar
+                      titulo={tituloDeLaExportacion(Math.min(totalMostrado, SESIONES_TOPE))}
+                      deshabilitado={pendiente || totalMostrado === 0}
+                      aviso={totalDelExamen > SESIONES_TOPE ? textoDelTope(totalDelExamen) : null}
+                      pedir={(formato, senal) => exportarLista(Number(examenElegido), filtros, formato, senal)}
+                      onVencida={vencer}
+                    />
+                  </div>
                   <AnuncioVivo aviso={anuncioFiltro} etiqueta="Resultado del filtro" />
                 </section>
 
@@ -871,8 +882,7 @@ export function Panel() {
                     pantalla, y ofrecer un botón que no trae nada es peor que decirlo. */}
                 {totalDelExamen > SESIONES_TOPE && delExamen.length >= SESIONES_TOPE ? (
                   <p className="panel__tope" role="status">
-                    Se muestran las {enCifras(SESIONES_TOPE)} sesiones más recientes
-                    de {enCifras(totalDelExamen)}.
+                    {textoDelTope(totalDelExamen)}
                   </p>
                 ) : null}
               </>

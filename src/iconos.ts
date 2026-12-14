@@ -28,6 +28,7 @@ export { CircleDashedIcon as SinNada } from "@phosphor-icons/react/dist/icons/Ci
 /* El intento que venció o se dejó sin entregar. Un documento punteado y no
    una cruz ni una alerta: dice que quedó incompleto, no que algo esté mal. */
 export { FileDashedIcon as SinEntregar } from "@phosphor-icons/react/dist/icons/FileDashed";
+export { DownloadSimpleIcon as DownloadSimple } from "@phosphor-icons/react/dist/icons/DownloadSimple";
 export { CheckIcon as Check } from "@phosphor-icons/react/dist/icons/Check";
 /* Las notas del motor dentro de una alerta: información, no advertencia. */
 export { InfoIcon as Info } from "@phosphor-icons/react/dist/icons/Info";

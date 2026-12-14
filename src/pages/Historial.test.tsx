@@ -5,7 +5,7 @@ import * as servicio from "../services/sesionesService";
 import { esperar, sesionDelHistorial } from "../test/fabricas";
 import { expectLenguajeLlano } from "../test/lenguaje";
 import { INGRESO } from "../test/panel";
-import { Historial, TEXTO_ERROR, TEXTO_RANGO_AL_REVES, TEXTO_SIN_RESULTADOS, TEXTO_TOPE } from "./Historial";
+import { Historial, TEXTO_ERROR, TEXTO_RANGO_AL_REVES, TEXTO_SIN_RESULTADOS, TEXTO_TOPE, TEXTO_TOPE_EXPORTADO } from "./Historial";
 
 const GENERAL = {
   ...INGRESO,
@@ -215,6 +215,38 @@ describe("El historial del panel (HU07)", () => {
     const migas = screen.getByRole("navigation", { name: "Dónde estás" });
     fireEvent.click(within(migas).getByRole("button", { name: "Sistemas de Información II" }));
     expect(lugar()).toBe("/panel");
+  });
+
+  it("exporta lo que dicen los controles, no solo lo que se ve (HU08)", async () => {
+    contestar(varias(73));
+    const pedir = vi.spyOn(servicio, "exportarHistorial").mockRejectedValue(new servicio.SesionVencida());
+    await montar("/panel/historial?desde=2026-11-01&hasta=2026-11-30&q=ana&curso=5");
+    fireEvent.click(screen.getByRole("button", { name: "Exportar 73 sesiones" }));
+    const dialogo = screen.getByRole("dialog");
+    expect(dialogo).not.toHaveTextContent("más recientes");
+    fireEvent.click(within(dialogo).getByRole("button", { name: "Descargar" }));
+    await esperar();
+    expect(pedir).toHaveBeenCalledWith({ desde: "2026-11-01", hasta: "2026-11-30", q: "ana", curso: 5 }, "csv", expect.any(AbortSignal));
+    // Con el ingreso vencido, la pantalla manda a entrar de nuevo.
+    expect(screen.queryByRole("button", { name: /^Exportar/ })).not.toBeInTheDocument();
+  });
+
+  it("si el rango llegó al tope, el diálogo de exportar lo dice al abrirse", async () => {
+    contestar(varias(3), { truncated: true });
+    await montar();
+    fireEvent.click(screen.getByRole("button", { name: "Exportar 3 sesiones" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent(TEXTO_TOPE_EXPORTADO);
+  });
+
+  it("sin resultados, o mientras llegan otros, no se puede exportar", async () => {
+    contestar([]);
+    await montar();
+    expect(screen.getByRole("button", { name: "Exportar" })).toBeDisabled();
+    contestar(varias(2));
+    fireEvent.change(screen.getByLabelText("Curso"), { target: { value: "5" } });
+    expect(screen.getByRole("button", { name: /^Exportar/ })).toBeDisabled();
+    await esperar();
+    expect(screen.getByRole("button", { name: "Exportar 2 sesiones" })).toBeEnabled();
   });
 
   it("la barra marca el historial como la página actual", async () => {

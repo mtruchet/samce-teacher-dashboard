@@ -399,7 +399,7 @@ describe("El contrato con el backend (pendiente 16)", () => {
     const pedido = { desde: "2026-09-01", hasta: "2026-09-30", q: "Núñez", curso: 2 };
     const historial = await traerHistorial(pedido, 50, 0);
     expect(fetch.mock.calls[0][0]).toContain(
-      "/sessions/history?from=2026-09-01&to=2026-09-30&limit=50&offset=0&q=N%C3%BA%C3%B1ez&course=2"
+      "/sessions/history?from=2026-09-01&to=2026-09-30&q=N%C3%BA%C3%B1ez&course=2&limit=50&offset=0"
     );
     const { container } = render(createElement(ListaHistorial, { sesiones: historial.sessions, onVer: () => {} }));
     expect(container.querySelectorAll("tbody tr")).toHaveLength(historial.total);

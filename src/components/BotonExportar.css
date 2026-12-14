@@ -1,0 +1,57 @@
+.exportar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e2);
+}
+
+/* En el renglón de la ficha el texto va sobre la misma línea que los demás datos: la marca el texto y no el ícono. */
+.detalle__sesion .exportar {
+  align-items: baseline;
+}
+
+.detalle__sesion .exportar svg {
+  align-self: center;
+}
+
+.exportar:disabled {
+  cursor: default;
+  color: var(--tinta-media);
+  background: transparent;
+}
+
+/* El pie de la lámina de control: el resultado a la izquierda y «Exportar» a la derecha. El botón está siempre, así
+   la lámina mide lo mismo con o sin filtro. */
+.control__pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2) var(--e4);
+}
+
+.control__pie > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.control__pie .control__resultado {
+  margin-top: 0;
+}
+
+@media (max-width: 640px) {
+  .control__pie {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .control__pie .exportar {
+    height: 44px;
+  }
+}
+
+@media (pointer: coarse) {
+  .exportar {
+    min-height: 44px;
+  }
+}
