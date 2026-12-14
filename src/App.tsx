@@ -2,6 +2,7 @@ import { lazy, Suspense, type ReactElement } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Arranque } from "./components/Arranque";
 import { LimiteDeError } from "./components/LimiteDeError";
+import { RelevoDeLaRed } from "./components/RelevoDeLaRed";
 import { getStoredSession } from "./services/authService";
 
 /**
@@ -27,7 +28,14 @@ const SinSesion = lazy(() => import("./pages/SinSesion").then((m) => ({ default:
  * otra página deja al docente sin entender nada.
  */
 function RutaProtegida({ children }: { children: ReactElement }) {
-  return getStoredSession() ? children : <SinSesion />;
+  return getStoredSession() ? (
+    <>
+      <RelevoDeLaRed />
+      {children}
+    </>
+  ) : (
+    <SinSesion />
+  );
 }
 
 function App() {

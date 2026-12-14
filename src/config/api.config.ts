@@ -29,7 +29,13 @@ export const API_CONFIG = {
    * justamente lo que no queremos duplicar.
    */
   MOODLE_LAUNCH_GENERAL: "/local/samce/launch_global.php",
+  /**
+   * La API de sello de la Blockchain Federal Argentina, adonde el navegador lleva los pedidos del backend (ver
+   * `services/relevo.ts`). Está acá y no la dice el backend: así nadie puede mandar el navegador a otro lado.
+   */
+  BFA_TSA_URL: import.meta.env.VITE_BFA_TSA_URL || "https://tsaapi.bfa.ar/api/tsa/",
   ENDPOINTS: {
+    NETWORK_RELAY: "/network-relay",
     AUTH_MOODLE_VERIFY: "/auth/moodle/verify",
     MONITORED_QUIZZES: "/monitored-quizzes",
     HISTORY: "/sessions/history",
