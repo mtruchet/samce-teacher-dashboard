@@ -46,3 +46,15 @@ jobs:
           name: informe-pruebas-navegador
           path: playwright-report/
           retention-days: 7
+
+  # Aparte de las pruebas: una falla publicada hoy puede poner esto en rojo sin que nadie haya tocado el código.
+  # Solo mira lo que llega al navegador del docente. Cómo se resuelve está en docs/SEGURIDAD.md §6 de samce-backend.
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Known vulnerabilities
+        run: npm audit --omit=dev --audit-level=high
