@@ -322,6 +322,21 @@ curso, ese solo.
   entre las 200 más recientes del docente y la sesión entre las 1000 de su evaluación. Si no, el panel muestra la
   lista con el aviso de que esa sesión no está disponible.
 
+## Exportar
+
+«Exportar N sesiones», en la lámina de control de la lista y en la del historial, y «Exportar esta sesión», en la ficha
+del detalle (HU08). Los tres abren el mismo diálogo (`DialogoExportar`).
+
+- **Exporta lo que dicen los controles, entero:** las sesiones que cumplen los filtros y la búsqueda, también las que
+  no se ven por «Ver más». N es el total de esa vista. Mientras la lista no es la de los controles, o sin ninguna
+  sesión, el botón queda deshabilitado.
+- **Una sola elección, el formato:** CSV, marcado, o PDF. La próxima vez vuelve a CSV. El diálogo dice qué lleva el
+  archivo y, si hay más de 1000 sesiones, que salen las más recientes.
+- **El archivo lo arma el backend**, con su nombre. El panel lo trae con el ingreso en la cabecera y se lo da al
+  navegador (`descarga.ts`). Cerrar el diálogo mientras se prepara cancela el pedido.
+- Es un `<dialog>` modal: el foco entra en el formato, no sale del diálogo, y al cerrarse (también con Escape) vuelve al
+  botón.
+
 ## Las piezas del panel
 
 Una sola forma para cada cosa. Las clases viven en `src/styles/base.css`, el tono

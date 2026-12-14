@@ -1,0 +1,134 @@
+/* El diálogo de la exportación. Es una lámina más, sobre la página oscurecida con la pizarra de la marca. */
+.dialogo {
+  width: min(460px, calc(100vw - 2 * var(--e4)));
+  max-height: calc(100dvh - 2 * var(--e4));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio-lamina);
+  background: var(--sup-1);
+  color: var(--tinta);
+  box-shadow: var(--elev-2);
+}
+
+.dialogo::backdrop {
+  background: rgb(13 61 76 / 55%);
+}
+
+.dialogo__cuerpo {
+  display: grid;
+  gap: var(--e4);
+  padding: var(--e6);
+}
+
+.dialogo__titulo {
+  font-size: var(--panel-pieza);
+  line-height: var(--panel-alto-pieza);
+  font-weight: 600;
+}
+
+.dialogo__opciones {
+  display: grid;
+  gap: var(--e1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dialogo__opciones legend {
+  margin-bottom: var(--e1);
+  padding: 0;
+  font-size: var(--panel-fila);
+  font-weight: 600;
+}
+
+/* Toda la fila elige, y mide 44 px. */
+.dialogo__opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  min-height: 44px;
+  padding: var(--e2) var(--e3);
+  border-radius: var(--radio-chip);
+  box-shadow: inset 0 0 0 1px var(--sup-4);
+  font-size: var(--panel-cuerpo);
+  line-height: var(--panel-alto);
+  cursor: pointer;
+}
+
+.dialogo__opcion:has(:checked) {
+  background: var(--sup-3);
+  box-shadow: inset 0 0 0 1px var(--borde-control);
+}
+
+.dialogo__opcion input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--pizarra);
+}
+
+.dialogo__opcion input:focus-visible {
+  border-radius: 50%;
+}
+
+.dialogo__nota,
+.dialogo__estado p {
+  margin: 0;
+  font-size: var(--panel-fila);
+  line-height: var(--panel-alto);
+  color: var(--tinta-media);
+}
+
+/* Guarda el renglón: el diálogo no cambia de alto al descargar. */
+.dialogo__estado {
+  min-height: var(--panel-alto);
+}
+
+.dialogo__estado [role="alert"] {
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.dialogo__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--e2);
+}
+
+.dialogo__acciones .boton-secundario {
+  height: 44px;
+}
+
+.dialogo__acciones .dialogo__principal {
+  background: var(--pizarra);
+  color: var(--tinta-clara);
+}
+
+.dialogo__acciones .dialogo__principal:hover {
+  background: var(--pizarra-honda);
+}
+
+.dialogo__acciones .dialogo__principal[aria-disabled="true"] {
+  cursor: progress;
+}
+
+@media (max-width: 420px) {
+  .dialogo__acciones .boton-secundario {
+    flex: 1 1 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .dialogo {
+    border: 1px solid CanvasText;
+  }
+
+  .dialogo__opcion {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}

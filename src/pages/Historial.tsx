@@ -3,15 +3,16 @@ import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { API_CONFIG } from "../config/api.config";
 import { aLaVista, centrar } from "../enfoque";
 import { clearSession, esPanelGeneral, getStoredSession } from "../services/authService";
-import { SESIONES_POR_PAGINA, SESIONES_TOPE, type SesionDelHistorial } from "../services/sesionesService";
+import { exportarHistorial, SESIONES_POR_PAGINA, SESIONES_TOPE, type SesionDelHistorial } from "../services/sesionesService";
 import { leerLugar, type LugarEnElHistorial, type VueltaAlHistorial } from "../vueltaAlHistorial";
 import { Arranque } from "../components/Arranque";
 import { BarraPanel } from "../components/BarraPanel";
+import { BotonExportar } from "../components/BotonExportar";
 import { ControlesDelHistorial } from "../components/ControlesDelHistorial";
 import { ListaHistorial } from "../components/ListaHistorial";
 import { Migas } from "../components/Migas";
 import { PieDelPanel } from "../components/PieDelPanel";
-import { textoDelResultado } from "../components/textoDelResultado";
+import { textoDelResultado, tituloDeLaExportacion } from "../components/textoDelResultado";
 import { SinSesion } from "./SinSesion";
 import { useControlesDelHistorial } from "./useControlesDelHistorial";
 import { useHistorial } from "./useHistorial";
@@ -33,6 +34,8 @@ export const TEXTO_SIN_RESULTADOS = "Ninguna sesión finalizada coincide. Probá
 export const TEXTO_RANGO_AL_REVES = "La fecha «Desde» es posterior a «Hasta». Cambiá una de las dos.";
 /** Se leyeron solo las más recientes del rango: el aviso es el mismo con búsqueda o sin ella. */
 export const TEXTO_TOPE = `El rango tiene más de ${SESIONES_TOPE} sesiones. Solo se consideran las ${SESIONES_TOPE} más recientes. Acotá las fechas para incluir las anteriores.`;
+/** Lo mismo en el diálogo de la exportación: con una búsqueda, el archivo lleva menos de 1000. */
+export const TEXTO_TOPE_EXPORTADO = `El rango tiene más de ${SESIONES_TOPE} sesiones. El archivo sale solo de las ${SESIONES_TOPE} más recientes. Acotá las fechas para incluir las anteriores.`;
 export const TEXTO_ERROR = "No se pudo traer el historial.";
 
 const TITULO = "Historial";
@@ -57,6 +60,7 @@ export function Historial() {
   const lugar = leerLugar(lugarActual.state);
   const { historial, alDia, fallo, vencida, reintentar } = useHistorial(alReves ? null : controles, lugar.paginas);
   const [buscando, setBuscando] = useState(false);
+  const [vencidaAlExportar, setVencidaAlExportar] = useState(false);
 
   const direccion = lugarActual.pathname + lugarActual.search;
 
@@ -122,7 +126,7 @@ export function Historial() {
     }
   }, [resuelto]);
 
-  if (vencida) return <SinSesion motivo="vencida" />;
+  if (vencida || vencidaAlExportar) return <SinSesion motivo="vencida" />;
 
   // Mientras llega la respuesta de otro pedido se sigue viendo la anterior, atenuada.
   const pendiente = !alDia || buscando;
@@ -168,12 +172,21 @@ export function Historial() {
           />
           {/* Siempre está, para que el lector anuncie cada resultado. Mientras llega uno nuevo queda vacía: la cifra
               de antes ya no es la de lo que dicen los controles. */}
-          <div className="pantalla-historial__resultado" role="status">
-            {aviso ? <p>{aviso}</p> : null}
-            {!pendiente && mostrada && mostrada.total > 0 ? (
-              <p className="cifra">{textoDelResultado(mostrada.sessions.length, mostrada.total)}</p>
-            ) : null}
-            {!pendiente && mostrada?.truncated ? <p>{TEXTO_TOPE}</p> : null}
+          <div className="control__pie">
+            <div className="pantalla-historial__resultado" role="status">
+              {aviso ? <p>{aviso}</p> : null}
+              {!pendiente && mostrada && mostrada.total > 0 ? (
+                <p className="cifra">{textoDelResultado(mostrada.sessions.length, mostrada.total)}</p>
+              ) : null}
+              {!pendiente && mostrada?.truncated ? <p>{TEXTO_TOPE}</p> : null}
+            </div>
+            <BotonExportar
+              titulo={tituloDeLaExportacion(mostrada?.total ?? 0)}
+              deshabilitado={pendiente || !mostrada || mostrada.total === 0}
+              aviso={mostrada?.truncated ? TEXTO_TOPE_EXPORTADO : null}
+              pedir={(formato, senal) => exportarHistorial(controles, formato, senal)}
+              onVencida={() => setVencidaAlExportar(true)}
+            />
           </div>
         </section>
 

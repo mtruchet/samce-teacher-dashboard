@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // La dirección sale de la configuración, no escrita a mano: el .env.local de cada máquina la cambia.
 import { API_CONFIG } from "../config/api.config";
 import {
-  EVENTOS_POR_PAGINA, SESIONES_TOPE, SesionVencida, nombreDeAlumno, traerAnalisis, traerEventos, traerSesiones,
+  EVENTOS_POR_PAGINA, SESIONES_TOPE, SesionVencida, exportarHistorial, exportarLista, exportarSesion, nombreDeAlumno, traerAnalisis, traerEventos, traerSesiones,
 } from "./sesionesService";
 
 function guardarSesion() {
@@ -215,5 +215,55 @@ describe("traerAnalisis", () => {
     vi.stubGlobal("fetch", fetch);
     await expect(traerAnalisis(3, 7)).rejects.toBeInstanceOf(SesionVencida);
     expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("la exportación (HU08)", () => {
+  const contestar = (cabeceras: Record<string, string> = {}) => {
+    const fetch = vi.fn<(url: string, opciones: RequestInit) => Promise<Response>>(async () => new Response("contenido", { headers: cabeceras }));
+    vi.stubGlobal("fetch", fetch);
+    return fetch;
+  };
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    sessionStorage.clear();
+    guardarSesion();
+  });
+
+  it("cada una pide su ruta, con los parámetros de su pantalla y el formato, y sin los de la página", async () => {
+    const fetch = contestar();
+    await exportarLista(3, { nivel: "high", estado: "finished", analisis: "no_alerts", q: "Núñez", orden: "risk_level" }, "csv");
+    await exportarLista(3, {}, "pdf");
+    await exportarHistorial({ desde: "2026-09-01", hasta: "2026-09-30", q: "ana", curso: 5 }, "csv");
+    await exportarSesion(3, 7, "pdf");
+    expect(fetch.mock.calls.map(([url]) => url.replace(API_CONFIG.BASE_URL, ""))).toEqual([
+      "/monitored-quizzes/3/sessions/export?risk_level=high&status=finished&analysis=no_alerts&q=N%C3%BA%C3%B1ez&sort=risk_level&format=csv",
+      "/monitored-quizzes/3/sessions/export?format=pdf",
+      "/sessions/history/export?from=2026-09-01&to=2026-09-30&q=ana&course=5&format=csv",
+      "/monitored-quizzes/3/sessions/7/export?format=pdf",
+    ]);
+    expect((fetch.mock.calls[0][1].headers as Record<string, string>).Authorization).toBe("Bearer session-jwt");
+  });
+
+  it("lee el nombre del archivo y si salió recortado", async () => {
+    contestar({
+      "Content-Disposition": `attachment; filename="samce_parcial_2026-12-13.csv"; filename*=UTF-8''samce_parcial_2026-12-13.csv`,
+      "X-Export-Truncated": "true",
+    });
+    const archivo = await exportarLista(3, {}, "csv");
+    expect(archivo).toMatchObject({ nombre: "samce_parcial_2026-12-13.csv", recortada: true });
+    expect(await archivo.contenido.text()).toBe("contenido");
+  });
+
+  it("sin el nombre usa uno con la extensión del formato", async () => {
+    contestar();
+    expect(await exportarSesion(3, 7, "pdf")).toMatchObject({ nombre: "samce.pdf", recortada: false });
+  });
+
+  it("distingue la sesión vencida de cualquier otro fallo", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 401 })));
+    await expect(exportarLista(3, {}, "csv")).rejects.toBeInstanceOf(SesionVencida);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 500 })));
+    await expect(exportarLista(3, {}, "csv")).rejects.not.toBeInstanceOf(SesionVencida);
   });
 });

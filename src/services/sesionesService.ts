@@ -246,6 +246,27 @@ function totalDeLaCabecera(valor: string | null): number | null {
   return Number.isInteger(n) && n >= 0 ? n : null;
 }
 
+/** Los filtros, la búsqueda y el orden como los pide el backend. Los comparten la lista y su exportación. */
+function parametrosDeLaLista(filtros: PedidoDeSesiones): Record<string, string> {
+  return {
+    ...(filtros.nivel ? { risk_level: filtros.nivel } : {}),
+    ...(filtros.estado ? { status: filtros.estado } : {}),
+    ...(filtros.analisis ? { analysis: filtros.analisis } : {}),
+    ...(filtros.q ? { q: filtros.q } : {}),
+    ...(filtros.orden ? { sort: filtros.orden } : {}),
+  };
+}
+
+/** El rango, la búsqueda y el curso como los pide el backend. Los comparten el historial y su exportación. */
+function parametrosDelHistorial(pedido: PedidoDeHistorial): Record<string, string> {
+  return {
+    from: pedido.desde,
+    to: pedido.hasta,
+    ...(pedido.q ? { q: pedido.q } : {}),
+    ...(pedido.curso ? { course: String(pedido.curso) } : {}),
+  };
+}
+
 /**
  * Las sesiones de un examen: las en curso primero y después las finalizadas,
  * cada grupo con las más recientes arriba. `limite` es cuántas pedir desde la
@@ -260,12 +281,11 @@ export async function traerSesiones(
 ): Promise<PaginaDeSesiones> {
   // Nunca por encima del tope del backend: pedir de más no trae de más, y lo
   // único que consigue es que la cuenta del panel no cierre.
-  const consulta = new URLSearchParams({ limit: String(Math.min(limite, SESIONES_TOPE)), include: "summary" });
-  if (filtros.nivel) consulta.set("risk_level", filtros.nivel);
-  if (filtros.estado) consulta.set("status", filtros.estado);
-  if (filtros.analisis) consulta.set("analysis", filtros.analisis);
-  if (filtros.q) consulta.set("q", filtros.q);
-  if (filtros.orden) consulta.set("sort", filtros.orden);
+  const consulta = new URLSearchParams({
+    limit: String(Math.min(limite, SESIONES_TOPE)),
+    include: "summary",
+    ...parametrosDeLaLista(filtros),
+  });
 
   const respuesta = await pedirRespuesta(
     `${API_CONFIG.ENDPOINTS.MONITORED_QUIZZES}/${examenId}/sessions?${consulta}`,
@@ -342,14 +362,52 @@ export function traerHistorial(
   senal?: AbortSignal
 ): Promise<Historial> {
   const consulta = new URLSearchParams({
-    from: pedido.desde,
-    to: pedido.hasta,
+    ...parametrosDelHistorial(pedido),
     limit: String(Math.min(limite, SESIONES_TOPE)),
     offset: String(desplazamiento),
   });
-  if (pedido.q) consulta.set("q", pedido.q);
-  if (pedido.curso) consulta.set("course", String(pedido.curso));
   return pedir<Historial>(`${API_CONFIG.ENDPOINTS.HISTORY}?${consulta}`, senal);
+}
+
+/** Los formatos de la exportación (HU08), con los nombres del backend. */
+export type Formato = "csv" | "pdf";
+
+/** Un archivo que armó el backend. */
+export interface Descarga {
+  /** El nombre que le puso el backend, sin datos del alumno. */
+  nombre: string;
+  contenido: Blob;
+  /** Había más sesiones que el tope, y el archivo trae solo las más recientes. */
+  recortada: boolean;
+}
+
+/** El nombre del archivo en `Content-Disposition`. El backend lo manda siempre en letras simples. */
+function nombreDelArchivo(cabecera: string | null, formato: Formato): string {
+  return /filename="([^"]+)"/.exec(cabecera ?? "")?.[1] ?? `samce.${formato}`;
+}
+
+async function pedirArchivo(ruta: string, parametros: Record<string, string>, formato: Formato, senal?: AbortSignal): Promise<Descarga> {
+  const respuesta = await pedirRespuesta(`${ruta}?${new URLSearchParams({ ...parametros, format: formato })}`, senal);
+  return {
+    nombre: nombreDelArchivo(respuesta.headers.get("Content-Disposition"), formato),
+    contenido: await respuesta.blob(),
+    recortada: respuesta.headers.get("X-Export-Truncated") === "true",
+  };
+}
+
+/** Todas las sesiones de un examen que cumplen los filtros, no solo las que se ven. */
+export function exportarLista(examenId: number, filtros: PedidoDeSesiones, formato: Formato, senal?: AbortSignal) {
+  return pedirArchivo(`${API_CONFIG.ENDPOINTS.MONITORED_QUIZZES}/${examenId}/sessions/export`, parametrosDeLaLista(filtros), formato, senal);
+}
+
+/** Todas las sesiones del historial que cumplen lo pedido. */
+export function exportarHistorial(pedido: PedidoDeHistorial, formato: Formato, senal?: AbortSignal) {
+  return pedirArchivo(`${API_CONFIG.ENDPOINTS.HISTORY}/export`, parametrosDelHistorial(pedido), formato, senal);
+}
+
+/** Una sesión. En PDF es una ficha. */
+export function exportarSesion(examenId: number, sesionId: number, formato: Formato, senal?: AbortSignal) {
+  return pedirArchivo(`${API_CONFIG.ENDPOINTS.MONITORED_QUIZZES}/${examenId}/sessions/${sesionId}/export`, {}, formato, senal);
 }
 
 /**

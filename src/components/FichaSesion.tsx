@@ -1,7 +1,8 @@
-import type { SesionNumerada } from "../services/sesionesService";
+import { exportarSesion, type SesionNumerada } from "../services/sesionesService";
 import { estadoDeLaSesion } from "../estadoDeLaSesion";
 import { fechaCorta, horaCorta } from "../eventos";
 
+import { BotonExportar } from "./BotonExportar";
 import { Transcurrido } from "./Transcurrido";
 import "./FichaSesion.css";
 
@@ -18,7 +19,7 @@ import "./FichaSesion.css";
  * mismo componente. Un intento sin entregar no la lleva, por lo mismo que en la lista: su cierre es cuando Moodle
  * procesó el abandono, no cuando el alumno dejó de rendir.
  */
-export function FichaSesion({ sesion }: { sesion: SesionNumerada }) {
+export function FichaSesion({ sesion, onVencida }: { sesion: SesionNumerada; onVencida: () => void }) {
   const rotulo = estadoDeLaSesion(sesion.status);
   const abierta = sesion.status === "open";
   return (
@@ -41,6 +42,13 @@ export function FichaSesion({ sesion }: { sesion: SesionNumerada }) {
           Duró <Transcurrido inicio={sesion.started_at} cierre={sesion.closed_at} />
         </span>
       ) : null}
+      <BotonExportar
+        titulo="Exportar esta sesión"
+        unaSola
+        enRenglon
+        pedir={(formato, senal) => exportarSesion(sesion.examenId, sesion.id, formato, senal)}
+        onVencida={onVencida}
+      />
     </div>
   );
 }

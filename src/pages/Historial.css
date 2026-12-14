@@ -35,7 +35,7 @@
 }
 
 /* El renglón del resultado guarda su lugar mientras llega la respuesta, así la lista no se corre. */
-.historial__resultado {
+.pantalla-historial__resultado {
   display: grid;
   gap: var(--e1);
   min-block-size: var(--panel-alto);
@@ -44,12 +44,12 @@
   color: var(--tinta-media);
 }
 
-.historial__resultado p,
-.historial__error p {
+.pantalla-historial__resultado p,
+.pantalla-historial__error p {
   margin: 0;
 }
 
-.historial__error {
+.pantalla-historial__error {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
