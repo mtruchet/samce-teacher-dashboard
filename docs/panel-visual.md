@@ -262,6 +262,10 @@ lugar.
   - El resultado de apretar el botón se anuncia a los lectores de pantalla. El
     código de la razón nunca se muestra, y tampoco se ofrece el documento sellado:
     lo entrega quien audita.
+  - Con el backend alojado fuera de Argentina, el panel abierto le lleva los
+    pedidos a la red de sellado, que solo contesta desde el país
+    (`services/relevo.ts`). No se ve ni se avisa: trabaja mientras el docente usa
+    el panel.
 - **«Momentos para revisar»** va dentro de la lámina del registro, arriba de la
   tabla, como su índice: cada pegado y cada salida de la ventana o de la pantalla
   completa, de lo más viejo a lo más nuevo, con el mismo ícono y el mismo nombre

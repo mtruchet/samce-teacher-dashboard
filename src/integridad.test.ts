@@ -42,7 +42,7 @@ describe("leerIntegridad", () => {
     expect(leer(null).bajadas).toHaveLength(1);
     expect(leer(null).bajadas[0]).toContain("a partir de los 15 minutos");
     expect(leer("2026-12-13T15:10:00Z").bajadas[1]).toMatch(/^Se sella desde las \d{2}:10\.$/);
-    expect(leer("2026-12-13T14:10:00Z").bajadas[1]).toBe("Se sella en cuanto esté el análisis de la sesión.");
+    expect(leer("2026-12-13T14:10:00Z").bajadas[1]).toBe("Se sella en los próximos minutos, cuando esté su análisis.");
     expect(leer(null).sePuedeVerificar).toBe(false);
     expect(leerIntegridad(verificacion({ result: "pending" })).sePuedeVerificar).toBe(false);
   });

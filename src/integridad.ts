@@ -70,7 +70,7 @@ export function leerIntegridad(v: Verificacion, ahora = Date.now()): LecturaDeIn
         icono: Reloj, frase: "Todavía sin sellar", sePuedeVerificar: false,
         bajadas: [
           "Los registros se sellan después de que termina el examen, a partir de los 15 minutos y cuando está su análisis.",
-          ...(desde === null ? [] : Date.parse(desde) > ahora ? [`Se sella desde las ${horaCorta(desde)}.`] : ["Se sella en cuanto esté el análisis de la sesión."]),
+          ...(desde === null ? [] : Date.parse(desde) > ahora ? [`Se sella desde las ${horaCorta(desde)}.`] : ["Se sella en los próximos minutos, cuando esté su análisis."]),
         ],
       };
     }
