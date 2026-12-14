@@ -6,6 +6,16 @@ export interface Curso {
   name: string;
 }
 
+/** La institución que usa SAMCE, como la cargó el administrador del campus en el complemento. */
+export interface Institucion {
+  name: string;
+  /** Su sitio web. */
+  url?: string;
+  contact?: string;
+  /** Su logo, servido por el campus. */
+  logo_url?: string;
+}
+
 /**
  * La sesión del panel, en cualquiera de sus dos formas.
  *
@@ -26,6 +36,8 @@ export interface SessionInfo {
   courseName: string;
   /** Todos sus cursos. Sólo llega cuando entró por el enlace general. */
   courses?: Curso[];
+  /** La institución del campus. No está si no la configuraron. */
+  institution?: Institucion;
 }
 
 /** Si la sesión abarca todos los cursos del docente o uno solo. */
@@ -48,6 +60,34 @@ interface MoodleVerifyResponse {
    * copias del mismo dato se terminan desincronizando.
    */
   courses?: Curso[];
+  institution?: unknown;
+}
+
+/** Una dirección https. Con `local`, también la de un campus en la propia computadora, que va sin cifrar. */
+function esDireccion(valor: unknown, local: boolean): valor is string {
+  if (typeof valor !== "string" || !URL.canParse(valor)) return false;
+  const { protocol, hostname } = new URL(valor);
+  return protocol === "https:" || (local && protocol === "http:" && (hostname === "localhost" || hostname === "127.0.0.1"));
+}
+
+/**
+ * La institución, si lo que llegó (o lo que hay guardado) tiene su forma. Si algún dato no sirve se ignora entera,
+ * como hace el backend: la sesión vale igual y el panel dice solo SAMCE. Los enlaces se comprueban acá también,
+ * porque terminan en un `href` y en un `src`.
+ */
+function leerInstitucion(valor: unknown): Institucion | undefined {
+  if (typeof valor !== "object" || valor === null) return undefined;
+  const { name, url, contact, logo_url } = valor as Record<string, unknown>;
+  if (typeof name !== "string" || name.trim() === "") return undefined;
+  if (url !== undefined && !esDireccion(url, false)) return undefined;
+  if (contact !== undefined && typeof contact !== "string") return undefined;
+  if (logo_url !== undefined && !esDireccion(logo_url, true)) return undefined;
+  return { name, ...(url ? { url } : {}), ...(contact ? { contact } : {}), ...(logo_url ? { logo_url } : {}) };
+}
+
+/** La sesión con su institución comprobada, o sin ella. */
+function conInstitucion(sesion: SessionInfo, valor: unknown): SessionInfo {
+  return { ...sesion, institution: leerInstitucion(valor) };
 }
 
 /**
@@ -114,7 +154,7 @@ export async function verifyMoodleLaunch(launchToken: string): Promise<SessionIn
     throw new Error("moodle launch verification returned an unreadable body");
   }
 
-  const session: SessionInfo = {
+  const session: SessionInfo = conInstitucion({
     token: data.token,
     username: data.username,
     displayName: data.display_name,
@@ -122,7 +162,7 @@ export async function verifyMoodleLaunch(launchToken: string): Promise<SessionIn
     courseId: data.course_id,
     courseName: data.course_name,
     ...(data.courses?.length ? { courses: data.courses } : {}),
-  };
+  }, data.institution);
 
   // Se valida con el mismo guardián que la sesión guardada: un 200 con el
   // cuerpo incompleto no puede convertirse en una sesión a medias.
@@ -153,11 +193,16 @@ export function getStoredSession(): SessionInfo | null {
       sessionStorage.removeItem(SESSION_STORAGE_KEY);
       return null;
     }
-    return valor;
+    return conInstitucion(valor, valor.institution);
   } catch {
     sessionStorage.removeItem(SESSION_STORAGE_KEY);
     return null;
   }
+}
+
+/** La institución del campus por el que entró el docente, o null. La muestran la barra y el pie del panel. */
+export function institucionDeLaSesion(): Institucion | null {
+  return getStoredSession()?.institution ?? null;
 }
 
 export function clearSession(): void {

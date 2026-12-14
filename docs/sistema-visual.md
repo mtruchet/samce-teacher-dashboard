@@ -277,7 +277,7 @@ destino para que el título no quede tapado al saltar.
 
 **Pie-directorio de cuatro columnas.** Ninguno de los portales relevados cierra repitiendo el
 botón del encabezado: cierran con un directorio. Incluye los responsables reales del proyecto,
-los datos de la facultad y la fecha de última actualización, que es la señal más barata de que
+los datos de la institución y la fecha de última actualización, que es la señal más barata de que
 hay alguien detrás.
 
 **Epígrafes de procedencia.** Cada captura dice qué es, de dónde salió y con qué versión. Es lo

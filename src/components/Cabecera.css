@@ -11,41 +11,6 @@
   gap: var(--e6);
 }
 
-/* ---- Fila institucional: se retrae al desplazarse ---------------------- */
-
-.cabecera__institucional {
-  height: 44px;
-  overflow: hidden;
-  background: var(--sup-2);
-  transition:
-    height var(--mov-entrada) var(--curva),
-    opacity var(--mov-estado) var(--curva);
-}
-
-.cabecera--contraida .cabecera__institucional {
-  height: 0;
-  opacity: 0;
-}
-
-.cabecera__institucional .cabecera__fila {
-  height: 44px;
-}
-
-.cabecera__casa img {
-  display: block;
-  height: 22px;
-  width: auto;
-}
-
-.cabecera__carrera {
-  font-size: var(--paso-rotulo);
-  letter-spacing: 0.02em;
-  color: var(--tinta-suave);
-  margin-left: auto;
-}
-
-/* ---- Fila de servicio -------------------------------------------------- */
-
 .cabecera__servicio {
   height: var(--cabecera-baja);
   /* Guía vertical, no horizontal: la de abajo está vedada, así que la
@@ -110,8 +75,7 @@
 }
 
 @media (max-width: 900px) {
-  .cabecera__nav,
-  .cabecera__carrera {
+  .cabecera__nav {
     display: none;
   }
 

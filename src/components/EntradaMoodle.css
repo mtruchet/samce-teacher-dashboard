@@ -44,7 +44,7 @@
   white-space: nowrap;
 }
 
-/* La banda del campus, con su color real. */
+/* La banda del campus, de ejemplo. */
 .entrada__campus {
   display: flex;
   align-items: center;

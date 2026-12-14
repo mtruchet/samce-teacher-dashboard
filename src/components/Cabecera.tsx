@@ -1,18 +1,19 @@
 import { useEffect, useState } from "react";
-import { SECCIONES } from "../secciones";
+import type { Seccion } from "../secciones";
 import "./Cabecera.css";
 
 /**
- * Cabecera de dos filas: la institucional y la de servicio.
+ * Cabecera de la página pública, que es la del producto: no lleva la marca de
+ * ninguna institución.
  *
- * Se contrae al desplazarse, y marca cuál de los destinos se está mirando.
+ * Se separa del contenido al desplazarse, y marca cuál de los destinos se está mirando.
  * Ese estado activo es lo que diferencia una barra de navegación real de un
  * puñado de enlaces: el lector sabe siempre dónde está parado.
  *
  * El acceso vive acá arriba y está disponible siempre, en vez de ser la
  * recompensa del final de la página.
  */
-export function Cabecera() {
+export function Cabecera({ secciones }: { secciones: readonly Seccion[] }) {
   const [contraida, setContraida] = useState(false);
   const [activo, setActivo] = useState<string | null>(null);
 
@@ -42,33 +43,18 @@ export function Cabecera() {
       { rootMargin: "-20% 0px -70% 0px" },
     );
 
-    SECCIONES.forEach(({ id }) => {
+    secciones.forEach(({ id }) => {
       const el = document.getElementById(id);
       if (el) observador.observe(el);
     });
 
     return () => observador.disconnect();
+    // Los ids no cambian con el público, solo un texto: no hace falta volver a observarlos.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
     <header className={`cabecera ${contraida ? "cabecera--contraida" : ""}`}>
-      <div className="cabecera__institucional">
-        <div className="marco cabecera__fila">
-          <a
-            className="cabecera__casa"
-            href="https://sanfrancisco.utn.edu.ar"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <img
-              src="/img/utn-frsf.png"
-              alt="Universidad Tecnológica Nacional, Facultad Regional San Francisco"
-            />
-          </a>
-          <span className="cabecera__carrera">Ingeniería en Sistemas de Información</span>
-        </div>
-      </div>
-
       <div className="cabecera__servicio">
         <div className="marco cabecera__fila">
           <a className="cabecera__producto" href="#inicio">
@@ -76,7 +62,7 @@ export function Cabecera() {
           </a>
           <nav className="cabecera__nav" aria-label="Secciones de la página">
             <ul>
-              {SECCIONES.map((d) => (
+              {secciones.map((d) => (
                 <li key={d.id}>
                   <a
                     href={`#${d.id}`}

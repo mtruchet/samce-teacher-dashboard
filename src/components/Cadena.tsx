@@ -1,4 +1,5 @@
 import { Check, Warning } from "../iconos";
+import type { Vocabulario } from "../pages/vocabularioLanding";
 import "./Cadena.css";
 
 /**
@@ -7,7 +8,7 @@ import "./Cadena.css";
  * Dos huellas iguales en una tabla no dicen nada: para quien no es técnico,
  * dos códigos idénticos son dos códigos. Acá la idea se cuenta en dos movimientos. Primero se ve dónde queda la
  * evidencia: un eslabón entre otros, encadenado a los que vinieron antes.
- * Después se ve la comprobación, que es lo único que al docente le importa:
+ * Después se ve la comprobación, que es lo único que le importa a quien evalúa:
  * el código de aquel día y el de hoy, y si dan igual.
  *
  * La comprobación va en dos casos y no en uno. Mostrar solamente que los dos
@@ -18,10 +19,10 @@ import "./Cadena.css";
  * a sí misma en la lista. Es lo que convierte una promesa en una propiedad.
  */
 
-const BLOQUES = [
+const bloques = (v: Vocabulario) => [
   { huella: "7e02…41ab", rotulo: "", sello: "" },
   { huella: "c95d…8f30", rotulo: "", sello: "" },
-  { huella: "a3f1…9c74", rotulo: "Tu examen", sello: "12/08 · 14:32" },
+  { huella: "a3f1…9c74", rotulo: v.tuExamen, sello: "12/08 · 14:32" },
   { huella: "b47c…2e19", rotulo: "", sello: "" },
   { huella: "1d8a…6b55", rotulo: "", sello: "" },
 ];
@@ -33,7 +34,8 @@ const BLOQUES = [
 const INTACTO = { cabeza: "a3f1", cola: "c2d1…7c214e8b" };
 const ALTERADO = { cabeza: "6b02", cola: "d417…e0359af8" };
 
-export function Cadena() {
+export function Cadena({ v }: { v: Vocabulario }) {
+  const BLOQUES = bloques(v);
   return (
     <div className="cadena">
       <figure className="cadena__pieza">
@@ -121,7 +123,7 @@ export function Cadena() {
 
         <p className="cotejo__nota">
           Basta con que cambie una coma para que el código de hoy sea otro. Y una vez anotado en
-          la cadena, ese registro no lo puede reescribir nadie: ni el alumno, ni vos, ni nosotros.
+          la cadena, ese registro no lo puede reescribir nadie: ni {v.elAlumno}, ni vos, ni nosotros.
         </p>
       </figure>
 

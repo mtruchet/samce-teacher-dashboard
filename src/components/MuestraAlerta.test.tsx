@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { VOCABULARIO } from "../pages/vocabularioLanding";
 import { MuestraAlerta } from "./MuestraAlerta";
 
 /**
@@ -8,7 +9,7 @@ import { MuestraAlerta } from "./MuestraAlerta";
  */
 describe("MuestraAlerta", () => {
   it("usa la tarjeta de alerta del panel, con el nivel, el origen y la explicación del motor", () => {
-    const { container } = render(<MuestraAlerta />);
+    const { container } = render(<MuestraAlerta v={VOCABULARIO.universidades} />);
     const tarjetas = container.querySelectorAll("li.analisis__alerta");
     expect(tarjetas).toHaveLength(2);
 
@@ -26,7 +27,7 @@ describe("MuestraAlerta", () => {
   });
 
   it("no dice nada que el panel ya no muestre", () => {
-    const { container } = render(<MuestraAlerta />);
+    const { container } = render(<MuestraAlerta v={VOCABULARIO.universidades} />);
     const texto = container.textContent ?? "";
     for (const retirado of ["caracteres", "portapapeles", "Estuvo fuera del examen", "min 34", "foco", "Otras dos respuestas"]) {
       expect(texto).not.toContain(retirado);

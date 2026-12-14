@@ -1,4 +1,5 @@
 import { CaretDown } from "../iconos";
+import type { Vocabulario } from "../pages/vocabularioLanding";
 import "./EntradaMoodle.css";
 
 /**
@@ -15,8 +16,8 @@ import "./EntradaMoodle.css";
  * falsa de inmediato.
  *
  * Los nombres son los que devuelve Moodle 4.5 en español para un docente
- * dentro de un curso, en su orden. El color de la banda es el del Campus
- * Virtual de la Facultad.
+ * dentro de un curso, en su orden. El campus, la dirección y el curso son de
+ * ejemplo.
  */
 
 const PESTANAS = ["Curso", "Configuración", "Participantes", "Calificaciones", "Informes"];
@@ -30,7 +31,7 @@ const DESPLEGADOS = [
   "Reutilización de curso",
 ];
 
-export function EntradaMoodle() {
+export function EntradaMoodle({ v }: { v: Vocabulario }) {
   return (
     <figure className="entrada">
       <div className="entrada__ventana">
@@ -39,16 +40,16 @@ export function EntradaMoodle() {
             <i /><i /><i />
           </span>
           <span className="entrada__url cifra">
-            samce-entorno-moodle.up.railway.app/course/view.php?id=2
+            {v.direccion}
           </span>
         </div>
 
         <div className="entrada__campus" aria-hidden="true">
-          <span className="entrada__marca">CAMPUS VIRTUAL</span>
+          <span className="entrada__marca">{v.campus}</span>
         </div>
 
         <div className="entrada__curso">
-          <p className="entrada__nombre">Sistemas de Información II</p>
+          <p className="entrada__nombre">{v.materia}</p>
 
           <ul className="entrada__pestanas">
             {PESTANAS.map((p, i) => (

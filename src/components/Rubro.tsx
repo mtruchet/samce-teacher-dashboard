@@ -37,7 +37,7 @@ export function Rubro() {
   return (
     <table className="rubro">
       <caption className="solo-lectores">
-        Diferencias entre la supervisión de exámenes por cámara y SAMCE
+        Diferencias entre la supervisión por cámara y SAMCE
       </caption>
       <thead>
         <tr>

@@ -1,3 +1,4 @@
+import type { Vocabulario } from "../pages/vocabularioLanding";
 import "./RitmoExamen.css";
 
 /**
@@ -49,7 +50,7 @@ const FUERA = [34, 35, 36, 37];
    hay que dibujarlas: sin ellas, la afirmación central de la sección no se ve. */
 const SUELTAS = [6, 19, 47];
 
-export function RitmoExamen() {
+export function RitmoExamen({ v }: { v: Vocabulario }) {
   return (
     <figure className="ritmo">
       <figcaption className="ritmo__encabezado">
@@ -64,7 +65,7 @@ export function RitmoExamen() {
         aria-labelledby="ritmo-descripcion"
       >
         <title id="ritmo-descripcion">
-          Actividad de escritura durante un examen de 52 minutos. El intento se mantiene dentro
+          Actividad de escritura durante {v.unExamen} de 52 minutos. El intento se mantiene dentro
           del ritmo que el modelo esperaba, salvo entre el minuto 34 y el 37, donde primero cae casi
           a cero y después se dispara muy por encima. Las señales de los minutos 6, 19 y 47 quedan
           dentro de ese ritmo y no disparan ninguna alerta.

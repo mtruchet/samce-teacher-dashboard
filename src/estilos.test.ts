@@ -97,6 +97,7 @@ describe("las hojas de estilo", () => {
       "./components/MuestraAlerta.css",
       "./components/TresCapas.css",
       "./components/Pie.css",
+      "./components/SelectorDePublico.css",
     ];
     // En las piezas comunes: el botón secundario del panel y el rótulo y el botón de la portada.
     const REGLAS_COMUNES_CON_500 = [".boton-secundario", ".rotulo", ".boton"];

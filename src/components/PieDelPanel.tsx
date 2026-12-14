@@ -1,9 +1,12 @@
+import { useState } from "react";
+import { institucionDeLaSesion } from "../services/authService";
 import { Pie } from "./Pie";
 
-/** El pie de las pantallas del panel: el de todo el sitio, con «Cómo funciona» en la segunda columna. */
+/** El pie del panel: el de todo el sitio, con «Cómo funciona» en la segunda columna y la institución del campus. */
 export function PieDelPanel() {
+  const [institucion] = useState(institucionDeLaSesion);
   return (
-    <Pie ancho="panel">
+    <Pie ancho="panel" institucion={institucion}>
       <h2 className="pie__titulo">Cómo funciona</h2>
       <ul>
         <li className="pie__rol">
