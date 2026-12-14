@@ -10,6 +10,12 @@ import { abrir, simularBackend, VISTAS } from "./simulacion";
 const ALTO = 844;
 const MEDIA = "rgba(255, 255, 255, 0.78)";
 const SUAVE = "rgba(255, 255, 255, 0.62)";
+/** Con los textos más largos que admite el complemento, y sin logo. */
+const INSTITUCION = {
+  name: "Universidad Tecnológica Nacional, Facultad Regional San Francisco, Secretaría de Extensión y Vinculación Tecnológica",
+  url: "https://secretariadeextensionyvinculaciontecnologica.sanfrancisco.ejemplo.edu.ar",
+  contact: "secretaria.de.extension.y.vinculacion.tecnologica@sanfrancisco.ejemplo.edu.ar",
+};
 
 test.beforeEach(async ({ page }) => {
   await simularBackend(page);
@@ -30,27 +36,23 @@ async function medirPie(page: Page) {
       descripcion: color(".pie__descripcion"),
       renglones,
       desborde: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      // Los dos renglones de la dirección, pegados como un solo dato.
-      direccion: [...document.querySelectorAll<HTMLElement>(".pie__linea")].map((e) => e.getBoundingClientRect()),
     };
   });
 }
 
-function comprobar(m: Awaited<ReturnType<typeof medirPie>>) {
+function comprobar(m: Awaited<ReturnType<typeof medirPie>>, columnas: number) {
   expect(m.nombre).toEqual(["rgb(255, 255, 255)"]);
-  expect(m.titulos.length).toBe(3);
+  expect(m.titulos.length).toBe(columnas);
   expect(new Set(m.titulos)).toEqual(new Set([MEDIA]));
-  expect(m.cargos.length).toBeGreaterThan(3);
+  expect(m.cargos.length).toBeGreaterThanOrEqual(3);
   expect(new Set(m.cargos)).toEqual(new Set([SUAVE]));
   // Lo que el rótulo presenta (el nombre, la frase, la dirección) va más claro que el rótulo.
   expect(new Set(m.renglonesChicos)).toEqual(new Set([MEDIA]));
-  expect(new Set(m.enlaces)).toEqual(new Set([MEDIA]));
+  if (m.enlaces.length) expect(new Set(m.enlaces)).toEqual(new Set([MEDIA]));
   expect(m.descripcion).toEqual([SUAVE]);
   // Cada renglón en un múltiplo de 5.
   expect(m.renglones.filter((r) => r % 5 !== 0)).toEqual([]);
   expect(m.desborde).toBeLessThanOrEqual(0);
-  expect(m.direccion.length).toBe(2);
-  expect(Math.abs(m.direccion[1].top - m.direccion[0].bottom)).toBeLessThan(1);
 }
 
 for (const ancho of [1280, 390]) {
@@ -59,13 +61,14 @@ for (const ancho of [1280, 390]) {
     await page.goto("/");
     await page.locator("footer.pie").waitFor();
     await page.evaluate(() => document.fonts.ready);
-    comprobar(await medirPie(page));
+    comprobar(await medirPie(page), 2);
   });
 
-  test(`a ${ancho} px, el pie del panel es el mismo, con las mismas tintas`, async ({ page }) => {
+  test(`a ${ancho} px, el pie del panel es el mismo, con las mismas tintas y la institución del campus`, async ({ page }) => {
+    await simularBackend(page, { institucion: INSTITUCION });
     await page.setViewportSize({ width: ancho, height: ALTO });
     await abrir(page, VISTAS.lista);
-    comprobar(await medirPie(page));
+    comprobar(await medirPie(page), 3);
   });
 }
 
@@ -80,7 +83,10 @@ for (const [nombre, vista] of [
 ] as const) {
   test(`a 320 px y con el espaciado de texto del 1.4.12, el pie de ${nombre} no desborda`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: ALTO });
-    if (vista) await abrir(page, vista);
+    if (vista) {
+      await simularBackend(page, { institucion: INSTITUCION });
+      await abrir(page, vista);
+    }
     else {
       await page.goto("/");
       await page.locator("footer.pie").waitFor();

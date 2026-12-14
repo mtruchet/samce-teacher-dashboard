@@ -1,6 +1,7 @@
 import type { AlertaDeSesion } from "../services/sesionesService";
 import { TarjetaAlerta } from "./TarjetaAlerta";
 import "./AnalisisSesion.css";
+import type { Vocabulario } from "../pages/vocabularioLanding";
 import "./MuestraAlerta.css";
 
 /**
@@ -14,7 +15,8 @@ import "./MuestraAlerta.css";
  * Las alertas se dibujan con la misma tarjeta del detalle (`TarjetaAlerta`),
  * así que si el panel cambia, la portada cambia con él. Las explicaciones
  * tienen la forma en que las escribe el motor, con la hora y la pregunta del
- * hecho, y no agregan ningún dato que el panel no muestre.
+ * hecho, y no agregan ningún dato que el panel no muestre. Por eso dicen
+ * «examen» para todos los públicos: es lo que el panel dice.
  */
 const MOMENTO = "2026-11-03T10:42:00Z";
 
@@ -44,12 +46,12 @@ const ALERTAS: AlertaDeSesion[] = [
   },
 ];
 
-export function MuestraAlerta() {
+export function MuestraAlerta({ v }: { v: Vocabulario }) {
   return (
     <figure className="alerta">
       <div className="alerta__barra">
         <span className="alerta__contexto">
-          Primer Parcial · Sistemas de Información II
+          {v.evaluacion} · {v.materia}
         </span>
         <span className="alerta__vivo cifra">
           <span className="alerta__pulso" aria-hidden="true" />

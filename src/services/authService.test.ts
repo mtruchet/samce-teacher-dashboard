@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { verifyMoodleLaunch, getStoredSession, clearSession } from "./authService";
+import { verifyMoodleLaunch, getStoredSession, clearSession, institucionDeLaSesion } from "./authService";
 
 describe("verifyMoodleLaunch", () => {
   beforeEach(() => {
@@ -91,5 +91,57 @@ describe("clearSession", () => {
 
     clearSession();
     expect(getStoredSession()).toBeNull();
+  });
+});
+
+describe("la institución de la sesión", () => {
+  const CUERPO = {
+    token: "session-jwt", username: "docente.demo", display_name: "Ana Gómez", role: "docente", course_id: 2, course_name: "Álgebra",
+  };
+  const COMPLETA = {
+    name: "Instituto Ñandú", url: "https://instituto.example", contact: "datos@instituto.example", logo_url: "https://campus.example/logo.png",
+  };
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    sessionStorage.clear();
+  });
+
+  async function entrarCon(institution: unknown) {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ...CUERPO, institution }))));
+    const sesion = await verifyMoodleLaunch("token");
+    expect(sesion.token).toBe("session-jwt");
+    return institucionDeLaSesion();
+  }
+
+  it("se conserva, entera o con lo que tenga", async () => {
+    expect(await entrarCon(COMPLETA)).toEqual(COMPLETA);
+    expect(await entrarCon({ name: "Instituto" })).toEqual({ name: "Instituto" });
+    // La réplica local sirve el campus sin cifrar.
+    expect(await entrarCon({ name: "Instituto", logo_url: "http://localhost:8000/logo.png" })).toHaveProperty("logo_url");
+  });
+
+  it("si no está, la sesión vale igual", async () => {
+    expect(await entrarCon(undefined)).toBeNull();
+  });
+
+  it.each([
+    ["sin nombre", { ...COMPLETA, name: " " }],
+    ["un sitio que es código", { ...COMPLETA, url: "javascript:alert(1)" }],
+    ["un sitio sin cifrar", { ...COMPLETA, url: "http://instituto.example" }],
+    ["un logo de otro protocolo", { ...COMPLETA, logo_url: "data:image/png;base64,AAAA" }],
+    ["un logo sin cifrar de afuera", { ...COMPLETA, logo_url: "http://campus.example/logo.png" }],
+    ["un contacto que no es texto", { ...COMPLETA, contact: 5 }],
+    ["algo que no es un objeto", "Instituto"],
+  ])("con %s se ignora, y la sesión vale igual", async (_que, institution) => {
+    expect(await entrarCon(institution)).toBeNull();
+  });
+
+  it("lo guardado en el navegador se vuelve a comprobar", async () => {
+    await entrarCon(COMPLETA);
+    const guardada = JSON.parse(sessionStorage.getItem("samce_session")!);
+    guardada.institution.url = "javascript:alert(1)";
+    sessionStorage.setItem("samce_session", JSON.stringify(guardada));
+    expect(institucionDeLaSesion()).toBeNull();
+    expect(getStoredSession()?.token).toBe("session-jwt");
   });
 });

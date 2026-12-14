@@ -337,6 +337,17 @@ del detalle (HU08). Los tres abren el mismo diálogo (`DialogoExportar`).
 - Es un `<dialog>` modal: el foco entra en el formato, no sale del diálogo, y al cerrarse (también con Escape) vuelve al
   botón.
 
+## La institución y la página pública
+
+- **La barra y el pie muestran la institución que configuró el campus** en el complemento (TT_S5_05): su logo, o su
+  nombre si no hay logo o si no carga, y en el pie su nombre, su sitio y su contacto. Llega en el ingreso y se guarda con
+  la sesión. Sin institución, la barra empieza en «SAMCE» y la columna del pie no está. Ningún dato de una institución
+  está fijo en el panel; de la UTN queda solo el crédito de autoría. El logo se pide al campus, así que va sobre la
+  pizarra de la barra: conviene uno claro y con fondo transparente.
+- **La página pública es la del producto.** El selector «Universidades» / «Organizaciones y empresas» cambia las palabras
+  y los ejemplos (`src/pages/vocabularioLanding.ts`) y queda en la dirección, `?para=organizaciones`. La alerta de muestra
+  es la del panel, que dice «examen» para todos, así que no cambia. El vocabulario del panel tampoco.
+
 ## Las piezas del panel
 
 Una sola forma para cada cosa. Las clases viven en `src/styles/base.css`, el tono

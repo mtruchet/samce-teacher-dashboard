@@ -1,0 +1,66 @@
+/* Dos opciones en un mismo riel. El control de verdad es el radio, escondido a la vista: la opción marcada y el foco
+   se dibujan en su rótulo. */
+.publico {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0 0 var(--e6);
+  padding: var(--e1);
+  border: 0;
+  border-radius: var(--radio-ficha);
+  background: var(--sup-3);
+}
+
+.publico__opcion {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding-inline: var(--e4);
+  border-radius: 8px;
+  font-size: var(--paso-apoyo);
+  color: var(--tinta-media);
+  cursor: pointer;
+  transition: background-color var(--mov-estado) var(--curva);
+}
+
+.publico__opcion:hover {
+  color: var(--pizarra);
+}
+
+.publico__opcion:has(:checked) {
+  background: var(--sup-1);
+  box-shadow: var(--anillo);
+  font-weight: 500;
+  color: var(--pizarra);
+}
+
+.publico__opcion:has(:focus-visible) {
+  box-shadow: var(--anillo-foco);
+}
+
+@media (pointer: coarse) {
+  .publico__opcion {
+    min-height: 44px;
+  }
+}
+
+/* En un teléfono no entran en un renglón: una debajo de la otra, de lado a lado. */
+@media (max-width: 420px) {
+  .publico {
+    display: grid;
+  }
+}
+
+/* Con colores forzados el fondo de la opción marcada y el anillo desaparecen. */
+@media (forced-colors: active) {
+  .publico__opcion:has(:checked) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .publico__opcion:has(:focus-visible) {
+    outline: 3px solid CanvasText;
+  }
+}

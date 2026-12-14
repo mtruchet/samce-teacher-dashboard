@@ -1,14 +1,17 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Historia, SignOut, Tablero, UserCircle } from "../iconos";
+import { institucionDeLaSesion } from "../services/authService";
 import { RUTA_DEL_HISTORIAL } from "../vueltaAlHistorial";
+import { LogoDeLaInstitucion } from "./LogoDeLaInstitucion";
 import "./BarraPanel.css";
 
 /**
  * La barra fija del panel.
  *
- * Lleva el logotipo de la facultad igual que la cabecera de la página pública:
- * el docente entra acá desde el campus, y la marca institucional es lo que dice
- * que sigue adentro del mismo lugar.
+ * Empieza por la institución que configuró el campus: el docente entra desde
+ * ahí, y su marca es lo que dice que sigue adentro del mismo lugar. Sin logo, o
+ * si no carga, va el nombre; sin institución, la barra empieza en SAMCE.
  *
  * Al lado de la marca va el atajo a todos sus cursos, y a la derecha el nombre
  * del docente, que llega en el token junto con la identidad.
@@ -43,6 +46,7 @@ interface Props {
 }
 
 export function BarraPanel({ docente, cursos, enElHistorial = false, onSalir }: Props) {
+  const [institucion] = useState(institucionDeLaSesion);
   // En angosto queda sólo el ícono: el rótulo entero no entra junto al logotipo
   // y la salida, y esconder el atajo no es una opción cuando es el único camino
   // a los demás cursos. El nombre viaja igual en la etiqueta, así que quien usa
@@ -57,11 +61,13 @@ export function BarraPanel({ docente, cursos, enElHistorial = false, onSalir }: 
   return (
     <header className="barra">
       <div className="marco marco--panel barra__interna">
-        <img
-          className="barra__institucion"
-          src="/img/utn-frsf-blanco.png"
-          alt="Universidad Tecnológica Nacional, Facultad Regional San Francisco"
-        />
+        {institucion ? (
+          <LogoDeLaInstitucion
+            institucion={institucion}
+            className="barra__institucion"
+            sinLogo={<span className="barra__institucion-nombre" title={institucion.name}>{institucion.name}</span>}
+          />
+        ) : null}
 
         <p className="barra__contexto">
           <span className="barra__marca">SAMCE</span>

@@ -9,10 +9,18 @@
  * observa para marcar dónde está parado el lector.
  */
 
-export const SECCIONES = [
+import type { Vocabulario } from "./pages/vocabularioLanding";
+
+export interface Seccion {
+  id: string;
+  texto: string;
+}
+
+/** La última se llama como el público le dice a quien rinde; su id no cambia, así los enlaces siguen sirviendo. */
+export const seccionesDe = (v: Vocabulario): Seccion[] => [
   { id: "sistema", texto: "Las tres capas" },
   { id: "motor", texto: "El modelo" },
   { id: "trazabilidad", texto: "La evidencia" },
   { id: "panel", texto: "El panel" },
-  { id: "alumno", texto: "El alumno" },
-] as const;
+  { id: "alumno", texto: v.ElAlumno },
+];

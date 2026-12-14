@@ -351,12 +351,15 @@ export async function cambiarSesiones(page: Page, cambio: (s: SesionFalsa) => ob
 
 /**
  * Deja la sesión del docente guardada y contesta todos los pedidos a la API con los datos falsos. Con `general`, el
- * docente entró por el enlace que abarca todos sus cursos.
+ * docente entró por el enlace que abarca todos sus cursos. `institucion` es la que configuró el campus.
  */
-export async function simularBackend(page: Page, { general = false } = {}): Promise<void> {
+export async function simularBackend(
+  page: Page,
+  { general = false, institucion }: { general?: boolean; institucion?: object } = {}
+): Promise<void> {
   await page.addInitScript((sesion) => {
     window.sessionStorage.setItem("samce_session", JSON.stringify(sesion));
-  }, general ? INGRESO_GENERAL : SESION_DEL_DOCENTE);
+  }, { ...(general ? INGRESO_GENERAL : SESION_DEL_DOCENTE), ...(institucion ? { institution: institucion } : {}) });
 
   await page.route("**/api/**", async (route) => {
     const url = new URL(route.request().url());

@@ -13,11 +13,26 @@
   height: var(--panel-barra);
 }
 
-/* La misma altura de logotipo que usa el pie de la página pública. */
+/* El alto es fijo y el ancho sale de la imagen, con un tope: no se sabe qué forma tiene el logo de cada institución. */
 .barra__institucion {
   flex: none;
   height: 26px;
   width: auto;
+  max-width: 180px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* El nombre, cuando no hay logo. Cede antes que los atajos: entero está en el pie. */
+.barra__institucion-nombre {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--panel-nota);
+  color: var(--tinta-clara-media);
 }
 
 .barra__pantalla:hover {
@@ -150,7 +165,7 @@ html:has(.barra) {
 }
 
 /* Cuando falta lugar: el atajo pierde el rótulo y el nombre del docente se
-   recorta. El logotipo y la salida no se van nunca. */
+   recorta. El logo y la salida no se van nunca. */
 @media (max-width: 900px) {
   .barra__interna {
     gap: var(--e4);
@@ -184,6 +199,12 @@ html:has(.barra) {
 
   .barra__institucion {
     height: 20px;
+    max-width: 110px;
+  }
+
+  /* En un teléfono quedarían dos o tres letras: el nombre está en el pie. */
+  .barra__institucion-nombre {
+    display: none;
   }
 }
 
@@ -203,8 +224,8 @@ html:has(.barra) {
   }
 }
 
-/* Con colores forzados el fondo de la barra pasa al del sistema y el logotipo, que es blanco, desaparecía: se
-   le deja su pizarra detrás. */
+/* Con colores forzados el fondo de la barra pasa al del sistema y un logo claro desaparecía: se le deja su
+   pizarra detrás. */
 @media (forced-colors: active) {
   .barra__institucion {
     forced-color-adjust: none;

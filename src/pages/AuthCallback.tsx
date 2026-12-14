@@ -91,7 +91,7 @@ export function AuthCallback() {
           esto es lo esperable si recargaste la página o volviste atrás.
         </p>
         <p className="traspaso__texto">
-          Volvé al Campus Virtual y entrá de nuevo desde{" "}
+          Volvé al campus y entrá de nuevo desde{" "}
           <strong>Panel de supervisión SAMCE</strong>, dentro del curso.
         </p>
         <a className="traspaso__volver" href="/">

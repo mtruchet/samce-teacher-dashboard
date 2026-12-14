@@ -1,4 +1,5 @@
 import { WaveSine, Brain, Link as Cadena } from "../iconos";
+import type { Vocabulario } from "../pages/vocabularioLanding";
 import "./TresCapas.css";
 
 /**
@@ -8,13 +9,13 @@ import "./TresCapas.css";
  * trazabilidad criptográfica.
  */
 
-const CAPAS = [
+const capas = (v: Vocabulario) => [
   {
     Icono: WaveSine,
     n: "01",
     titulo: "Observa",
     texto:
-      "Registra el ritmo de trabajo durante el examen: cuándo se escribe, cuándo se para y cuándo la ventana deja de estar adelante.",
+      `Registra el ritmo de trabajo durante ${v.elExamen}: cuándo se escribe, cuándo se para y cuándo la ventana deja de estar adelante.`,
   },
   {
     Icono: Brain,
@@ -32,10 +33,10 @@ const CAPAS = [
   },
 ];
 
-export function TresCapas() {
+export function TresCapas({ v }: { v: Vocabulario }) {
   return (
     <ol className="capas">
-      {CAPAS.map(({ Icono, n, titulo, texto }) => (
+      {capas(v).map(({ Icono, n, titulo, texto }) => (
         <li key={n} className="capa">
           <span className="capa__n cifra" aria-hidden="true">{n}</span>
           <Icono size={30} weight="duotone" className="capa__icono" aria-hidden="true" />

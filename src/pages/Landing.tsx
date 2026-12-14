@@ -1,7 +1,10 @@
+import { useSearchParams } from "react-router-dom";
 import { ArrowRight, Materia } from "../iconos";
 import { Cabecera } from "../components/Cabecera";
 import { Pie } from "../components/Pie";
-import { SECCIONES } from "../secciones";
+import { SelectorDePublico } from "../components/SelectorDePublico";
+import { seccionesDe } from "../secciones";
+import { leerPublico, PARAMETRO_DEL_PUBLICO, VOCABULARIO, type Publico } from "./vocabularioLanding";
 import { MuestraAlerta } from "../components/MuestraAlerta";
 import { RitmoExamen } from "../components/RitmoExamen";
 import { TresCapas } from "../components/TresCapas";
@@ -11,23 +14,37 @@ import { EntradaMoodle } from "../components/EntradaMoodle";
 import "./Landing.css";
 
 export function Landing() {
+  const [parametros, setParametros] = useSearchParams();
+  const publico = leerPublico(parametros);
+  const v = VOCABULARIO[publico];
+  const secciones = seccionesDe(v);
+
+  function elegir(nuevo: Publico) {
+    const siguientes = new URLSearchParams(parametros);
+    if (nuevo === "universidades") siguientes.delete(PARAMETRO_DEL_PUBLICO);
+    else siguientes.set(PARAMETRO_DEL_PUBLICO, nuevo);
+    // No es un paso más de Atrás: es la misma página, dicha de otra forma.
+    setParametros(siguientes, { replace: true, preventScrollReset: true });
+  }
+
   return (
     <>
       <a className="salto" href="#inicio">Ir al contenido</a>
-      <Cabecera />
+      <Cabecera secciones={secciones} />
 
       <main id="inicio">
         {/* Portada */}
         <section className="portada">
           <div className="portada__texto">
             <div className="portada__interna">
+              <SelectorDePublico publico={publico} onCambio={elegir} />
               <p className="rotulo">Machine Learning y Blockchain</p>
               <h1 className="portada__titular">
-                Cuida los exámenes
+                Cuida {v.losExamenes}
                 <span className="portada__contra"> sin vigilar a nadie</span>
               </h1>
               <p className="portada__bajada">
-                Un modelo aprende cómo se rinde un examen y te avisa cuando algo se sale de eso.
+                Un modelo aprende cómo se rinde {v.unExamen} y te avisa cuando algo se sale de eso.
                 Sin cámara, sin micrófono y sin leer una sola respuesta.
               </p>
               <a className="boton" href="#acceso">
@@ -51,7 +68,7 @@ export function Landing() {
             <Rubro />
             <p className="frase__pie">
               La comparación es con la supervisión por cámara en general, que es lo que suele
-              entenderse por monitoreo de exámenes. No con ningún producto en particular.
+              entenderse por monitorear {v.unExamen}. No con ningún producto en particular.
             </p>
           </div>
         </section>
@@ -60,7 +77,7 @@ export function Landing() {
         <section className="seccion" id="sistema">
           <div className="marco">
             <h2 className="titulo titulo--centro">Tres capas, un solo trabajo</h2>
-            <TresCapas />
+            <TresCapas v={v} />
           </div>
         </section>
 
@@ -72,7 +89,7 @@ export function Landing() {
               <h2 className="titulo">No cuenta clics. Entiende cómo trabajás.</h2>
               <p className="bajada">
                 Las herramientas de siempre se fijan en cosas sueltas: cambiaste de pestaña, y
-                listo. Acá el modelo mira el examen completo y aprende cómo es el ritmo normal de
+                listo. Acá el modelo mira {v.elExamenCompleto} y aprende cómo es el ritmo normal de
                 una persona resolviendo.
               </p>
               <p className="bajada">
@@ -83,7 +100,7 @@ export function Landing() {
             {/* El gráfico es ilustrativo, igual que la alerta de muestra del
                 panel, y lleva el mismo pie: sin él se lee como un examen real. */}
             <figure className="panel-vista__pieza">
-              <RitmoExamen />
+              <RitmoExamen v={v} />
               <figcaption className="procedencia">Datos de ejemplo</figcaption>
             </figure>
           </div>
@@ -93,7 +110,7 @@ export function Landing() {
         <section className="seccion" id="trazabilidad">
           <div className="marco dupla dupla--invertida">
             <div>
-              <Cadena />
+              <Cadena v={v} />
             </div>
             <div>
               <p className="rotulo">Trazabilidad</p>
@@ -104,9 +121,9 @@ export function Landing() {
                 repartida en muchas copias, que nadie puede reescribir sin que se note.
               </p>
               <p className="bajada">
-                Para un reclamo, para una mesa de examen o para una auditoría alcanza con volver
+                {v.paraQue} alcanza con volver
                 a sacarle el código a la evidencia y ver si da igual. En la cadena no viaja ningún
-                dato del alumno: solamente ese código.
+                dato {v.delAlumno}: solamente ese código.
               </p>
             </div>
           </div>
@@ -124,7 +141,7 @@ export function Landing() {
               </p>
             </div>
             <figure className="panel-vista__pieza">
-              <MuestraAlerta />
+              <MuestraAlerta v={v} />
               <figcaption className="procedencia">Datos de ejemplo</figcaption>
             </figure>
           </div>
@@ -140,7 +157,7 @@ export function Landing() {
           </div>
         </section>
 
-        {/* El alumno */}
+        {/* Quien rinde */}
         <section className="seccion" id="alumno">
           <div className="marco dupla dupla--invertida">
             <figure className="alumno__foto">
@@ -151,13 +168,13 @@ export function Landing() {
             </figure>
             <div>
               <p className="rotulo">Del otro lado</p>
-              <h2 className="titulo">El alumno sabe, y acepta</h2>
+              <h2 className="titulo">{v.ElAlumno} sabe, y acepta</h2>
               <p className="bajada">
                 Antes de la primera pregunta ve qué se registra y qué no. Después, nada lo
                 interrumpe: ni avisos, ni contadores, ni advertencias.
               </p>
               <div className="aviso">
-                <p className="aviso__titulo">Este examen tiene supervisión</p>
+                <p className="aviso__titulo">{v.esteExamen} tiene supervisión</p>
                 <p>
                   Se registra si la ventana pierde el foco, si cambiás de pestaña, si pegás texto
                   y el ritmo de escritura. No se usa cámara ni micrófono, y no se lee lo que
@@ -176,13 +193,13 @@ export function Landing() {
               <p className="rotulo rotulo--claro">Cómo se entra</p>
               <h2 className="acceso__titulo">Con la sesión que ya tenés abierta</h2>
               <p className="acceso__texto">
-                No hay otro usuario ni otra contraseña que recordar. El panel vive adentro del
-                aula virtual.
+                No hay otro usuario ni otra contraseña que recordar. El panel vive adentro{" "}
+                {v.delCampus}.
               </p>
               <ol className="pasos">
                 <li>
                   <span className="pasos__numero cifra">1</span>
-                  <span>Entrá al curso donde vas a tomar el examen.</span>
+                  <span>Entrá al curso donde vas a tomar {v.elExamen}.</span>
                 </li>
                 <li>
                   <span className="pasos__numero cifra">2</span>
@@ -199,23 +216,23 @@ export function Landing() {
               </ol>
 
               <p className="acceso__cierre">
-                El campus confirma quién sos y el panel se abre con tus exámenes. No hay una
+                El campus confirma quién sos y el panel se abre con {v.tusExamenes}. No hay una
                 segunda contraseña.
               </p>
 
               {/* La segunda puerta. Va después de los pasos y no como un cuarto
                   paso, porque no es el paso siguiente sino otro camino: lleva
-                  al mismo panel pero con todas las materias juntas. */}
+                  al mismo panel pero con todos los cursos juntos. */}
               <p className="acceso__otra">
                 <Materia size={17} weight="duotone" aria-hidden="true" />
                 <span>
-                  ¿Varias materias? En el menú del campus está{" "}
+                  {v.variasMaterias} En el menú del campus está{" "}
                   <strong>Panel SAMCE (todos mis cursos)</strong>, que las abre todas juntas sin
                   entrar a ninguna.
                 </span>
               </p>
             </div>
-            <EntradaMoodle />
+            <EntradaMoodle v={v} />
           </div>
         </section>
       </main>
@@ -223,7 +240,7 @@ export function Landing() {
       <Pie>
         <h2 className="pie__titulo">En esta página</h2>
         <ul>
-          {SECCIONES.map(({ id, texto }) => (
+          {secciones.map(({ id, texto }) => (
             <li key={id}>
               <a href={`#${id}`}>{texto}</a>
             </li>

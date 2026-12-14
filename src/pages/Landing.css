@@ -49,7 +49,7 @@
   object-position: 60% center;
 }
 
-/* Un velo del color institucional integra la foto con la paleta. */
+/* Un velo del azul de SAMCE integra la foto con la paleta. */
 .portada__foto::after {
   content: "";
   position: absolute;

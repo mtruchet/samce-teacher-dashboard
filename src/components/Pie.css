@@ -23,6 +23,10 @@
   padding-bottom: var(--e16);
 }
 
+.pie__directorio--sin-institucion {
+  grid-template-columns: 1.3fr 1.2fr 1.3fr;
+}
+
 /* Guías verticales entre columnas: las horizontales están vedadas, estas no.
    Dan armazón y sensación de grilla. */
 .pie__col + .pie__col {
@@ -31,8 +35,12 @@
 }
 
 .pie__logo {
+  display: block;
   height: 30px;
   width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
   margin-bottom: var(--e5);
 }
 
@@ -67,8 +75,8 @@
 }
 
 /* Cada renglón del pie va en un interlineado múltiplo de 5, como el resto del sistema: 25 para los enlaces
-   (16 px) y 20 para los renglones chicos (12 px). Con 1,45 daban 23,2 px, fuera del ritmo, y los enlaces de
-   «La facultad» no caían al paso de los renglones de al lado. */
+   (16 px) y 20 para los renglones chicos (12 px). Con 1,45 daban 23,2 px, fuera del ritmo, y los enlaces
+   no caían al paso de los renglones de al lado. */
 .pie__col li {
   font-size: var(--paso-apoyo);
   line-height: 25px;
@@ -114,16 +122,18 @@
   }
 
   /* En una columna sola el renglón sí puede partirse: a 320 px y con el espaciado de texto del criterio 1.4.12
-     (interlineado 1,5, letras 0,12 em, palabras 0,16 em), «UTN Facultad Regional San Francisco» en un renglón
+     (interlineado 1,5, letras 0,12 em, palabras 0,16 em), un enlace largo en un renglón
      ensanchaba la columna y la página se corría de costado. Sin ese espaciado entra entero igual. */
   .pie__col li:not(.pie__rol) {
     text-wrap: wrap;
   }
 }
 
-/* Los dos renglones de la dirección, pegados como un rótulo a su nombre en «El proyecto». */
-.pie__linea {
-  display: block;
+/* Lo escribe cada institución: una palabra larga (un correo, un dominio) se parte antes que salirse de la columna. */
+.pie__col .pie__rol,
+.pie__col .pie__sitio {
+  overflow-wrap: anywhere;
+  text-wrap: wrap;
 }
 
 /* El cargo va arriba y en chico, y el nombre debajo en su propio renglón: los
@@ -138,7 +148,7 @@
   color: var(--tinta-clara-suave);
 }
 
-/* Con colores forzados el fondo del pie pasa al del sistema y el logotipo, que es blanco, desaparecía: se le
+/* Con colores forzados el fondo del pie pasa al del sistema y un logo claro desaparecía: se le
    deja su pizarra detrás, como al de la barra. */
 @media (forced-colors: active) {
   .pie__logo {
