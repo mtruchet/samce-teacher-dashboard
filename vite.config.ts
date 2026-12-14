@@ -1,10 +1,11 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
+import { politicaEnLaPagina } from "./politica.ts";
 
 // https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [react()],
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), politicaEnLaPagina(loadEnv(mode, process.cwd(), "VITE_"))],
   server: {
     port: 5173,
     // El servidor de desarrollo tiene que fallar si el puerto está tomado, en
@@ -34,4 +35,4 @@ export default defineConfig({
     // llegar tal cual. Los componentes importan su hoja sin `?raw`, y esa sigue vacía.
     css: { include: [/styles\/tokens\.css/, /\.css\?raw$/] },
   },
-});
+}));

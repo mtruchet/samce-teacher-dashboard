@@ -1,3 +1,5 @@
+import { DIRECCIONES_POR_OMISION } from "./direcciones";
+
 /**
  * Las direcciones de los dos sistemas con los que habla el panel.
  *
@@ -16,9 +18,9 @@
  * vueltas buscando un ítem de menú que no existe.
  */
 export const API_CONFIG = {
-  BASE_URL: import.meta.env.VITE_API_URL || "http://localhost:8080",
+  BASE_URL: import.meta.env.VITE_API_URL || DIRECCIONES_POR_OMISION.VITE_API_URL,
   /** El aula virtual, adonde se devuelve a quien llega sin sesión. */
-  MOODLE_URL: import.meta.env.VITE_MOODLE_URL || "https://samce-entorno-moodle-production.up.railway.app",
+  MOODLE_URL: import.meta.env.VITE_MOODLE_URL || DIRECCIONES_POR_OMISION.VITE_MOODLE_URL,
   /**
    * El lanzamiento que abarca todos los cursos del docente.
    *
@@ -33,7 +35,7 @@ export const API_CONFIG = {
    * La API de sello de la Blockchain Federal Argentina, adonde el navegador lleva los pedidos del backend (ver
    * `services/relevo.ts`). Está acá y no la dice el backend: así nadie puede mandar el navegador a otro lado.
    */
-  BFA_TSA_URL: import.meta.env.VITE_BFA_TSA_URL || "https://tsaapi.bfa.ar/api/tsa/",
+  BFA_TSA_URL: import.meta.env.VITE_BFA_TSA_URL || DIRECCIONES_POR_OMISION.VITE_BFA_TSA_URL,
   ENDPOINTS: {
     NETWORK_RELAY: "/network-relay",
     AUTH_MOODLE_VERIFY: "/auth/moodle/verify",

@@ -155,10 +155,18 @@ panel (ver `samce-entorno-moodle` y `samce-moodle-plugin`).
 |---|---|
 | `VITE_API_URL` | dirección de `samce-backend` |
 | `VITE_MOODLE_URL` | dirección del campus, para volver a él y para el enlace del panel general |
+| `VITE_BFA_TSA_URL` | la red de sellado, adonde el navegador lleva los pedidos del backend si este no llega. Solo hace falta para probar con un simulador |
 
-Las dos tienen un valor de respaldo si faltan, para que una variable sin definir
+Todas tienen un valor de respaldo si faltan, para que una variable sin definir
 no deje `undefined` en el medio de una dirección. Igual conviene definirlas: el
 respaldo del backend es el de desarrollo.
+
+**También deciden con quién puede hablar el panel.** La construcción escribe en la
+página una política de seguridad de contenido (`politica.ts`) que solo permite el
+backend, el campus y la red de sellado de esas variables: con una mal puesta, el
+navegador frena los pedidos o el logo, y lo dice en la consola. En el servidor de
+desarrollo no va. Las cabeceras iguales para todas las instalaciones están en
+`vercel.json`.
 
 ### Entrar sin Moodle
 

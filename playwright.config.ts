@@ -32,6 +32,6 @@ export default defineConfig({
     // Siempre uno propio: reusar uno levantado a mano podría servir una construcción contra otra API.
     reuseExistingServer: false,
     timeout: 180_000,
-    env: { VITE_API_URL: "/api", VITE_MOODLE_URL: "http://campus.simulado.invalid" },
+    env: { VITE_API_URL: "/api", VITE_MOODLE_URL: "https://campus.example" },
   },
 });
