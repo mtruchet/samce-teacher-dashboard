@@ -67,7 +67,7 @@ Al pie de cada pantalla figuran el proyecto, una explicación breve de cómo fun
 
 ### Elegir el curso y el examen
 
-Entrando por «Panel SAMCE (todos mis cursos)», la primera pantalla es «Todos mis cursos». Cada curso es una ficha que dice cuántas sesiones tiene en cada estado, por ejemplo «2 rindiendo», «15 entregadas» o «1 sin entregar». Un curso sin actividad dice «sin sesiones todavía». Al elegir un curso aparecen sus exámenes, con el mismo recuento. Entrando desde un curso, el panel empieza directamente en sus exámenes.
+Entrando por «Panel SAMCE (todos mis cursos)», la primera pantalla es «Todos mis cursos». Cada curso es una ficha que dice cuántas sesiones tiene en cada estado, por ejemplo «2 rindiendo», «22 entregadas» o «1 sin entregar». Un curso sin actividad dice «sin sesiones todavía». Al elegir un curso aparecen sus exámenes, con el mismo recuento. Entrando desde un curso, el panel empieza directamente en sus exámenes.
 
 ![Figura 3. Los exámenes de un curso, con el recuento de sesiones de cada uno](capturas/03_examenes_del_curso.png)
 
@@ -95,9 +95,9 @@ Cada tarjeta es también un filtro. Al hacer clic en una, la lista muestra solo 
 - «Buscar alumno», que busca por nombre o apellido mientras se escribe. No hace falta escribir las tildes. Por ejemplo, «nunez» encuentra a «Núñez».
 - «Ordenar por», con «Hora de inicio», el orden de siempre, o «Nivel de riesgo», que agrupa las sesiones por nivel y, dentro de cada nivel, respeta la hora de inicio.
 
-Con un filtro puesto, debajo de los controles aparece cuántas sesiones cumplen el filtro sobre el total del examen, por ejemplo «12 de 45 sesiones», junto al botón «Quitar filtros». Los filtros se conservan mientras se actualiza la pantalla, al abrir una sesión y al volver.
+Con un filtro puesto, debajo de los controles aparece cuántas sesiones cumplen el filtro sobre el total del examen, por ejemplo «24 de 119 sesiones», junto al botón «Quitar filtros». Los filtros se conservan mientras se actualiza la pantalla, al abrir una sesión y al volver.
 
-![Figura 5. La lista filtrada por «Riesgo alto», con «12 de 45 sesiones» y «Quitar filtros»](capturas/05_lista_filtrada.png)
+![Figura 5. La lista filtrada por «Riesgo alto», con «24 de 119 sesiones» y «Quitar filtros»](capturas/05_lista_filtrada.png)
 
 ### Las listas «En curso» y «Finalizadas»
 
@@ -157,18 +157,19 @@ En la lista, el origen va debajo del nivel, por ejemplo «1 alerta: en un moment
 
 Cada alerta viene con una explicación escrita en palabras simples. La primera oración, en negrita, dice el hecho. Las alertas de toda la sesión agregan la lista de lo que más se notó. Un ejemplo de alerta de un momento de la sesión.
 
-> **A las 09:35, en la pregunta 3, pegó de una sola vez un texto largo en una respuesta que todavía estaba vacía, algo poco común en un examen.**
+> **A las 19:51, en la pregunta 5, pegó de una sola vez un texto bastante largo en una respuesta que todavía estaba vacía, algo poco común en un examen.**
 
 Y un ejemplo de alerta de toda la sesión.
 
-> **Este examen se desarrolló de una forma un poco distinta a lo que suele verse en una evaluación.**
+> **Este examen se desarrolló de una forma muy distinta a lo que suele verse en una evaluación.**
 >
 > Lo que más se notó
 >
-> - El texto largo que pegó a las 09:35 en la pregunta 3.
-> - Pasó a otra ventana 11 veces.
->
-> Ninguna de estas cosas es rara por sí sola. Lo poco común es que se den juntas.
+> - La vez que más tiempo estuvo fuera de la ventana del examen fue de 15 segundos.
+> - Buena parte de lo que respondió entró pegado y no escrito.
+> - En general, se tomó más tiempo que la mayoría para responder.
+
+Cuando ninguna de esas señales se aparta por sí sola de lo habitual, la explicación termina con *Ninguna de estas cosas es rara por sí sola. Lo poco común es que se den juntas.*
 
 La hora y la pregunta que dice la explicación son las mismas de la fila del registro de eventos, así se puede ir directo a ese momento (sección 5).
 
@@ -180,7 +181,7 @@ Al hacer clic en «Ver», se abre el detalle de la sesión. El título es el nom
 
 - El estado, «Rindiendo ahora», «Entregó» o «Sin entregar».
 - El número de intento, si hubo más de uno, por ejemplo «Intento 2 de 3».
-- Cuándo empezó, por ejemplo «Empezó el 12/12/2026 a las 13:33», y cuánto duró.
+- Cuándo empezó, por ejemplo «Empezó el 15/12/2026 a las 19:28», y cuánto duró.
 - El botón «Exportar esta sesión» (sección 7).
 
 Si la captura quedó incompleta, un aviso arriba de todo explica qué no quedó registrado y por qué pudo pasar.
@@ -193,7 +194,7 @@ Empieza con una frase que resume el análisis, por ejemplo *Hay 2 alertas para r
 
 Cuando una sesión no se pudo analizar, el panel lo aclara así. *Esto no indica ningún problema en el examen. Abajo está todo lo que se registró.*
 
-**Cómo cambió el riesgo.** Una escalera muestra los niveles que tomó la sesión durante el examen, cada uno con la hora del análisis que registró el cambio. Por ejemplo, «Desde el inicio: sin alertas», luego «Análisis de las 09:36» con «Riesgo medio» y después «Análisis de las 09:41» con «Riesgo alto».
+**Cómo cambió el riesgo.** Una escalera muestra los niveles que tomó la sesión durante el examen, cada uno con la hora del análisis que registró el cambio. Por ejemplo, «Desde el inicio: sin alertas», luego «Análisis de las 19:46» con «Riesgo bajo» y después «Análisis de las 19:52» con «Riesgo alto».
 
 **Historial de alertas.** Cada vez que una alerta apareció o subió de nivel, con su hora, su nivel, su origen y la explicación que tenía en ese momento. Cuando la explicación es la misma que la de la tarjeta de arriba, queda plegada en «Ver la explicación» para no leerla dos veces. En sesiones rendidas antes de que existiera el historial aparece la nota *Esta sesión es anterior al historial: de cada alerta quedó solo su último análisis.*
 
@@ -214,7 +215,7 @@ Mientras el alumno rinde se lee *Las métricas se muestran cuando la sesión ter
 
 ### Registro de eventos
 
-El registro muestra todo lo que se registró durante el intento, una fila por evento. Su título dice cuántos eventos hay y entre qué horas llegaron, por ejemplo «35 eventos, de 20:19 a 20:20».
+El registro muestra todo lo que se registró durante el intento, una fila por evento. Su título dice cuántos eventos hay y entre qué horas llegaron, por ejemplo «339 eventos, de 19:28 a 19:54».
 
 **Momentos para revisar.** Arriba de la tabla, una lista corta reúne los momentos que más conviene mirar, que son de tres tipos.
 
@@ -236,7 +237,7 @@ La tabla muestra de a 50 eventos. Los botones «Mostrar 50 más» y «Mostrar to
 
 «Historial», en la barra superior, reúne las sesiones finalizadas de todos los exámenes de los cursos del docente, de la que terminó último a la más antigua. Si se entró desde un curso, muestra solo las de ese curso. A diferencia de la pantalla de un examen, el historial no se actualiza solo, porque son sesiones terminadas.
 
-![Figura 11. El historial con el rango de fechas, la búsqueda y el filtro por curso](capturas/11_historial.png)
+![Figura 11. El historial con el rango de fechas y la búsqueda](capturas/11_historial.png)
 
 **Los controles.**
 
@@ -244,7 +245,7 @@ La tabla muestra de a 50 eventos. Los botones «Mostrar 50 más» y «Mostrar to
 - «Buscar alumno» busca por nombre o apellido en todos los exámenes a la vez, sin necesidad de tildes.
 - «Curso» aparece cuando el docente tiene más de un curso, con «Todos» o uno en particular.
 
-Debajo de los controles se lee cuántas sesiones se ven sobre el total, por ejemplo «50 de 71 sesiones». Si nada coincide, el panel dice *Ninguna sesión finalizada coincide. Probá con otras fechas o con otra búsqueda.* Si la fecha «Desde» es posterior a «Hasta», también lo avisa.
+Debajo de los controles se lee cuántas sesiones se ven sobre el total, por ejemplo «50 de 146 sesiones». Si nada coincide, el panel dice *Ninguna sesión finalizada coincide. Probá con otras fechas o con otra búsqueda.* Si la fecha «Desde» es posterior a «Hasta», también lo avisa.
 
 **La lista.** El recuadro «Sesiones finalizadas» tiene las columnas «Alumno», «Evaluación», «Análisis», «Empezó», «Terminó» y «Detalle». Debajo del nombre se lee «Entregó» o «Sin entregar», y la evaluación va con el nombre de su curso. Las marcas del análisis y de la captura incompleta son las mismas de la pantalla del examen. El historial muestra de a 50 sesiones, con «Ver más sesiones» para traer más.
 
@@ -262,8 +263,8 @@ Debajo de los controles se lee cuántas sesiones se ven sobre el total, por ejem
 Los resultados se pueden descargar en un archivo desde tres lugares.
 
 - «Exportar esta sesión», en el detalle, descarga una sola sesión.
-- «Exportar 45 sesiones», en la pantalla de un examen, descarga todas las sesiones que cumplen los filtros puestos, también las que no se ven en pantalla.
-- «Exportar 71 sesiones», en el historial, descarga todas las sesiones del rango, la búsqueda y el curso elegidos.
+- «Exportar 119 sesiones», en la pantalla de un examen, descarga todas las sesiones que cumplen los filtros puestos, también las que no se ven en pantalla.
+- «Exportar 146 sesiones», en el historial, descarga todas las sesiones del rango, la búsqueda y el curso elegidos.
 
 El número del botón es la cantidad de sesiones que lleva el archivo. Sin sesiones, el botón no se puede usar. Con más de 1000 sesiones, el archivo lleva las 1000 más recientes y la ventana de exportación lo avisa.
 
@@ -306,7 +307,7 @@ El recuadro «Integridad de los registros» está en el detalle de cada sesión,
 |---|---|
 | «Íntegro» | *Los registros de esta sesión son los mismos que se sellaron.* |
 | «Alterado» | *Los registros guardados cambiaron después de que se sellaron.* o *La referencia guardada del sello no coincide con lo publicado.* En los dos casos el panel agrega *Habla de los datos guardados en el sistema, no de lo que hizo el alumno en el examen.* |
-| «Todavía sin sellar» | La sesión sigue en curso, terminó hace menos de 15 minutos o espera su análisis. No hay nada que verificar todavía. El panel dice desde qué hora se sella, por ejemplo «Se sella desde las 10:15.» |
+| «Todavía sin sellar» | La sesión sigue en curso, terminó hace menos de 15 minutos o espera su análisis. No hay nada que verificar todavía. El panel dice desde qué hora se sella, por ejemplo «Se sella desde las 21:07.» |
 | «Sellado en curso» | *La huella de los registros ya está guardada. Falta que la confirme la Blockchain Federal Argentina.* |
 | «No se pudo consultar la red» | La red no respondió. *Probá más tarde. No quiere decir que los registros hayan cambiado.* El botón pasa a decir «Reintentar». |
 
@@ -326,8 +327,8 @@ En el panel publicado, la huella de una sesión se publica mientras algún docen
 
 Debajo de «Íntegro» o «Alterado» se leen dos fechas.
 
-- «Verificado el 13/12/2026 a las 21:00.», cuándo se hizo la verificación.
-- «Huella sellada el 13/12/2026 a las 20:36 en la Blockchain Federal Argentina.», la fecha del sello según la propia red. Desde esa fecha vale lo que prueba la verificación.
+- «Verificado el 15/12/2026 a las 20:45.», cuándo se hizo la verificación.
+- «Huella sellada el 15/12/2026 a las 20:10 en la Blockchain Federal Argentina.», la fecha del sello según la propia red. Desde esa fecha vale lo que prueba la verificación.
 
 A veces aparece además alguna de estas líneas. Ninguna cambia el resultado. Solo precisan qué cubre el sello.
 

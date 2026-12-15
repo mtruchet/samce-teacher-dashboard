@@ -37,3 +37,21 @@ Las 17 capturas que pide `../manual-docente.md`, en el orden en que aparecen. Ca
 - La 14 necesita una sesión sellada que nadie haya verificado. Conviene sacarla antes que la 15, sobre la misma sesión.
 
 **Si una cifra o un texto real no coincide con el ejemplo del manual** (la 4, la 5 o los ejemplos de horas), se ajusta el texto del manual a la captura, no al revés.
+
+## Cómo se tomaron (15/12/2026)
+
+En la réplica local, con el panel de `main` (`6b7f4a5`), Chromium de Playwright en español de Argentina a 1366 × 900 y la institución de TT_S6_01 cargada en el complemento (nombre, sitio, contacto y el logo `utn-frsf-blanco.png`). Al terminar, la institución volvió a quedar sin configurar. Cada recorte es la parte de la página que pide la ficha, con unos 20 px alrededor.
+
+| # | Qué se usó | Diferencia con la ficha |
+|:-:|---|---|
+| 1 | Curso «Sistemas de Información II» del campus local, menú «Más» abierto | Ninguna |
+| 2 | «Todos mis cursos» | Ninguna |
+| 3 | Los tres exámenes del curso | Aparece también «Segundo Parcial» (4 entregadas) |
+| 4, 5 y 12 | «Segundo Parcial (réplica del campus)», 119 sesiones | La ficha pedía «Primer Parcial», que no tiene ninguna sesión con «Riesgo alto» (0 alto, 0 medio, 3 bajo). Se usó la réplica en las tres para que las cifras coincidan entre sí: «24 de 119 sesiones» y «Exportar 119 sesiones» |
+| 6 | La réplica con Tomás Molina rindiendo (intento 17, rendidor local) y las primeras 16 finalizadas | Llega hasta la fila con «Captura incompleta» (Tomás Molina, intento 15). La réplica no tiene ninguna sesión «sin entregar» |
+| 7 a 10 | Martín Ríos, intento 24 de 25, del 15/12/2026 a las 19:28 (sesión 989) | Ninguna. «Momentos para revisar» tiene cuatro momentos |
+| 11 | Historial sin tocar los controles (16/09/2026 a 15/12/2026) | El docente tiene un solo curso, así que no aparece el control «Curso». No hay ninguna sesión sin nombre en la base local, así que tampoco hay una fila «Alumno 7001» |
+| 13 | El CSV de la captura 12 abierto en Excel, con Windows en la configuración de Argentina solo mientras corría Excel | Con Excel, no con LibreOffice. No hay filas «Sin nombre registrado» |
+| 14 y 15 | La misma sesión de 7 a 10, sellada y sin verificar antes | Ninguna |
+| 16 | La que ya estaba (TT_S6_01, bloque 2) | No se volvió a tomar. Es la única sin la institución configurada: la barra dice «SAMCE» sin logo |
+| 17 | Valentina Castro, intento 22, entregada a las 20:52 (sesión 1007, rendidor local) | Ninguna |
