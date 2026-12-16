@@ -464,4 +464,4 @@ contorno del foco. La octava la cuidan las pruebas del detalle y de la lista.
    M sesiones».
 
 La lista de control de accesibilidad (R1 a R15) está en
-[`sistema-visual.md`](sistema-visual.md#lista-de-control-de-accesibilidad).
+[`visual-system.md`](visual-system.md#lista-de-control-de-accesibilidad).

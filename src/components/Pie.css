@@ -9,7 +9,7 @@
    Las mayúsculas del pie (los títulos de columna y los rótulos) son una excepción a la regla del panel, que las
    deja solo para los encabezados de la tabla: el pie es de la landing y el panel lo comparte entero, con sus
    rótulos de directorio. Una variante propia del panel lo partiría en dos, y cuando estuvo escrito dos veces ya
-   se había despegado (Pie.tsx). Está anotada en docs/sistema-visual.md. */
+   se había despegado (Pie.tsx). Está anotada en docs/visual-system.md. */
 .pie {
   background: var(--sup-5);
   color: var(--tinta-clara);

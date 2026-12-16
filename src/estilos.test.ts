@@ -80,13 +80,13 @@ describe("las hojas de estilo", () => {
   });
 
   it("dos pesos en el panel: ninguna hoja del panel usa 700", () => {
-    // 400 y 600; el 500 queda para la barra y el botón secundario (docs/sistema-visual.md, «Escala»).
+    // 400 y 600; el 500 queda para la barra y el botón secundario (docs/visual-system.md, «Escala»).
     const delPanel = (l: string) => !l.startsWith("./pages/Landing.css");
     expect(buscar(/font-weight\s*:\s*(700|bold)\b/).filter(delPanel)).toEqual([]);
   });
 
   it("el 500 queda para la barra, el botón secundario y las piezas de la portada que ya lo usan (FE1-3)", () => {
-    // Dos pesos en el panel, 400 y 600 (docs/sistema-visual.md, «Escala»). El aviso del pulso usaba 500 y se
+    // Dos pesos en el panel, 400 y 600 (docs/visual-system.md, «Escala»). El aviso del pulso usaba 500 y se
     // leía como un tercer peso al lado de los textos del panel.
     const HOJAS_CON_500 = [
       "./components/BarraPanel.css",
@@ -154,7 +154,7 @@ describe("las hojas de estilo", () => {
   });
 
   it("el panel mide como máximo 1080 px: ese tope es lo que deja el texto en un largo legible", () => {
-    // Si se ensancha el panel, el texto vuelve a necesitar una medida propia (docs/sistema-visual.md).
+    // Si se ensancha el panel, el texto vuelve a necesitar una medida propia (docs/visual-system.md).
     expect(HOJAS["./styles/tokens.css"]).toMatch(/--ancho-panel:\s*1080px/);
   });
 

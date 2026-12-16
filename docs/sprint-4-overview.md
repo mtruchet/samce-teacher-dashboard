@@ -6,7 +6,7 @@ El panel muestra todas las sesiones de una evaluación con lo que el análisis e
 - **Resumen de la evaluación:** siete tarjetas, los tres niveles y los cuatro estados del análisis, cada una con su filtro.
 - **Filtros, búsqueda y orden:** por nivel y por estado, por nombre del alumno y por hora de inicio o nivel, guardados en la dirección, con «N de M sesiones» y «Quitar filtros».
 - **Detalle de la sesión:** cómo cambió el riesgo, el historial de alertas, las seis métricas del cierre en palabras y los momentos para revisar, cada uno con su fila en el registro.
-- **Una sola estética:** la misma escala de letra, espacios, foco y tonos de nivel en la lista, el resumen y el detalle (`docs/sistema-visual.md`), sin saltos al filtrar y con el detalle en orden de lectura.
+- **Una sola estética:** la misma escala de letra, espacios, foco y tonos de nivel en la lista, el resumen y el detalle (`docs/visual-system.md`), sin saltos al filtrar y con el detalle en orden de lectura.
 - **Accesibilidad:** la marca no depende solo del color, foco visible y nunca tapado, controles de 44 px con el dedo, colores forzados sin saltos y contraste AA.
 - **Pruebas:** 41 archivos de pruebas de componentes, la prueba del contrato con las respuestas que genera el backend y las pruebas de navegador de Playwright en la CI, con Node 22.
 
