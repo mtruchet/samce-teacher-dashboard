@@ -36,7 +36,7 @@ Para entrar desde un curso.
 2. En la barra del curso, abra «Más».
 3. Elija «Panel de supervisión SAMCE».
 
-![Figura 1. El acceso al panel desde el menú «Más» del curso](capturas/01_acceso_desde_el_curso.png)
+![Figura 1. El acceso al panel desde el menú «Más» del curso](screenshots/01-access-from-the-course.png)
 
 Para ver todos los cursos juntos, el menú del campus tiene la opción «Panel SAMCE (todos mis cursos)». Abre el panel con todos los cursos en los que el docente tiene acceso, sin entrar a ninguno.
 
@@ -61,7 +61,7 @@ La barra superior está en todas las pantallas del panel.
 
 Al pie de cada pantalla figuran el proyecto, una explicación breve de cómo funciona y los datos de la institución que configuró el campus, con su sitio y su contacto.
 
-![Figura 2. La barra superior con la institución, «Todos mis cursos», «Historial» y «Salir»](capturas/02_barra_superior.png)
+![Figura 2. La barra superior con la institución, «Todos mis cursos», «Historial» y «Salir»](screenshots/02-top-bar.png)
 
 ## 3. Seguir un examen en curso
 
@@ -69,7 +69,7 @@ Al pie de cada pantalla figuran el proyecto, una explicación breve de cómo fun
 
 Entrando por «Panel SAMCE (todos mis cursos)», la primera pantalla es «Todos mis cursos». Cada curso es una ficha que dice cuántas sesiones tiene en cada estado, por ejemplo «2 rindiendo», «22 entregadas» o «1 sin entregar». Un curso sin actividad dice «sin sesiones todavía». Al elegir un curso aparecen sus exámenes, con el mismo recuento. Entrando desde un curso, el panel empieza directamente en sus exámenes.
 
-![Figura 3. Los exámenes de un curso, con el recuento de sesiones de cada uno](capturas/03_examenes_del_curso.png)
+![Figura 3. Los exámenes de un curso, con el recuento de sesiones de cada uno](screenshots/03-course-exams.png)
 
 Si todavía nadie rindió, el panel muestra *Escuchando el aula virtual*. No hace falta preparar nada. En cuanto un alumno inicia el intento, su sesión aparece sola.
 
@@ -79,7 +79,7 @@ Encima del título, una línea de enlaces muestra el camino recorrido, por ejemp
 
 La pantalla de un examen se actualiza sola cada 5 segundos. Arriba a la derecha, el aviso *En vivo, se actualiza en 3 s* cuenta los segundos hasta la próxima actualización. Si la conexión falla, dice *No se pudo actualizar esta pantalla. Reintentando.* y lo que se ve es lo último que llegó.
 
-![Figura 4. El resumen de la evaluación, los filtros y el botón de exportar](capturas/04_resumen_y_filtros.png)
+![Figura 4. El resumen de la evaluación, los filtros y el botón de exportar](screenshots/04-summary-and-filters.png)
 
 **El resumen de la evaluación.** El recuadro «Resumen de la evaluación» cuenta todas las sesiones del examen.
 
@@ -97,7 +97,7 @@ Cada tarjeta es también un filtro. Al hacer clic en una, la lista muestra solo 
 
 Con un filtro puesto, debajo de los controles aparece cuántas sesiones cumplen el filtro sobre el total del examen, por ejemplo «24 de 119 sesiones», junto al botón «Quitar filtros». Los filtros se conservan mientras se actualiza la pantalla, al abrir una sesión y al volver.
 
-![Figura 5. La lista filtrada por «Riesgo alto», con «24 de 119 sesiones» y «Quitar filtros»](capturas/05_lista_filtrada.png)
+![Figura 5. La lista filtrada por «Riesgo alto», con «24 de 119 sesiones» y «Quitar filtros»](screenshots/05-filtered-list.png)
 
 ### Las listas «En curso» y «Finalizadas»
 
@@ -115,7 +115,7 @@ Debajo del nombre pueden aparecer tres marcas.
 - «sin entregar» cuando el intento venció o se dejó sin entregar. Esa fila no lleva duración.
 - «Captura incompleta» cuando una parte de la sesión no quedó registrada.
 
-![Figura 6. Las listas «En curso» y «Finalizadas», con las marcas de captura incompleta y de intento](capturas/06_listas_en_curso_y_finalizadas.png)
+![Figura 6. Las listas «En curso» y «Finalizadas», con las marcas de captura incompleta y de intento](screenshots/06-in-progress-and-finished-lists.png)
 
 **La marca de captura incompleta** avisa que el registro de esa sesión tiene un hueco, por ejemplo porque no se recibieron eventos durante unos minutos o porque una página del examen se abrió sin que el registro arrancara. No es una acusación. Puede deberse a una falla técnica, a una extensión del navegador o a la configuración del equipo. El detalle de la sesión explica qué pasó en cada caso.
 
@@ -173,7 +173,7 @@ Cuando ninguna de esas señales se aparta por sí sola de lo habitual, la explic
 
 La hora y la pregunta que dice la explicación son las mismas de la fila del registro de eventos, así se puede ir directo a ese momento (sección 5).
 
-![Figura 7. Una sesión con dos alertas, una de toda la sesión y otra de un momento](capturas/07_detalle_con_dos_alertas.png)
+![Figura 7. Una sesión con dos alertas, una de toda la sesión y otra de un momento](screenshots/07-detail-with-two-alerts.png)
 
 ## 5. Revisar una sesión
 
@@ -198,7 +198,7 @@ Cuando una sesión no se pudo analizar, el panel lo aclara así. *Esto no indica
 
 **Historial de alertas.** Cada vez que una alerta apareció o subió de nivel, con su hora, su nivel, su origen y la explicación que tenía en ese momento. Cuando la explicación es la misma que la de la tarjeta de arriba, queda plegada en «Ver la explicación» para no leerla dos veces. En sesiones rendidas antes de que existiera el historial aparece la nota *Esta sesión es anterior al historial: de cada alerta quedó solo su último análisis.*
 
-![Figura 8. «Cómo cambió el riesgo» y el «Historial de alertas»](capturas/08_evolucion_e_historial.png)
+![Figura 8. «Cómo cambió el riesgo» y el «Historial de alertas»](screenshots/08-risk-evolution-and-alert-history.png)
 
 **Métricas de la sesión.** Con la sesión finalizada y analizada, seis datos del propio alumno, sin comparación con otros alumnos.
 
@@ -211,7 +211,7 @@ Cuando una sesión no se pudo analizar, el panel lo aclara así. *Esto no indica
 
 Mientras el alumno rinde se lee *Las métricas se muestran cuando la sesión termina.*
 
-![Figura 9. Las métricas de una sesión finalizada](capturas/09_metricas.png)
+![Figura 9. Las métricas de una sesión finalizada](screenshots/09-metrics.png)
 
 ### Registro de eventos
 
@@ -231,13 +231,13 @@ Algunos eventos habituales son «Abrió el examen», «Aceptó el aviso de monit
 
 La tabla muestra de a 50 eventos. Los botones «Mostrar 50 más» y «Mostrar todos» traen el resto.
 
-![Figura 10. «Momentos para revisar» y el registro de eventos](capturas/10_momentos_y_registro.png)
+![Figura 10. «Momentos para revisar» y el registro de eventos](screenshots/10-moments-and-event-log.png)
 
 ## 6. Consultar exámenes anteriores
 
 «Historial», en la barra superior, reúne las sesiones finalizadas de todos los exámenes de los cursos del docente, de la que terminó último a la más antigua. Si se entró desde un curso, muestra solo las de ese curso. A diferencia de la pantalla de un examen, el historial no se actualiza solo, porque son sesiones terminadas.
 
-![Figura 11. El historial con el rango de fechas y la búsqueda](capturas/11_historial.png)
+![Figura 11. El historial con el rango de fechas y la búsqueda](screenshots/11-history.png)
 
 **Los controles.**
 
@@ -275,13 +275,13 @@ Al hacer clic, una ventana pregunta *¿En qué formato?* y ofrece dos opciones.
 
 «Descargar» prepara el archivo y lo guarda en la carpeta de descargas del navegador. Mientras tanto se lee *Preparando el archivo…*. Si algo falla aparece *No se pudo preparar el archivo.* y el botón pasa a decir «Reintentar». «Cancelar» cierra la ventana sin descargar nada.
 
-![Figura 12. La ventana de exportación con las dos opciones de formato](capturas/12_ventana_de_exportacion.png)
+![Figura 12. La ventana de exportación con las dos opciones de formato](screenshots/12-export-dialog.png)
 
 **Qué lleva el archivo.** Una fila por sesión con el curso, la evaluación, el alumno, el intento, el estado, el inicio, el fin, la duración, si la captura estuvo completa, el nivel de riesgo, la cantidad de alertas, el nivel y la explicación de cada alerta, y el estado del análisis. Son las mismas palabras que usa el panel, salvo la duración, que el archivo escribe completa. Donde la lista dice «47 min», el archivo dice «47 minutos y 5 segundos», y donde dice «1 h 12 min», dice «una hora y 12 minutos». El nombre del archivo empieza con «samce» y lleva el examen y la fecha.
 
 El archivo CSV se abre en un programa de planillas, como Excel, y cada dato queda en su columna.
 
-![Figura 13. Un archivo CSV abierto en una planilla](capturas/13_csv_en_una_planilla.png)
+![Figura 13. Un archivo CSV abierto en una planilla](screenshots/13-csv-in-a-spreadsheet.png)
 
 **El nombre de cada alumno.** En el archivo, cada alumno figura con su nombre y apellido, tal como figura en el campus. Si el campus no tiene su nombre, figura como «Sin nombre registrado». El archivo nunca lleva el número que identifica al alumno en el campus, aunque el panel lo muestre en pantalla como «Alumno 7001».
 
@@ -301,7 +301,7 @@ El recuadro «Integridad de los registros» está en el detalle de cada sesión,
 
 En el panel publicado, cada docente ve solo las verificaciones que hizo él. Al volver a abrir el detalle, el recuadro muestra la última que hizo desde ese mismo navegador, con la línea «Lo verificaste vos el 15/12/2026 a las 20:45, desde este navegador.». Otro docente, o el mismo desde otro navegador, ve la sesión como «Registros sellados» hasta que la verifica él.
 
-![Figura 14. Una sesión sellada antes de verificarla, con el botón «Verificar»](capturas/14_registros_sellados.png)
+![Figura 14. Una sesión sellada antes de verificarla, con el botón «Verificar»](screenshots/14-sealed-records.png)
 
 ### Qué significa cada resultado
 
@@ -315,15 +315,15 @@ En el panel publicado, cada docente ve solo las verificaciones que hizo él. Al 
 
 «Alterado» no dice nada del alumno. Indica que los datos guardados en el sistema ya no son los que se sellaron. Si aparece, conviene consultarlo con quien administra SAMCE en la institución.
 
-![Figura 15. El resultado «Íntegro», con la fecha de la verificación y la del sello](capturas/15_resultado_integro.png)
+![Figura 15. El resultado «Íntegro», con la fecha de la verificación y la del sello](screenshots/15-intact-result.png)
 
-![Figura 16. El resultado «Alterado»](capturas/16_resultado_alterado.png)
+![Figura 16. El resultado «Alterado»](screenshots/16-altered-result.png)
 
 El recuadro se actualiza solo cada minuto mientras la sesión no está sellada, así que si se deja abierto se la ve pasar a «Registros sellados».
 
 En el panel publicado, la huella de una sesión se publica mientras algún docente tiene el panel abierto. Hasta entonces, una sesión recién finalizada figura «Todavía sin sellar» o «Sellado en curso».
 
-![Figura 17. Una sesión recién finalizada, «Todavía sin sellar»](capturas/17_todavia_sin_sellar.png)
+![Figura 17. Una sesión recién finalizada, «Todavía sin sellar»](screenshots/17-not-sealed-yet.png)
 
 ### Las líneas que acompañan el resultado
 
