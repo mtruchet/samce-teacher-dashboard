@@ -299,6 +299,8 @@ Verificar consiste en volver a calcular la huella con los registros que hay hoy 
 
 El recuadro «Integridad de los registros» está en el detalle de cada sesión, entre el análisis y el registro de eventos. Cuando la sesión ya está sellada y nadie la verificó todavía, muestra «Registros sellados» y el botón «Verificar». Al hacer clic, el botón dice «Verificando…» durante unos segundos y después aparece el resultado. Si la sesión ya se verificó antes, el recuadro muestra el último resultado, y «Verificar» lo vuelve a pedir.
 
+En el panel publicado, cada docente ve solo las verificaciones que hizo él. Al volver a abrir el detalle, el recuadro muestra la última que hizo desde ese mismo navegador, con la línea «Lo verificaste vos el 15/12/2026 a las 20:45, desde este navegador.». Otro docente, o el mismo desde otro navegador, ve la sesión como «Registros sellados» hasta que la verifica él.
+
 ![Figura 14. Una sesión sellada antes de verificarla, con el botón «Verificar»](capturas/14_registros_sellados.png)
 
 ### Qué significa cada resultado
@@ -327,7 +329,7 @@ En el panel publicado, la huella de una sesión se publica mientras algún docen
 
 Debajo de «Íntegro» o «Alterado» se leen dos fechas.
 
-- «Verificado el 15/12/2026 a las 20:45.», cuándo se hizo la verificación.
+- «Verificado el 15/12/2026 a las 20:45.», cuándo se hizo la verificación. En el panel publicado dice «Lo verificaste vos el 15/12/2026 a las 20:45, desde este navegador.».
 - «Huella sellada el 15/12/2026 a las 20:10 en la Blockchain Federal Argentina.», la fecha del sello según la propia red. Desde esa fecha vale lo que prueba la verificación.
 
 A veces aparece además alguna de estas líneas. Ninguna cambia el resultado. Solo precisan qué cubre el sello.
@@ -344,4 +346,4 @@ Debajo del resultado, el recuadro repite qué prueba el sello y ofrece tres cosa
 - «Comprobarlo en bfa.ar» abre en otra pestaña la página pública de sello de la Blockchain Federal Argentina (bfa.ar/sello). Esa página pide el comprobante y el documento de la sesión, que entrega quien hace la auditoría con su propia herramienta. Por eso el docente no puede comprobarlo ahí solo con la huella. El panel lo aclara con *Esa página pide el comprobante y el documento sellado de la sesión, que lo entrega quien hace la auditoría.*
 - «Ver la huella» despliega el código de la huella, por si alguien lo pide.
 
-Si la verificación no se pudo pedir, por ejemplo por un corte de conexión, el panel dice *No se pudo pedir la verificación. Probá de nuevo.* Eso no es un resultado sobre los registros.
+Si la verificación no se pudo pedir, por ejemplo por un corte de conexión, el panel dice *No se pudo pedir la verificación. Probá de nuevo.* Si se pidieron muchas verificaciones o exportaciones seguidas, dice *Hiciste muchos pedidos seguidos. Esperá unos segundos y probá de nuevo.*, a veces con la cantidad de segundos. Ninguno de los dos es un resultado sobre los registros.
