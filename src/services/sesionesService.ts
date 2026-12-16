@@ -1,5 +1,6 @@
 import { API_CONFIG } from "../config/api.config";
 import { getStoredSession } from "./authService";
+import { despertarRelevo } from "./relevo";
 import {
   NIVELES_DE_RIESGO, type AnalisisDelFiltro, type EstadoDeCaptura, type EstadoDelFiltro, type NivelDeRiesgo,
 } from "../niveles";
@@ -548,8 +549,12 @@ export function traerVerificacion(examenId: number, sesionId: number, senal?: Ab
   return pedir<Verificacion>(rutaDeVerificacion(examenId, sesionId), senal);
 }
 
-/** Verifica ahora, contra la red. Puede tardar unos diez segundos. */
+/**
+ * Verifica ahora, contra la red. Puede tardar unos diez segundos. Con el relevo, el pedido a la red lo lleva el
+ * navegador de este docente: si estaba descansando, se lo despierta.
+ */
 export function verificar(examenId: number, sesionId: number, senal?: AbortSignal): Promise<Verificacion> {
+  despertarRelevo();
   return pedir<Verificacion>(rutaDeVerificacion(examenId, sesionId), senal, "POST");
 }
 

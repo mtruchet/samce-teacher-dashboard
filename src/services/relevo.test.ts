@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ingresar } from "../test/panel";
-import { DESCANSO_MS, relevar } from "./relevo";
+import { DESCANSO_MS, despertarRelevo, relevar } from "./relevo";
+import { verificar } from "./sesionesService";
 
 const BFA = "https://tsaapi.bfa.ar/api/tsa/";
 type Opciones = RequestInit & { headers: Record<string, string> };
@@ -44,7 +45,7 @@ describe("el relevo de la red de sellado", () => {
     await andar();
     const [[url, opciones]] = s.aLaRed();
     expect(url).toBe(`${BFA}stamp/`);
-    expect(opciones).toMatchObject({ method: "POST", body: "file_hash=00", credentials: "omit", referrerPolicy: "no-referrer" });
+    expect(opciones).toMatchObject({ method: "POST", body: "file_hash=00", credentials: "omit", referrerPolicy: "no-referrer", redirect: "manual" });
     // A la red no va el ingreso del docente.
     expect(opciones.headers).toEqual({ "Content-Type": "application/x-www-form-urlencoded" });
     const [[vuelta, respuesta]] = s.respuestas();
@@ -54,10 +55,36 @@ describe("el relevo de la red de sellado", () => {
     expect(s.preguntas()).toBe(3);
   });
 
-  it.each([404, 401])("con %s deja de preguntar", async (status) => {
-    const s = simular([{ status }]);
+  it("una redirección de la red no se sigue ni se entrega como si fuera la respuesta", async () => {
+    // Lo que da fetch con redirect: "manual". El estado y el cuerpo son de otro servidor: no se mandan al backend.
+    const redireccion = { type: "opaqueredirect", status: 302, text: async () => "<html>otro servidor</html>" } as unknown as Response;
+    const s = simular([{ status: 200, pedido: PEDIDO }], async () => redireccion);
+    void relevar(corte.signal);
+    await andar();
+    expect(s.aLaRed()[0][1]).toMatchObject({ redirect: "manual" });
+    const [[, respuesta]] = s.respuestas();
+    expect(JSON.parse(respuesta.body as string)).toEqual({ status: 0, body: "" });
+  });
+
+  it.each([
+    ["401", { status: 401 }],
+    ["el 404 del backend", { status: 404, pedido: { error: "the backend does not need a relay" } }],
+  ])("con %s deja de preguntar", async (_, respuesta) => {
+    const s = simular([respuesta]);
     await relevar(corte.signal);
     expect(s.preguntas()).toBe(1);
+  });
+
+  it.each([
+    ["sin cuerpo", { status: 404 }],
+    ["con otro mensaje", { status: 404, pedido: { error: "not found" } }],
+  ])("un 404 que no es del backend (%s) se reintenta", async (_, respuesta) => {
+    const s = simular([respuesta, { status: 204 }]);
+    void relevar(corte.signal);
+    await andar();
+    expect(s.preguntas()).toBe(1);
+    await andar(5_000);
+    expect(s.preguntas()).toBe(3);
   });
 
   it("sin ingreso no pregunta nada", async () => {
@@ -104,6 +131,29 @@ describe("el relevo de la red de sellado", () => {
     expect(fallando.preguntas()).toBe(antes);
     await andar(1);
     expect(fallando.preguntas()).toBeGreaterThan(antes);
+  });
+
+  it("si el docente pide una verificación, deja de descansar", async () => {
+    const pedido = { status: 200, pedido: PEDIDO };
+    const s = simular(Array(8).fill(pedido), () => Promise.reject(new TypeError("Failed to fetch")));
+    void relevar(corte.signal);
+    await andar();
+    const antes = s.preguntas();
+    await andar(60_000);
+    expect(s.preguntas()).toBe(antes);
+    // La verificación queda en la cola del backend para este navegador: tiene que volver a preguntar ya.
+    void verificar(3, 7).catch(() => undefined);
+    await andar();
+    expect(s.preguntas()).toBeGreaterThan(antes);
+  });
+
+  it("despertar sin descanso no cambia nada", async () => {
+    const s = simular([{ status: 204 }]);
+    void relevar(corte.signal);
+    await andar();
+    despertarRelevo();
+    await andar();
+    expect(s.preguntas()).toBe(2);
   });
 
   it("al cerrar el panel corta todo", async () => {
