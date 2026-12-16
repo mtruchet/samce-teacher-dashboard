@@ -12,8 +12,11 @@ export interface EstadoDeIntegridad {
   /** Si la primera consulta ya contestó, bien o mal. */
   resuelta: boolean;
   verificando: boolean;
-  /** El último pedido de verificar no llegó al servidor. Que la red no conteste es un resultado, no esto. */
-  fallo: boolean;
+  /**
+   * Por qué el último pedido de verificar no tuvo respuesta del servidor, o null. Que la red no conteste es un
+   * resultado, no esto. Un DemasiadosPedidos dice que hay que esperar antes de volver a pedir.
+   */
+  fallo: Error | null;
   verificar: () => void;
 }
 
@@ -27,7 +30,7 @@ export function useIntegridad(sesion: SesionNumerada, onVencida: () => void): Es
   const [verificacion, setVerificacion] = useState<Verificacion | null>(null);
   const [resuelta, setResuelta] = useState(false);
   const [verificando, setVerificando] = useState(false);
-  const [fallo, setFallo] = useState(false);
+  const [fallo, setFallo] = useState<Error | null>(null);
   const alVencer = useRef(onVencida);
   useEffect(() => {
     alVencer.current = onVencida;
@@ -68,12 +71,12 @@ export function useIntegridad(sesion: SesionNumerada, onVencida: () => void): Es
     const corte = new AbortController();
     enVuelo.current = corte;
     setVerificando(true);
-    setFallo(false);
+    setFallo(null);
     pedirVerificacion(examenId, id, corte.signal)
       .then(setVerificacion, (error: unknown) => {
         if (corte.signal.aborted) return;
         if (error instanceof SesionVencida) alVencer.current();
-        else setFallo(true);
+        else setFallo(error instanceof Error ? error : new Error(String(error)));
       })
       .finally(() => {
         enVuelo.current = null;

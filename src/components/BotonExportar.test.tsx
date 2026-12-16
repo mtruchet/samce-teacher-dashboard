@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as descarga from "../descarga";
-import { SesionVencida, type Descarga, type Formato } from "../services/sesionesService";
+import { DemasiadosPedidos, SesionVencida, type Descarga, type Formato } from "../services/sesionesService";
 import { expectLenguajeLlano } from "../test/lenguaje";
 import { BotonExportar } from "./BotonExportar";
 import { TEXTO_FALLO, TEXTO_PREPARANDO } from "./textosDeExportar";
@@ -107,6 +107,19 @@ describe("El botón y el diálogo de exportar (HU08)", () => {
     await contestar();
     expect(pedir).toHaveBeenCalledTimes(2);
     expect(descarga.descargar).toHaveBeenCalledTimes(1);
+  });
+
+  it("si se pasó del límite de pedidos dice que hay que esperar, y después vuelve al aviso de siempre", async () => {
+    const { pedir, fallar } = pedidoAMano();
+    montar({ pedir });
+    abrir();
+    apretar("Descargar");
+    await fallar(new DemasiadosPedidos(null));
+    expect(within(dialogo()).getByRole("alert")).toHaveTextContent("Hiciste muchos pedidos seguidos. Esperá unos segundos y probá de nuevo.");
+    expectLenguajeLlano(dialogo());
+    apretar("Reintentar");
+    await fallar(new Error("500"));
+    expect(within(dialogo()).getByRole("alert")).toHaveTextContent(TEXTO_FALLO);
   });
 
   it("cancelar corta el pedido y no descarga nada aunque llegue", async () => {

@@ -2,7 +2,9 @@ import { useEffect, useRef } from "react";
 import { descargar } from "../descarga";
 import { ArrowSquareOut } from "../iconos";
 import { ALCANCE, detallesDeIntegridad, leerIntegridad } from "../integridad";
+import { DemasiadosPedidos } from "../services/sesionesService";
 import { AnuncioVivo } from "./AnuncioVivo";
+import { textoDeEspera } from "./textoDeEspera";
 import { useAnuncio } from "./useAnuncio";
 import type { EstadoDeIntegridad } from "./useIntegridad";
 import "./AnalisisSesion.css";
@@ -23,7 +25,8 @@ export function IntegridadRegistros({ sesionId, estado }: { sesionId: number; es
 
   // Se anuncia el resultado de haber apretado el botón, no el que ya estaba al entrar.
   const esperaba = useRef(false);
-  const texto = fallo ? FALLO : lectura ? [`${lectura.frase}.`, ...lectura.bajadas].join(" ") : "";
+  const textoDelFallo = fallo instanceof DemasiadosPedidos ? textoDeEspera(fallo) : fallo ? FALLO : "";
+  const texto = textoDelFallo || (lectura ? [`${lectura.frase}.`, ...lectura.bajadas].join(" ") : "");
   useEffect(() => {
     if (verificando) {
       esperaba.current = true;
@@ -64,7 +67,7 @@ export function IntegridadRegistros({ sesionId, estado }: { sesionId: number; es
               </button>
             ) : null}
           </div>
-          {fallo ? <p className="analisis__aviso">{FALLO}</p> : null}
+          {textoDelFallo ? <p className="analisis__aviso">{textoDelFallo}</p> : null}
           {lectura.sePuedeVerificar ? (
             <div className="integridad__comprobar">
               <p className="integridad__alcance">{ALCANCE}</p>

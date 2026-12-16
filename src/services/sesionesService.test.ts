@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // La dirección sale de la configuración, no escrita a mano: el .env.local de cada máquina la cambia.
 import { API_CONFIG } from "../config/api.config";
 import {
-  EVENTOS_POR_PAGINA, SESIONES_TOPE, SesionVencida, exportarHistorial, exportarLista, exportarSesion, nombreDeAlumno, traerAnalisis, traerEventos, traerSesiones,
+  DemasiadosPedidos, EVENTOS_POR_PAGINA, SESIONES_TOPE, SesionVencida, exportarHistorial, exportarLista, exportarSesion, nombreDeAlumno, traerAnalisis, traerEventos, traerSesiones, verificar,
 } from "./sesionesService";
 
 function guardarSesion() {
@@ -265,5 +265,24 @@ describe("la exportación (HU08)", () => {
     await expect(exportarLista(3, {}, "csv")).rejects.toBeInstanceOf(SesionVencida);
     vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 500 })));
     await expect(exportarLista(3, {}, "csv")).rejects.not.toBeInstanceOf(SesionVencida);
+    await expect(exportarLista(3, {}, "csv")).rejects.not.toBeInstanceOf(DemasiadosPedidos);
+  });
+
+  it.each([
+    ["3", 3],
+    [null, null],
+    ["Wed, 16 Dec 2026 10:00:00 GMT", null],
+    ["0", null],
+  ])("con 429 pide esperar, y lee Retry-After %s como %s", async (cabecera, segundos) => {
+    const cabeceras: Record<string, string> = cabecera === null ? {} : { "Retry-After": cabecera };
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 429, headers: cabeceras })));
+    const error = await exportarLista(3, {}, "csv").catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(DemasiadosPedidos);
+    expect((error as DemasiadosPedidos).segundos).toBe(segundos);
+  });
+
+  it("la verificación también avisa el 429", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 429, headers: { "Retry-After": "2" } })));
+    await expect(verificar(3, 7)).rejects.toBeInstanceOf(DemasiadosPedidos);
   });
 });

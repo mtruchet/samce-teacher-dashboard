@@ -90,6 +90,18 @@ describe("Integridad de los registros (HU09)", () => {
     expect(anuncio()).toMatch(/^No se pudo consultar la red\./);
   });
 
+  it("si se pasó del límite de pedidos dice que hay que esperar, no solo que pruebe de nuevo", async () => {
+    const { container } = await montar({ result: "intact", ...PUBLICADA });
+    vi.spyOn(servicio, "verificar").mockRejectedValue(new servicio.DemasiadosPedidos(3));
+    fireEvent.click(boton()!);
+    await esperar();
+    const texto = "Hiciste muchos pedidos seguidos. Esperá 3 segundos y probá de nuevo.";
+    expect(anuncio()).toBe(texto);
+    expect(container.querySelector(".analisis__aviso")).toHaveTextContent(texto);
+    expect(screen.getByText("Íntegro")).toBeInTheDocument();
+    expectLenguajeLlano(container);
+  });
+
   it("«Alterado» no usa nada de los niveles de riesgo", async () => {
     const { container } = await montar({ result: "altered", reason: "registros_cambiados", ...PUBLICADA });
     expect(container.querySelector(".integridad__alterado")).not.toBeNull();
