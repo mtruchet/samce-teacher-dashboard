@@ -81,7 +81,7 @@ Si todavía nadie rindió, el panel muestra *Escuchando el aula virtual*. No hac
 
 ### La pantalla del examen
 
-Las pantallas de los cursos y de los exámenes se actualizan solas cada 5 segundos. Arriba a la derecha, el aviso *En vivo, se actualiza en 3 s* cuenta los segundos hasta la próxima actualización. Si la conexión falla, dice *No se pudo actualizar esta pantalla. Reintentando.* y lo que se ve es lo último que llegó.
+Las pantallas de los cursos y de los exámenes, y el detalle de una sesión mientras el alumno rinde, se actualizan solas cada 5 segundos. Arriba a la derecha, el aviso *En vivo, se actualiza en 3 s* cuenta los segundos hasta la próxima actualización. Si la conexión falla, dice *No se pudo actualizar esta pantalla. Reintentando.* y lo que se ve es lo último que llegó.
 
 ![Figura 4. Resumen de la Evaluación, Filtros y Botón de Exportar.](screenshots/04-summary-and-filters.png)
 
@@ -189,7 +189,7 @@ Al hacer clic en «Ver», se abre el detalle de la sesión. El título es el nom
 
 - El estado, «Rindiendo ahora», «Entregó» o «Sin entregar».
 - El número de intento, si hubo más de uno, por ejemplo «Intento 2 de 3».
-- Cuándo empezó y cuánto duró, por ejemplo «Empezó el 16/12/2026 a las 09:48» y «Duró 25 min».
+- Cuándo empezó, por ejemplo «Empezó el 16/12/2026 a las 09:48», y si entregó, cuánto duró, como «Duró 25 min».
 - El botón «Exportar esta sesión» (sección 7).
 
 Si la captura quedó incompleta, un aviso arriba de todo explica qué no quedó registrado y por qué pudo pasar.
@@ -310,7 +310,11 @@ Al hacer clic, una ventana pregunta *¿En qué formato?* y ofrece dos opciones.
 
 El estado, los niveles y las alertas van con las mismas palabras del panel. La captura figura como «Completa» o «Incompleta», y una sesión con su análisis hecho figura como «Analizada». La duración, en cambio, va completa. Donde la lista dice «47 min», el archivo dice «47 minutos y 5 segundos», y donde dice «1 h 12 min», dice «una hora y 12 minutos». En el archivo del historial, el intento queda vacío.
 
-El nombre del archivo empieza con «samce». Si se exporta un examen, lleva además el examen y la fecha de la descarga. Si es una sola sesión, lleva el examen y un número que identifica la sesión, y si sale del historial, las dos fechas del rango.
+El nombre del archivo empieza con «samce» y sigue según de dónde se exportó.
+
+- De la pantalla de un examen, con el nombre del examen y la fecha de la descarga.
+- Del detalle, con el nombre del examen y un número que identifica la sesión.
+- Del historial, con la palabra «historial» y las dos fechas del rango.
 
 El archivo CSV se abre en un programa de planillas, como Excel, y cada dato queda en su columna.
 
