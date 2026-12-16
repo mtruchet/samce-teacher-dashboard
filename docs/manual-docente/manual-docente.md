@@ -119,7 +119,7 @@ Debajo del nombre pueden aparecer tres marcas.
 
 **La marca de captura incompleta** avisa que el registro de esa sesión tiene un hueco, por ejemplo porque no se recibieron eventos durante unos minutos o porque una página del examen se abrió sin que el registro arrancara. No es una acusación. Puede deberse a una falla técnica, a una extensión del navegador o a la configuración del equipo. El detalle de la sesión explica qué pasó en cada caso.
 
-Las listas muestran de a 50 sesiones. Con más, el botón «Ver más sesiones» trae las siguientes. Un examen puede mostrar hasta 1000 sesiones. Si tiene más, el panel lo avisa con *Se muestran las 1000 sesiones más recientes de 1250.*
+El panel trae de a 50 sesiones entre las dos listas, con las que están en curso primero. Si quedan sesiones sin traer, la cifra de la lista dice cuántas se ven de cuántas hay. Por ejemplo, con un alumno rindiendo y 120 finalizadas, «Finalizadas» dice «49 de 120». El botón «Ver más sesiones» trae las siguientes. Un examen puede mostrar hasta 1000 sesiones. Si tiene más, el panel lo avisa con *Se muestran las 1000 sesiones más recientes de 1250.*
 
 ## 4. Leer una alerta
 
