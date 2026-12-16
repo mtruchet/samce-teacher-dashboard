@@ -2,7 +2,7 @@ import { getStoredSession } from "./services/authService";
 import type { ResultadoDeVerificacion, Verificacion } from "./services/sesionesService";
 
 /**
- * La última verificación que hizo este docente de una sesión, guardada en su navegador (HU09, AU80).
+ * La última verificación que hizo este docente de una sesión, guardada en su navegador (HU09, AU81).
  *
  * Con el relevo, lo que contesta la red en una verificación lo trae el navegador de quien la pidió, y el backend no se
  * la muestra a nadie al abrir el detalle (AU77, M1): la guarda sin quién la pidió. Sin esto, el docente que verificó

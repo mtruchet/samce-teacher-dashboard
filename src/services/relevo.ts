@@ -55,7 +55,7 @@ async function esElDelBackend(r: Response): Promise<boolean> {
 
 /**
  * Cómo le habla el backend a la red, según lo que contestó al relevo: "directo" si dijo que no hace falta, "relevo" si
- * le pidió o le ofreció pedidos, "desconocido" mientras no contestó. Lo usa la memoria de la verificación (AU80).
+ * le pidió o le ofreció pedidos, "desconocido" mientras no contestó. Lo usa la memoria de la verificación (AU81).
  */
 export type ModoDeLaRed = "desconocido" | "relevo" | "directo";
 let modo: ModoDeLaRed = "desconocido";

@@ -16,7 +16,7 @@ function ingresarComo(username: string) {
   sessionStorage.setItem("samce_session", JSON.stringify({ ...INGRESO, username }));
 }
 
-describe("la verificación propia, en el navegador (AU80)", () => {
+describe("la verificación propia, en el navegador (AU81)", () => {
   beforeEach(() => {
     localStorage.clear();
     ingresarComo("docente.demo");

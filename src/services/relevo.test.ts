@@ -87,7 +87,7 @@ describe("el relevo de la red de sellado", () => {
     expect(s.preguntas()).toBe(3);
   });
 
-  it("sabe si el backend usa el relevo o le habla directo a la red, por lo que contesta (AU80)", async () => {
+  it("sabe si el backend usa el relevo o le habla directo a la red, por lo que contesta (AU81)", async () => {
     simular([{ status: 204 }]);
     void relevar(corte.signal);
     await andar();

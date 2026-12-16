@@ -13,7 +13,7 @@ export interface EstadoDeIntegridad {
   verificacion: Verificacion | null;
   /**
    * Si la que se muestra es la que hizo este docente y la recuerda su navegador: con el relevo, el backend no le
-   * muestra a nadie una verificación guardada (AU77, AU80).
+   * muestra a nadie una verificación guardada (AU77, AU81).
    */
   propia: boolean;
   /** Si la primera consulta ya contestó, bien o mal. */
@@ -33,7 +33,7 @@ export interface EstadoDeIntegridad {
  * ve sellarse.
  *
  * Con el relevo, el backend da la sesión sellada como nunca verificada (AU77). Si este docente la verificó desde este
- * navegador, se muestra esa verificación, marcada como suya (AU80).
+ * navegador, se muestra esa verificación, marcada como suya (AU81).
  */
 export function useIntegridad(sesion: SesionNumerada, onVencida: () => void): EstadoDeIntegridad {
   const { examenId, id, status } = sesion;

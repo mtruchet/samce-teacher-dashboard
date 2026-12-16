@@ -175,7 +175,7 @@ describe("Integridad de los registros (HU09)", () => {
   });
 });
 
-describe("la última verificación de este docente, con el relevo (HU09, criterio 9, AU80)", () => {
+describe("la última verificación de este docente, con el relevo (HU09, criterio 9, AU81)", () => {
   const VERIFICADA = { result: "intact" as const, verified_at: "2026-12-15T22:52:00.000Z", published_at: "2026-12-15T21:10:00.000Z" };
   const ingresarComo = (username: string) =>
     sessionStorage.setItem("samce_session", JSON.stringify({

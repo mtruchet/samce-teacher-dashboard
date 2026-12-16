@@ -81,7 +81,7 @@ export function leerIntegridad(v: Verificacion, ahora = Date.now()): LecturaDeIn
  * Los renglones chicos de una verificación: cuándo se hizo, cuándo se selló y qué conviene saber de ese sello.
  *
  * `propia`: es la que hizo este docente y la recuerda su navegador. Con el relevo, cada docente ve solo las suyas
- * (AU77, AU80), y el renglón lo aclara.
+ * (AU77, AU81), y el renglón lo aclara.
  */
 export function detallesDeIntegridad(v: Verificacion, propia = false): string[] {
   const lineas: string[] = [];
