@@ -12,7 +12,7 @@ Las 17 capturas que pide `../teacher-manual.md`, en el orden en que aparecen. Ca
 
 | # | Archivo | Pantalla | Qué tiene que verse | Ancho |
 |:-:|---|---|---|---|
-| 1 | `01-access-from-the-course.png` | Campus local, página del curso «Sistemas de Información II», como Docente de Prueba | El menú «Más» de la barra del curso desplegado, con «Panel de supervisión SAMCE» visible. Recortar a la barra del curso y el menú abierto | 1366 |
+| 1 | `01-access-from-the-course.png` | Campus local, página del curso «Sistemas de Información II», como Docente de Prueba | El menú «Más» de la barra del curso desplegado, con el mouse sobre «Panel de supervisión SAMCE» para que el campus la resalte. Recortar a la barra del curso y el menú abierto | 1366 |
 | 2 | `02-top-bar.png` | Panel, «Todos mis cursos» | Solo la barra superior entera: logo de la institución, «SAMCE», «Todos mis cursos», «Historial», «Hola, Docente de Prueba» y «Salir» | 1366 |
 | 3 | `03-course-exams.png` | Panel, curso «Sistemas de Información II» | Las fichas de los exámenes del curso («Primer Parcial», «Segundo Parcial (réplica del campus)») con sus recuentos («N entregadas», y «N sin entregar» si hay). El camino de enlaces y el título del curso arriba | 1366 |
 | 4 | `04-summary-and-filters.png` | Panel, examen «Primer Parcial», sin filtros | El recuadro de control entero: «Resumen de la evaluación» con las siete tarjetas, los cuatro controles («Nivel de riesgo», «Estado», «Buscar alumno», «Ordenar por») y el botón «Exportar N sesiones». Que se vea también el título del examen con el aviso «En vivo, se actualiza en N s» a la derecha | 1366 |
@@ -44,13 +44,13 @@ En la réplica local, con el panel de `main` (`6b7f4a5`), Chromium de Playwright
 
 | # | Qué se usó | Diferencia con la ficha |
 |:-:|---|---|
-| 1 | Curso «Sistemas de Información II» del campus local, menú «Más» abierto | Ninguna |
-| 2 | «Todos mis cursos» | Ninguna |
-| 3 | Los tres exámenes del curso | Aparece también «Segundo Parcial» (4 entregadas) |
-| 4 y 5 | «Segundo Parcial (réplica del campus)», 119 sesiones | La ficha pedía «Primer Parcial», que no tiene ninguna sesión con «Riesgo alto» (0 alto, 0 medio, 3 bajo). Se usó la réplica: «24 de 119 sesiones» y «Exportar 119 sesiones» |
-| 6 | La réplica con Tomás Molina rindiendo (intento 17, rendidor local) y las primeras 16 finalizadas | Llega hasta la fila con «Captura incompleta» (Tomás Molina, intento 15). La réplica no tiene ninguna sesión «sin entregar» |
+| 1 | Retomada el 16/12 (ver abajo) | |
+| 2 | «Todos mis cursos» | Recortada el 16/12 a 1120 px de ancho (ver abajo) |
+| 3 | Retomada el 16/12 (ver abajo) | |
+| 4 y 5 | Retomadas el 16/12 (ver abajo) | La ficha pedía «Primer Parcial», que no tiene ninguna sesión con «Riesgo alto» (0 alto, 0 medio, 3 bajo). Se usa la réplica |
+| 6 | La réplica con Tomás Molina rindiendo (intento 17, rendidor local) y «Finalizadas» con «49 de 120» | Recortada el 16/12 (ver abajo). La réplica no tiene ninguna sesión «sin entregar» |
 | 7 a 10 | Retomadas el 16/12 (ver abajo) | |
-| 11 | Historial sin tocar los controles (16/09/2026 a 15/12/2026) | El docente tiene un solo curso, así que no aparece el control «Curso». No hay ninguna sesión sin nombre en la base local, así que tampoco hay una fila «Alumno 7001» |
+| 11 | Historial sin tocar los controles (16/09/2026 a 15/12/2026), recortado el 16/12 a 1120 px de ancho (ver abajo) | El docente tiene un solo curso, así que no aparece el control «Curso». No hay ninguna sesión sin nombre en la base local, así que tampoco hay una fila «Alumno 7001» |
 | 13 | El CSV de las 119 sesiones de la réplica (el de la primera captura 12) abierto en Excel, con Windows en la configuración de Argentina solo mientras corría Excel | Con Excel, no con LibreOffice. No hay filas «Sin nombre registrado» |
 | 14 y 15 | Martín Ríos, intento 24 de 25, del 15/12/2026 a las 19:28 (sesión 989, la de las primeras 7 a 10), sellada y sin verificar antes | Ninguna |
 | 12 y 16 | Retomadas el 16/12 (ver abajo) | |
@@ -65,3 +65,30 @@ Con las ramas de corrección de la auditoría del Sprint 5 en la réplica local 
 | 7 a 10 | Martín Ríos, intento 26 de 26, del 16/12/2026 a las 09:48 (sesión 1013, rendida con el rendidor local y la misma conducta que la 989) | La 7 de la 989 mostraba la explicación de un cálculo anterior, que corrige AU80: ahora la alerta dice «unos 2 minutos fuera de la ventana» y «alrededor de un minuto», como las métricas. La 8 muestra la entrada del historial con *Un análisis posterior reemplazó esta explicación por otra, sin cambiar el nivel de riesgo.* La 9 y la 10 se retomaron para que las cuatro sean del mismo detalle. La 7 muestra también el aviso «En vivo» de la pantalla |
 | 12 | «Segundo Parcial (réplica del campus)», 123 sesiones | La nota del diálogo cambió con P6: «con el nombre y apellido del alumno tal como figura en el campus». La cifra es otra que la de la 4 y la 5 porque la réplica tiene más sesiones |
 | 16 | Lucía Fernández, sesión 1011, sellada en la BFA a las 10:01, con un evento cambiado a propósito en la base y restaurado después (volvió a dar «Íntegro») | La anterior era la de TT_S6_01, sin la institución configurada |
+
+## Revisión del 16/12/2026 (tarde)
+
+Al aplicar la revisión del manual (redacción, coherencia con el panel y capturas) se retomaron cinco capturas y se recortaron tres, con el panel de la rama de corrección en `:5173`, el backend en `:8080` y el campus en `:8000`, como Docente de Prueba, Chromium de Playwright en español de Argentina a 1366 × 900 y el mismo recorte de 1120 px. Ninguna de las retomadas muestra la barra superior, así que no hizo falta cargar la institución en el complemento. **No se cambió ningún dato**: solo se navegó, se abrió el menú del campus, se hizo clic en una tarjeta del resumen y se abrió el detalle de una sesión. El guion quedó en el borrador de la sesión (`capturas.mjs`, sobre `apoyo.mjs` de `cierre_sprint5/casos`).
+
+| # | Qué se hizo | Por qué |
+|:-:|---|---|
+| 1 | Retomada en el curso «Sistemas de Información II», con el menú «Más» abierto y el mouse sobre «Panel de supervisión SAMCE» | La opción no se distinguía de las otras ocho y el ojo iba al recuadro de «Más». La copia de `Anexos IA/evidencia/TT_S6_05_manual_docente/` (lámina 34) se reemplazó por esta |
+| 3 | Retomada, «Segundo Parcial (réplica del campus)» con 123 entregadas | Que las cifras del examen sean las mismas en las figuras 3, 4, 5 y 12 |
+| 4 | Retomada, «Exportar 123 sesiones». Las tarjetas suman 123 (27 + 11 + 30 + 44 + 0 + 11 + 0) | La 4 decía 119 y la 12, al lado del texto de la sección 7, 123 |
+| 5 | Retomada después de hacer clic en «Riesgo alto», «27 de 123 sesiones», hasta la cuarta fila | Lo mismo. El texto del manual cita ahora «27 de 123 sesiones» |
+| 7 | Retomada sobre la misma sesión 1013 (Martín Ríos, intento 26 de 26) | Ya no muestra el aviso «En vivo», que desaparece cuando la sesión terminó hace rato. Las 8, 9 y 10 siguen siendo las de la mañana del 16/12, del mismo detalle y sin cambios |
+| 2 | Recortada de la toma del 15/12, de x = 123 a x = 1243 | Medía 1366 px con dos franjas vacías y no se leía. Queda a la misma escala que las de 1120 px |
+| 6 | Recortada de la toma del 15/12 hasta la tercera fila de «Finalizadas» (480 px de alto) | Medía 1250 px, casi una página. La marca «Captura incompleta» se ve ahora en la Figura 11, y el texto lo dice |
+| 11 | Recortada de la toma del 15/12, de x = 123 a x = 1243 | Lo mismo que la 2 |
+
+La Figura 6 conserva «49 de 120» con un alumno rindiendo (121 sesiones en ese momento), que el texto usa como ejemplo. La 13 sigue siendo el archivo de las 119 sesiones del 15/12, que no muestra la cifra.
+
+**Para la tanda del 28/12 sobre la réplica de Railway** (especificación, paso 3), que reemplaza a estas capturas locales salvo la 16. Lo dejó la revisión del 16/12.
+
+- Sacarlas con `deviceScaleFactor: 2` y la misma ventana de 1366 × 900. A escala 1x y 16 cm de ancho quedan en unos 178 ppp, y la letra se ve borrosa impresa.
+- Insertarlas en el PDF con una escala fija de 1120 px = 16 cm para todas, sin estirar las angostas. La 12 queda en unos 7,7 cm, centrada, y la 13 a 16 cm.
+- Que los datos parezcan un examen real. Nada de «(réplica del campus)» en el nombre del examen, intentos como «26 de 26» ni duraciones de 30 segundos. Conviene un examen con 1 a 3 intentos por alumno y duraciones de 20 a 60 minutos, como el del 26/11.
+- En la 9, un texto pegado de largo no redondo (la local dice «999 letras», que delata el rendidor).
+- En la 10, si se puede, que se vea la fila «Pegó un texto» o una línea «sin eventos recibidos entre …», que el texto explica.
+- En la 6, un examen en el que la fila con «Captura incompleta» quede entre las primeras cinco, y así la figura vuelve a mostrar las dos marcas.
+- Repasar las 17 contra `main` del 24/12 antes del PR. Trece se tomaron el 15/12 sobre `main` `6b7f4a5`.
