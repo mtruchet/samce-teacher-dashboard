@@ -62,7 +62,10 @@ describe("El botón y el diálogo de exportar (HU08)", () => {
   it("dice qué lleva el archivo, sin nombrar el índice", () => {
     montar({ aviso: "El rango tiene más de 1000 sesiones." });
     abrir();
-    expect(dialogo()).toHaveTextContent("Una fila por sesión, con el nombre del alumno");
+    expect(dialogo()).toHaveTextContent("Una fila por sesión, con el nombre y apellido del alumno tal como figura en el campus");
+    // Al alumno sin nombre el panel lo muestra como «Alumno 41» y el archivo dice «Sin nombre registrado» (AU67):
+    // la línea no puede prometer el nombre «como se ve en el panel».
+    expect(dialogo()).not.toHaveTextContent(/como se ven? en el panel/);
     expect(dialogo()).toHaveTextContent("El rango tiene más de 1000 sesiones.");
     expect(dialogo()).not.toHaveTextContent(/índice/i);
     expectLenguajeLlano(dialogo());
@@ -73,7 +76,8 @@ describe("El botón y el diálogo de exportar (HU08)", () => {
     abrir();
     expect(dialogo()).toHaveTextContent("Los datos de la sesión en una fila");
     fireEvent.click(within(dialogo()).getByRole("radio", { name: /PDF/ }));
-    expect(dialogo()).toHaveTextContent("La ficha de la sesión");
+    expect(dialogo()).toHaveTextContent("La ficha de la sesión, con el nombre y apellido del alumno tal como figura en el campus");
+    expect(dialogo()).not.toHaveTextContent(/como se ven? en el panel/);
   });
 
   it("descarga en el formato elegido, avisa mientras lo prepara, se cierra y devuelve el foco", async () => {
