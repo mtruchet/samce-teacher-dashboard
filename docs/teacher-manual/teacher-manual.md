@@ -157,7 +157,7 @@ En la lista, el origen va debajo del nivel, por ejemplo «1 alerta: en un moment
 
 Cada alerta viene con una explicación escrita en palabras simples. La primera oración, en negrita, dice el hecho. Las alertas de toda la sesión agregan la lista de lo que más se notó. Un ejemplo de alerta de un momento de la sesión.
 
-> **A las 19:51, en la pregunta 5, pegó de una sola vez un texto bastante largo en una respuesta que todavía estaba vacía, algo poco común en un examen.**
+> **A las 10:09, en la pregunta 5, pegó de una sola vez un texto bastante largo en una respuesta que todavía estaba vacía, algo poco común en un examen.**
 
 Y un ejemplo de alerta de toda la sesión.
 
@@ -165,8 +165,8 @@ Y un ejemplo de alerta de toda la sesión.
 >
 > Lo que más se notó
 >
-> - La vez que más tiempo estuvo fuera de la ventana del examen fue de 15 segundos.
-> - Buena parte de lo que respondió entró pegado y no escrito.
+> - En total, estuvo unos 2 minutos fuera de la ventana del examen, de los 25 minutos que duró.
+> - La vez más larga fue de alrededor de un minuto.
 > - En general, se tomó más tiempo que la mayoría para responder.
 
 Cuando ninguna de esas señales se aparta por sí sola de lo habitual, la explicación termina con *Ninguna de estas cosas es rara por sí sola. Lo poco común es que se den juntas.*
@@ -181,7 +181,7 @@ Al hacer clic en «Ver», se abre el detalle de la sesión. El título es el nom
 
 - El estado, «Rindiendo ahora», «Entregó» o «Sin entregar».
 - El número de intento, si hubo más de uno, por ejemplo «Intento 2 de 3».
-- Cuándo empezó, por ejemplo «Empezó el 15/12/2026 a las 19:28», y cuánto duró.
+- Cuándo empezó, por ejemplo «Empezó el 16/12/2026 a las 09:48», y cuánto duró.
 - El botón «Exportar esta sesión» (sección 7).
 
 Si la captura quedó incompleta, un aviso arriba de todo explica qué no quedó registrado y por qué pudo pasar.
@@ -194,9 +194,9 @@ Empieza con una frase que resume el análisis, por ejemplo *Hay 2 alertas para r
 
 Cuando una sesión no se pudo analizar, el panel lo aclara así. *Esto no indica ningún problema en el examen. Abajo está todo lo que se registró.*
 
-**Cómo cambió el riesgo.** Una escalera muestra los niveles que tomó la sesión durante el examen, cada uno con la hora del análisis que registró el cambio. Por ejemplo, «Desde el inicio: sin alertas», luego «Análisis de las 19:46» con «Riesgo bajo» y después «Análisis de las 19:52» con «Riesgo alto».
+**Cómo cambió el riesgo.** Una escalera muestra los niveles que tomó la sesión durante el examen, cada uno con la hora del análisis que registró el cambio. Por ejemplo, «Desde el inicio: sin alertas», luego «Análisis de las 10:06» con «Riesgo bajo» y después «Análisis de las 10:10» con «Riesgo alto».
 
-**Historial de alertas.** Cada vez que una alerta apareció o subió de nivel, con su hora, su nivel, su origen y la explicación que tenía en ese momento. Cuando la explicación es la misma que la de la tarjeta de arriba, queda plegada en «Ver la explicación» para no leerla dos veces. En sesiones rendidas antes de que existiera el historial aparece la nota *Esta sesión es anterior al historial: de cada alerta quedó solo su último análisis.*
+**Historial de alertas.** Cada vez que una alerta apareció o subió de nivel, con su hora, su nivel, su origen y la explicación que tenía en ese momento. Cuando la explicación es la misma que la de la tarjeta de arriba, queda plegada en «Ver la explicación» para no leerla dos veces. Si un análisis posterior cambió la explicación sin cambiar el nivel, la entrada conserva la que tenía y lo aclara con *Un análisis posterior reemplazó esta explicación por otra, sin cambiar el nivel de riesgo.* En sesiones rendidas antes de que existiera el historial aparece la nota *Esta sesión es anterior al historial: de cada alerta quedó solo su último análisis.*
 
 ![Figura 8. «Cómo cambió el riesgo» y el «Historial de alertas»](screenshots/08-risk-evolution-and-alert-history.png)
 
@@ -215,7 +215,7 @@ Mientras el alumno rinde se lee *Las métricas se muestran cuando la sesión ter
 
 ### Registro de eventos
 
-El registro muestra todo lo que se registró durante el intento, una fila por evento. Su título dice cuántos eventos hay y entre qué horas llegaron, por ejemplo «339 eventos, de 19:28 a 19:54».
+El registro muestra todo lo que se registró durante el intento, una fila por evento. Su título dice cuántos eventos hay y entre qué horas llegaron, por ejemplo «339 eventos, de 09:48 a 10:13».
 
 **Momentos para revisar.** Arriba de la tabla, una lista corta reúne los momentos que más conviene mirar, que son de tres tipos.
 

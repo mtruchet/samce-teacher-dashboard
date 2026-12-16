@@ -47,11 +47,21 @@ En la réplica local, con el panel de `main` (`6b7f4a5`), Chromium de Playwright
 | 1 | Curso «Sistemas de Información II» del campus local, menú «Más» abierto | Ninguna |
 | 2 | «Todos mis cursos» | Ninguna |
 | 3 | Los tres exámenes del curso | Aparece también «Segundo Parcial» (4 entregadas) |
-| 4, 5 y 12 | «Segundo Parcial (réplica del campus)», 119 sesiones | La ficha pedía «Primer Parcial», que no tiene ninguna sesión con «Riesgo alto» (0 alto, 0 medio, 3 bajo). Se usó la réplica en las tres para que las cifras coincidan entre sí: «24 de 119 sesiones» y «Exportar 119 sesiones» |
+| 4 y 5 | «Segundo Parcial (réplica del campus)», 119 sesiones | La ficha pedía «Primer Parcial», que no tiene ninguna sesión con «Riesgo alto» (0 alto, 0 medio, 3 bajo). Se usó la réplica: «24 de 119 sesiones» y «Exportar 119 sesiones» |
 | 6 | La réplica con Tomás Molina rindiendo (intento 17, rendidor local) y las primeras 16 finalizadas | Llega hasta la fila con «Captura incompleta» (Tomás Molina, intento 15). La réplica no tiene ninguna sesión «sin entregar» |
-| 7 a 10 | Martín Ríos, intento 24 de 25, del 15/12/2026 a las 19:28 (sesión 989) | Ninguna. «Momentos para revisar» tiene cuatro momentos |
+| 7 a 10 | Retomadas el 16/12 (ver abajo) | |
 | 11 | Historial sin tocar los controles (16/09/2026 a 15/12/2026) | El docente tiene un solo curso, así que no aparece el control «Curso». No hay ninguna sesión sin nombre en la base local, así que tampoco hay una fila «Alumno 7001» |
-| 13 | El CSV de la captura 12 abierto en Excel, con Windows en la configuración de Argentina solo mientras corría Excel | Con Excel, no con LibreOffice. No hay filas «Sin nombre registrado» |
-| 14 y 15 | La misma sesión de 7 a 10, sellada y sin verificar antes | Ninguna |
-| 16 | La que ya estaba (TT_S6_01, bloque 2) | No se volvió a tomar. Es la única sin la institución configurada: la barra dice «SAMCE» sin logo |
+| 13 | El CSV de las 119 sesiones de la réplica (el de la primera captura 12) abierto en Excel, con Windows en la configuración de Argentina solo mientras corría Excel | Con Excel, no con LibreOffice. No hay filas «Sin nombre registrado» |
+| 14 y 15 | Martín Ríos, intento 24 de 25, del 15/12/2026 a las 19:28 (sesión 989, la de las primeras 7 a 10), sellada y sin verificar antes | Ninguna |
+| 12 y 16 | Retomadas el 16/12 (ver abajo) | |
 | 17 | Valentina Castro, intento 22, entregada a las 20:52 (sesión 1007, rendidor local) | Ninguna |
+
+## Las que se retomaron el 16/12/2026
+
+Con las ramas de corrección de la auditoría del Sprint 5 en la réplica local (backend con AU80 y la migración 015, panel con P6 y AU81, complemento 0.3.33), la misma institución cargada en el complemento y el mismo navegador y recorte. Al terminar, la institución volvió a quedar sin configurar.
+
+| # | Qué se usó | Por qué se retomó |
+|:-:|---|---|
+| 7 a 10 | Martín Ríos, intento 26 de 26, del 16/12/2026 a las 09:48 (sesión 1013, rendida con el rendidor local y la misma conducta que la 989) | La 7 de la 989 mostraba la explicación de un cálculo anterior, que corrige AU80: ahora la alerta dice «unos 2 minutos fuera de la ventana» y «alrededor de un minuto», como las métricas. La 8 muestra la entrada del historial con *Un análisis posterior reemplazó esta explicación por otra, sin cambiar el nivel de riesgo.* La 9 y la 10 se retomaron para que las cuatro sean del mismo detalle. La 7 muestra también el aviso «En vivo» de la pantalla |
+| 12 | «Segundo Parcial (réplica del campus)», 123 sesiones | La nota del diálogo cambió con P6: «con el nombre y apellido del alumno tal como figura en el campus». La cifra es otra que la de la 4 y la 5 porque la réplica tiene más sesiones |
+| 16 | Lucía Fernández, sesión 1011, sellada en la BFA a las 10:01, con un evento cambiado a propósito en la base y restaurado después (volvió a dar «Íntegro») | La anterior era la de TT_S6_01, sin la institución configurada |
