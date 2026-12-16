@@ -277,7 +277,7 @@ Al hacer clic, una ventana pregunta *¿En qué formato?* y ofrece dos opciones.
 
 ![Figura 12. La ventana de exportación con las dos opciones de formato](capturas/12_ventana_de_exportacion.png)
 
-**Qué lleva el archivo.** Una fila por sesión con el curso, la evaluación, el alumno, el intento, el estado, el inicio, el fin, la duración, si la captura estuvo completa, el nivel de riesgo, la cantidad de alertas, el nivel y la explicación de cada alerta, y el estado del análisis. Son las mismas palabras que usa el panel. El nombre del archivo empieza con «samce» y lleva el examen y la fecha.
+**Qué lleva el archivo.** Una fila por sesión con el curso, la evaluación, el alumno, el intento, el estado, el inicio, el fin, la duración, si la captura estuvo completa, el nivel de riesgo, la cantidad de alertas, el nivel y la explicación de cada alerta, y el estado del análisis. Son las mismas palabras que usa el panel, salvo la duración, que el archivo escribe completa. Donde la lista dice «47 min», el archivo dice «47 minutos y 5 segundos», y donde dice «1 h 12 min», dice «una hora y 12 minutos». El nombre del archivo empieza con «samce» y lleva el examen y la fecha.
 
 El archivo CSV se abre en un programa de planillas, como Excel, y cada dato queda en su columna.
 
