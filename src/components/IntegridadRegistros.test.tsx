@@ -111,9 +111,19 @@ describe("Integridad de los registros (HU09)", () => {
     URL.createObjectURL = vi.fn((b: Blob) => { contenido = b; return "blob:x"; }) as never;
     URL.revokeObjectURL = vi.fn();
     let nombre = "";
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { nombre = this.download; });
+    let enElDocumento = false;
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      nombre = this.download;
+      enElDocumento = this.isConnected;
+    });
     fireEvent.click(screen.getByRole("button", { name: "Descargar el comprobante" }));
     expect(nombre).toBe("sesion-7.rd");
+    // Como la exportación: el enlace está en el documento al hacer clic, y la dirección se libera recién después,
+    // porque algunos navegadores la leen pasado el clic.
+    expect(enElDocumento).toBe(true);
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+    await act(async () => vi.advanceTimersByTimeAsync(0));
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:x");
     vi.useRealTimers();
     const texto = await new Promise((listo) => {
       const lector = new FileReader();

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { descargar } from "../descarga";
 import { ArrowSquareOut } from "../iconos";
 import { ALCANCE, detallesDeIntegridad, leerIntegridad } from "../integridad";
 import { AnuncioVivo } from "./AnuncioVivo";
@@ -69,7 +70,7 @@ export function IntegridadRegistros({ sesionId, estado }: { sesionId: number; es
               <p className="integridad__alcance">{ALCANCE}</p>
               <div className="integridad__acciones">
                 {v.receipt ? (
-                  <button type="button" className="boton-texto" onClick={() => descargar(`sesion-${sesionId}.rd`, v.receipt!)}>
+                  <button type="button" className="boton-texto" onClick={() => descargarComprobante(`sesion-${sesionId}.rd`, v.receipt!)}>
                     Descargar el comprobante
                   </button>
                 ) : null}
@@ -103,11 +104,7 @@ export function IntegridadRegistros({ sesionId, estado }: { sesionId: number; es
 
 const FALLO = "No se pudo pedir la verificación. Probá de nuevo.";
 
-function descargar(nombre: string, contenido: string) {
-  const url = URL.createObjectURL(new Blob([contenido], { type: "application/octet-stream" }));
-  const enlace = document.createElement("a");
-  enlace.href = url;
-  enlace.download = nombre;
-  enlace.click();
-  URL.revokeObjectURL(url);
+/** El mismo camino que la exportación: el enlace va al documento y la dirección se libera después del clic. */
+function descargarComprobante(nombre: string, recibo: string) {
+  descargar({ nombre, contenido: new Blob([recibo], { type: "application/octet-stream" }) });
 }
