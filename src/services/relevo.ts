@@ -53,6 +53,17 @@ async function esElDelBackend(r: Response): Promise<boolean> {
   }
 }
 
+/**
+ * Cómo le habla el backend a la red, según lo que contestó al relevo: "directo" si dijo que no hace falta, "relevo" si
+ * le pidió o le ofreció pedidos, "desconocido" mientras no contestó. Lo usa la memoria de la verificación (AU80).
+ */
+export type ModoDeLaRed = "desconocido" | "relevo" | "directo";
+let modo: ModoDeLaRed = "desconocido";
+
+export function modoDeLaRed(): ModoDeLaRed {
+  return modo;
+}
+
 /** Los relevos que están descansando, para despertarlos. */
 const despertadores = new Set<() => void>();
 
@@ -124,9 +135,13 @@ export async function relevar(senal: AbortSignal): Promise<void> {
       // Solo el 404 del backend dice que no hace falta. Otro, por ejemplo del borde del alojamiento durante un
       // redespliegue, es una falla más: se espera y se vuelve a preguntar.
       if (r.status === 404) {
-        if (await esElDelBackend(r)) return;
+        if (await esElDelBackend(r)) {
+          modo = "directo";
+          return;
+        }
         throw new Error("el relevo respondió 404");
       }
+      if (r.status === 200 || r.status === 204) modo = "relevo";
       if (r.status === 200) {
         const pedido = (await r.json()) as Pedido;
         // Sin esperarlo: mientras viaja puede llegar otro, por ejemplo la verificación que el docente acaba de pedir.

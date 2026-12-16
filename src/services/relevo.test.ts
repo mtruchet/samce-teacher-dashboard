@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ingresar } from "../test/panel";
-import { DESCANSO_MS, despertarRelevo, relevar } from "./relevo";
+import { DESCANSO_MS, despertarRelevo, modoDeLaRed, relevar } from "./relevo";
 import { verificar } from "./sesionesService";
 
 const BFA = "https://tsaapi.bfa.ar/api/tsa/";
@@ -85,6 +85,18 @@ describe("el relevo de la red de sellado", () => {
     expect(s.preguntas()).toBe(1);
     await andar(5_000);
     expect(s.preguntas()).toBe(3);
+  });
+
+  it("sabe si el backend usa el relevo o le habla directo a la red, por lo que contesta (AU80)", async () => {
+    simular([{ status: 204 }]);
+    void relevar(corte.signal);
+    await andar();
+    expect(modoDeLaRed()).toBe("relevo");
+    corte.abort();
+
+    simular([{ status: 404, pedido: { error: "the backend does not need a relay" } }]);
+    await relevar(new AbortController().signal);
+    expect(modoDeLaRed()).toBe("directo");
   });
 
   it("sin ingreso no pregunta nada", async () => {

@@ -19,7 +19,7 @@ import "./IntegridadRegistros.css";
  * lo entrega quien audita.
  */
 export function IntegridadRegistros({ sesionId, estado }: { sesionId: number; estado: EstadoDeIntegridad }) {
-  const { verificacion: v, verificando, fallo, verificar } = estado;
+  const { verificacion: v, propia, verificando, fallo, verificar } = estado;
   const [aviso, anunciar, silenciar] = useAnuncio();
   const lectura = v ? leerIntegridad(v) : null;
 
@@ -52,7 +52,7 @@ export function IntegridadRegistros({ sesionId, estado }: { sesionId: number; es
               <div className="veredicto__texto">
                 <p className="veredicto__frase">{lectura.frase}</p>
                 {lectura.bajadas.map((b) => <p className="veredicto__bajada" key={b}>{b}</p>)}
-                {detallesDeIntegridad(v).map((d) => <p className="veredicto__bajada cifra" key={d}>{d}</p>)}
+                {detallesDeIntegridad(v, propia).map((d) => <p className="veredicto__bajada cifra" key={d}>{d}</p>)}
               </div>
             </div>
             {lectura.sePuedeVerificar ? (

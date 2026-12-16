@@ -13,6 +13,8 @@ configure({ asyncUtilTimeout: 3000 });
 // caso acá), y los renders se van acumulando en el DOM entre tests.
 afterEach(() => {
   cleanup();
+  // La verificación que recuerda el navegador (verificacionPropia.ts) no pasa de una prueba a otra.
+  localStorage.clear();
 });
 
 // Ninguna prueba sale a la red: la que necesita una respuesta la simula. Sin esto, un componente que consulta algo

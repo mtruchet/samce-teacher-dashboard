@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as relevo from "../services/relevo";
 import * as servicio from "../services/sesionesService";
 import { esperar, sesionNumerada, verificacion } from "../test/fabricas";
 import { expectLenguajeLlano } from "../test/lenguaje";
@@ -171,5 +172,73 @@ describe("Integridad de los registros (HU09)", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Verificar" })[1]);
     await esperar();
     expect(onVencida).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("la última verificación de este docente, con el relevo (HU09, criterio 9, AU80)", () => {
+  const VERIFICADA = { result: "intact" as const, verified_at: "2026-12-15T22:52:00.000Z", published_at: "2026-12-15T21:10:00.000Z" };
+  const ingresarComo = (username: string) =>
+    sessionStorage.setItem("samce_session", JSON.stringify({
+      token: "t", username, displayName: "Docente de Prueba", role: "docente", courseId: 2, courseName: "Sistemas de Información II",
+    }));
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    ingresarComo("docente.demo");
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    sessionStorage.clear();
+  });
+
+  /** Verifica, sale del detalle y vuelve: el backend da la sesión sellada como nunca verificada. */
+  async function verificarYVolver() {
+    const { unmount } = await montar();
+    vi.spyOn(servicio, "verificar").mockResolvedValue(verificacion(VERIFICADA));
+    fireEvent.click(boton()!);
+    await esperar();
+    unmount();
+    return montar();
+  }
+
+  it("al volver a abrir el detalle muestra la que hizo él, y aclara que es suya", async () => {
+    vi.spyOn(relevo, "modoDeLaRed").mockReturnValue("relevo");
+    const { container } = await verificarYVolver();
+    expect(screen.getByText("Íntegro")).toBeInTheDocument();
+    expect(screen.getByText(/^Lo verificaste vos el .+, desde este navegador\.$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Huella sellada el /)).toBeInTheDocument();
+    expect(boton()).toHaveTextContent("Verificar");
+    expectLenguajeLlano(container);
+  });
+
+  it("recién verificada también dice que es suya", async () => {
+    vi.spyOn(relevo, "modoDeLaRed").mockReturnValue("relevo");
+    await montar();
+    vi.spyOn(servicio, "verificar").mockResolvedValue(verificacion(VERIFICADA));
+    fireEvent.click(boton()!);
+    await esperar();
+    expect(screen.getByText(/^Lo verificaste vos el /)).toBeInTheDocument();
+  });
+
+  it("otro docente en el mismo navegador ve la sesión sin verificar", async () => {
+    vi.spyOn(relevo, "modoDeLaRed").mockReturnValue("relevo");
+    const { unmount } = await verificarYVolver();
+    unmount();
+    ingresarComo("otra.docente");
+    const { container } = await montar();
+    expect(screen.getByText("Registros sellados")).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/Verificado el|Lo verificaste|Huella sellada/);
+  });
+
+  it("con la conexión directa no cambia nada: manda lo que guardó el backend", async () => {
+    vi.spyOn(relevo, "modoDeLaRed").mockReturnValue("directo");
+    const { container } = await verificarYVolver();
+    expect(localStorage.length).toBe(0);
+    expect(screen.getByText("Registros sellados")).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/Lo verificaste/);
+
+    await montar({ result: "intact", ...PUBLICADA });
+    expect(screen.getAllByText(/^Verificado el /)).toHaveLength(1);
   });
 });
