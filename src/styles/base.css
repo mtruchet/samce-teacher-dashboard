@@ -276,7 +276,7 @@ a {
 
 /* ==== Las piezas compartidas del panel ================================= */
 
-/* Tres pesos de superficie, los mismos en la lista y en el detalle (docs/sistema-visual.md §5, «menos cajas
+/* Tres pesos de superficie, los mismos en la lista y en el detalle (docs/visual-system.md §5, «menos cajas
    dentro de cajas»), y ninguno más:
    - .lamina: la lámina principal (el bloque de control de la evaluación y cada grupo de sesiones);
    - .lamina--lectura: la que manda en el detalle, lo primero que se lee («Análisis de la sesión»);

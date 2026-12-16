@@ -92,7 +92,7 @@ Una escala de un solo tono que se intensifica, en lugar de tres colores distinto
 
 Esto se lee como una progresión de intensidad, que es exactamente lo que un índice de integridad es. Y evita el gesto de "esto está mal" que carga el rojo.
 
-**Cómo quedó en el panel.** Todo lo que dice un nivel usa los tonos de las alertas (`--alerta-tono-*`), de frío y suave a cálido e intenso, asignados en un solo lugar (`src/styles/nivel.css`). El tono acompaña: el nivel va siempre con su palabra («Riesgo alto») y con un medidor de tres segmentos que se llenan de a uno. La guía del panel (`docs/panel-visual.md`) describe las piezas.
+**Cómo quedó en el panel.** Todo lo que dice un nivel usa los tonos de las alertas (`--alerta-tono-*`), de frío y suave a cálido e intenso, asignados en un solo lugar (`src/styles/nivel.css`). El tono acompaña: el nivel va siempre con su palabra («Riesgo alto») y con un medidor de tres segmentos que se llenan de a uno. La guía del panel (`docs/dashboard-visuals.md`) describe las piezas.
 
 **Color de marca:** el celeste institucional del Campus Virtual, `#008cb2`. No es una elección arbitraria ni genérica: es el color real de la casa. Da coherencia con el entorno del que el docente viene, y ancla el panel en la institución en lugar de en cualquier plantilla.
 
@@ -156,7 +156,7 @@ Sobre el fondo: los degradados suaves y las formas geométricas grandes son el r
 | Iconos | Phosphor | Tabler, si se prefiere trazo más fino |
 | Componentes | Escritos a mano con piezas compartidas | Una librería de componentes |
 
-La última se resolvió escribiendo los componentes a mano, con un juego chico de piezas compartidas (láminas, marca de nivel, apartados, botón de texto) que describe `docs/panel-visual.md`.
+La última se resolvió escribiendo los componentes a mano, con un juego chico de piezas compartidas (láminas, marca de nivel, apartados, botón de texto) que describe `docs/dashboard-visuals.md`.
 
 ---
 

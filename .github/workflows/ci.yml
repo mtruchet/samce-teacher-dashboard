@@ -48,7 +48,7 @@ jobs:
           retention-days: 7
 
   # Aparte de las pruebas: una falla publicada hoy puede poner esto en rojo sin que nadie haya tocado el código.
-  # Solo mira lo que llega al navegador del docente. Cómo se resuelve está en docs/SEGURIDAD.md §6 de samce-backend.
+  # Solo mira lo que llega al navegador del docente. Cómo se resuelve está en docs/security.md §6 de samce-backend.
   dependencies:
     runs-on: ubuntu-latest
     steps:

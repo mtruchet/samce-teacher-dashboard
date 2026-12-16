@@ -4,7 +4,7 @@ import { abrir, entregarEnLaConsulta, simularBackend, VISTAS } from "./simulacio
 
 /**
  * Lo que solo se puede comprobar en un navegador de verdad (R4, R9, R10 y R13 de la lista de control de
- * docs/sistema-visual.md): el anillo de foco al tabular, los colores forzados de Windows, el ancho de un
+ * docs/visual-system.md): el anillo de foco al tabular, los colores forzados de Windows, el ancho de un
  * teléfono y que la barra fija no tape lo enfocado. El backend va simulado (ver simulacion.ts).
  */
 

@@ -148,7 +148,7 @@
   --e20: 80px;
 
   /* ---- Radios: anidados, exterior = interior + padding ------------------- */
-  /* Un rol, un radio (docs/sistema-visual.md, «Superficies»):
+  /* Un rol, un radio (docs/visual-system.md, «Superficies»):
      - chip: controles (selectores, búsqueda, botones), etiquetas de estado y pasos de la escalera;
      - ficha: tarjetas (de nivel, de estado, de alerta), avisos y el vacío de página;
      - lámina: todas las láminas del panel, las tres de peso, las fichas de examen, la espera y el aviso de
