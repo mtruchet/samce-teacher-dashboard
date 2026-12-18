@@ -77,10 +77,17 @@ export function leerIntegridad(v: Verificacion, ahora = Date.now()): LecturaDeIn
   }
 }
 
-/** Los renglones chicos de una verificación: cuándo se hizo, cuándo se selló y qué conviene saber de ese sello. */
-export function detallesDeIntegridad(v: Verificacion): string[] {
+/**
+ * Los renglones chicos de una verificación: cuándo se hizo, cuándo se selló y qué conviene saber de ese sello.
+ *
+ * `propia`: es la que hizo este docente y la recuerda su navegador. Con el relevo, cada docente ve solo las suyas
+ * (AU77, AU81), y el renglón lo aclara.
+ */
+export function detallesDeIntegridad(v: Verificacion, propia = false): string[] {
   const lineas: string[] = [];
-  if (v.verified_at) lineas.push(`Verificado ${cuando(v.verified_at)}.`);
+  if (v.verified_at) {
+    lineas.push(propia ? `Lo verificaste vos ${cuando(v.verified_at)}, desde este navegador.` : `Verificado ${cuando(v.verified_at)}.`);
+  }
   if (v.published_at) {
     lineas.push(`Huella sellada ${cuando(v.published_at)}${v.network_name ? ` en la ${v.network_name}` : ""}.`);
     if (v.sealed_after_close) {

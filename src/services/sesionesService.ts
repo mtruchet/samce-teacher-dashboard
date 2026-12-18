@@ -1,5 +1,6 @@
 import { API_CONFIG } from "../config/api.config";
 import { getStoredSession } from "./authService";
+import { despertarRelevo } from "./relevo";
 import {
   NIVELES_DE_RIESGO, type AnalisisDelFiltro, type EstadoDeCaptura, type EstadoDelFiltro, type NivelDeRiesgo,
 } from "../niveles";
@@ -165,6 +166,30 @@ export class SesionVencida extends Error {
   }
 }
 
+/**
+ * El backend pidió esperar: el docente hizo muchos pedidos seguidos y pasó el límite por docente de la exportación y
+ * la verificación (TT_S6_02, 20 por minuto con ráfaga de 10).
+ *
+ * Se distingue porque reintentar en el acto no sirve: vuelve a dar lo mismo hasta que se repone el cupo, que con ese
+ * límite es cuestión de segundos.
+ */
+export class DemasiadosPedidos extends Error {
+  /** Los segundos de Retry-After, o null si no vino o el navegador no deja leerla (CORS no la expone). */
+  readonly segundos: number | null;
+  constructor(segundos: number | null) {
+    super("demasiados pedidos seguidos");
+    this.name = "DemasiadosPedidos";
+    this.segundos = segundos;
+  }
+}
+
+/** Retry-After en segundos enteros, que es como lo manda el backend. Una fecha o algo raro no se usa. */
+function segundosDeEspera(valor: string | null): number | null {
+  if (valor === null || !/^\d+$/.test(valor.trim())) return null;
+  const n = Number(valor.trim());
+  return n > 0 ? n : null;
+}
+
 async function pedir<T>(ruta: string, senal?: AbortSignal, metodo?: "POST"): Promise<T> {
   return (await (await pedirRespuesta(ruta, senal, metodo)).json()) as T;
 }
@@ -190,6 +215,10 @@ async function pedirRespuesta(ruta: string, senal?: AbortSignal, metodo?: "POST"
 
   if (respuesta.status === 401) {
     throw new SesionVencida();
+  }
+
+  if (respuesta.status === 429) {
+    throw new DemasiadosPedidos(segundosDeEspera(respuesta.headers.get("Retry-After")));
   }
 
   if (!respuesta.ok) {
@@ -548,8 +577,12 @@ export function traerVerificacion(examenId: number, sesionId: number, senal?: Ab
   return pedir<Verificacion>(rutaDeVerificacion(examenId, sesionId), senal);
 }
 
-/** Verifica ahora, contra la red. Puede tardar unos diez segundos. */
+/**
+ * Verifica ahora, contra la red. Puede tardar unos diez segundos. Con el relevo, el pedido a la red lo lleva el
+ * navegador de este docente: si estaba descansando, se lo despierta.
+ */
 export function verificar(examenId: number, sesionId: number, senal?: AbortSignal): Promise<Verificacion> {
+  despertarRelevo();
   return pedir<Verificacion>(rutaDeVerificacion(examenId, sesionId), senal, "POST");
 }
 

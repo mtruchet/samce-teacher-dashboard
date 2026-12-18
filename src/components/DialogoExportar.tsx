@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { descargar } from "../descarga";
-import { SesionVencida, type Descarga, type Formato } from "../services/sesionesService";
+import { DemasiadosPedidos, SesionVencida, type Descarga, type Formato } from "../services/sesionesService";
+import { textoDeEspera } from "./textoDeEspera";
 import { contenidoDelArchivo, TEXTO_FALLO, TEXTO_PREPARANDO } from "./textosDeExportar";
 import "./DialogoExportar.css";
 
@@ -32,6 +33,8 @@ export function DialogoExportar({ titulo, unaSola = false, aviso, pedir, onVenci
   const dialogo = useRef<HTMLDialogElement>(null);
   const [formato, setFormato] = useState<Formato>("csv");
   const [estado, setEstado] = useState<"eligiendo" | "preparando" | "fallo">("eligiendo");
+  /** Qué se dice cuando falla: lo de siempre, o que hay que esperar. */
+  const [textoDelFallo, setTextoDelFallo] = useState(TEXTO_FALLO);
   const corte = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -55,8 +58,12 @@ export function DialogoExportar({ titulo, unaSola = false, aviso, pedir, onVenci
       dialogo.current?.close();
     } catch (error) {
       if (control.signal.aborted) return;
-      if (error instanceof SesionVencida) onVencida();
-      else setEstado("fallo");
+      if (error instanceof SesionVencida) {
+        onVencida();
+        return;
+      }
+      setTextoDelFallo(error instanceof DemasiadosPedidos ? textoDeEspera(error) : TEXTO_FALLO);
+      setEstado("fallo");
     }
   }
 
@@ -87,7 +94,7 @@ export function DialogoExportar({ titulo, unaSola = false, aviso, pedir, onVenci
         {aviso ? <p className="dialogo__nota">{aviso}</p> : null}
         <div className="dialogo__estado">
           <p role="status">{preparando ? TEXTO_PREPARANDO : ""}</p>
-          {estado === "fallo" ? <p role="alert">{TEXTO_FALLO}</p> : null}
+          {estado === "fallo" ? <p role="alert">{textoDelFallo}</p> : null}
         </div>
         <div className="dialogo__acciones">
           <button type="button" className="boton-secundario" onClick={() => dialogo.current?.close()}>

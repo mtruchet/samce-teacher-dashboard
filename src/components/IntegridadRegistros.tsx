@@ -1,7 +1,10 @@
 import { useEffect, useRef } from "react";
+import { descargar } from "../descarga";
 import { ArrowSquareOut } from "../iconos";
 import { ALCANCE, detallesDeIntegridad, leerIntegridad } from "../integridad";
+import { DemasiadosPedidos } from "../services/sesionesService";
 import { AnuncioVivo } from "./AnuncioVivo";
+import { textoDeEspera } from "./textoDeEspera";
 import { useAnuncio } from "./useAnuncio";
 import type { EstadoDeIntegridad } from "./useIntegridad";
 import "./AnalisisSesion.css";
@@ -16,13 +19,14 @@ import "./IntegridadRegistros.css";
  * lo entrega quien audita.
  */
 export function IntegridadRegistros({ sesionId, estado }: { sesionId: number; estado: EstadoDeIntegridad }) {
-  const { verificacion: v, verificando, fallo, verificar } = estado;
+  const { verificacion: v, propia, verificando, fallo, verificar } = estado;
   const [aviso, anunciar, silenciar] = useAnuncio();
   const lectura = v ? leerIntegridad(v) : null;
 
   // Se anuncia el resultado de haber apretado el botón, no el que ya estaba al entrar.
   const esperaba = useRef(false);
-  const texto = fallo ? FALLO : lectura ? [`${lectura.frase}.`, ...lectura.bajadas].join(" ") : "";
+  const textoDelFallo = fallo instanceof DemasiadosPedidos ? textoDeEspera(fallo) : fallo ? FALLO : "";
+  const texto = textoDelFallo || (lectura ? [`${lectura.frase}.`, ...lectura.bajadas].join(" ") : "");
   useEffect(() => {
     if (verificando) {
       esperaba.current = true;
@@ -48,7 +52,7 @@ export function IntegridadRegistros({ sesionId, estado }: { sesionId: number; es
               <div className="veredicto__texto">
                 <p className="veredicto__frase">{lectura.frase}</p>
                 {lectura.bajadas.map((b) => <p className="veredicto__bajada" key={b}>{b}</p>)}
-                {detallesDeIntegridad(v).map((d) => <p className="veredicto__bajada cifra" key={d}>{d}</p>)}
+                {detallesDeIntegridad(v, propia).map((d) => <p className="veredicto__bajada cifra" key={d}>{d}</p>)}
               </div>
             </div>
             {lectura.sePuedeVerificar ? (
@@ -63,13 +67,13 @@ export function IntegridadRegistros({ sesionId, estado }: { sesionId: number; es
               </button>
             ) : null}
           </div>
-          {fallo ? <p className="analisis__aviso">{FALLO}</p> : null}
+          {textoDelFallo ? <p className="analisis__aviso">{textoDelFallo}</p> : null}
           {lectura.sePuedeVerificar ? (
             <div className="integridad__comprobar">
               <p className="integridad__alcance">{ALCANCE}</p>
               <div className="integridad__acciones">
                 {v.receipt ? (
-                  <button type="button" className="boton-texto" onClick={() => descargar(`sesion-${sesionId}.rd`, v.receipt!)}>
+                  <button type="button" className="boton-texto" onClick={() => descargarComprobante(`sesion-${sesionId}.rd`, v.receipt!)}>
                     Descargar el comprobante
                   </button>
                 ) : null}
@@ -103,11 +107,7 @@ export function IntegridadRegistros({ sesionId, estado }: { sesionId: number; es
 
 const FALLO = "No se pudo pedir la verificación. Probá de nuevo.";
 
-function descargar(nombre: string, contenido: string) {
-  const url = URL.createObjectURL(new Blob([contenido], { type: "application/octet-stream" }));
-  const enlace = document.createElement("a");
-  enlace.href = url;
-  enlace.download = nombre;
-  enlace.click();
-  URL.revokeObjectURL(url);
+/** El mismo camino que la exportación: el enlace va al documento y la dirección se libera después del clic. */
+function descargarComprobante(nombre: string, recibo: string) {
+  descargar({ nombre, contenido: new Blob([recibo], { type: "application/octet-stream" }) });
 }

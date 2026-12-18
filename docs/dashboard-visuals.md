@@ -258,7 +258,12 @@ lugar.
   - Sin sello («Todavía sin sellar», con desde cuándo se sella) o con el sello en
     curso no hay botón. La pantalla vuelve a mirar cada minuto hasta que se sella.
   - Al entrar muestra la última verificación. Si nunca se verificó no hay ninguna
-    fecha: la del sello la dice la red, y recién se sabe al verificar.
+    fecha: la del sello la dice la red, y recién se sabe al verificar. Con el
+    relevo, el backend no le muestra a nadie una verificación guardada, porque la
+    trajo el navegador de quien la pidió (AU77). El panel le recuerda a cada
+    docente, en su navegador, la última que hizo él de esa sesión, y lo aclara:
+    «Lo verificaste vos el … a las …, desde este navegador» (AU81,
+    `verificacionPropia.ts`). Los demás docentes ven la sesión sin verificar.
   - El resultado de apretar el botón se anuncia a los lectores de pantalla. El
     código de la razón nunca se muestra, y tampoco se ofrece el documento sellado:
     lo entrega quien audita.

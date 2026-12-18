@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as descarga from "../descarga";
-import { SesionVencida, type Descarga, type Formato } from "../services/sesionesService";
+import { DemasiadosPedidos, SesionVencida, type Descarga, type Formato } from "../services/sesionesService";
 import { expectLenguajeLlano } from "../test/lenguaje";
 import { BotonExportar } from "./BotonExportar";
 import { TEXTO_FALLO, TEXTO_PREPARANDO } from "./textosDeExportar";
@@ -62,7 +62,10 @@ describe("El botón y el diálogo de exportar (HU08)", () => {
   it("dice qué lleva el archivo, sin nombrar el índice", () => {
     montar({ aviso: "El rango tiene más de 1000 sesiones." });
     abrir();
-    expect(dialogo()).toHaveTextContent("Una fila por sesión, con el nombre del alumno");
+    expect(dialogo()).toHaveTextContent("Una fila por sesión, con el nombre y apellido del alumno tal como figura en el campus");
+    // Al alumno sin nombre el panel lo muestra como «Alumno 41» y el archivo dice «Sin nombre registrado» (AU67):
+    // la línea no puede prometer el nombre «como se ve en el panel».
+    expect(dialogo()).not.toHaveTextContent(/como se ven? en el panel/);
     expect(dialogo()).toHaveTextContent("El rango tiene más de 1000 sesiones.");
     expect(dialogo()).not.toHaveTextContent(/índice/i);
     expectLenguajeLlano(dialogo());
@@ -73,7 +76,8 @@ describe("El botón y el diálogo de exportar (HU08)", () => {
     abrir();
     expect(dialogo()).toHaveTextContent("Los datos de la sesión en una fila");
     fireEvent.click(within(dialogo()).getByRole("radio", { name: /PDF/ }));
-    expect(dialogo()).toHaveTextContent("La ficha de la sesión");
+    expect(dialogo()).toHaveTextContent("La ficha de la sesión, con el nombre y apellido del alumno tal como figura en el campus");
+    expect(dialogo()).not.toHaveTextContent(/como se ven? en el panel/);
   });
 
   it("descarga en el formato elegido, avisa mientras lo prepara, se cierra y devuelve el foco", async () => {
@@ -107,6 +111,19 @@ describe("El botón y el diálogo de exportar (HU08)", () => {
     await contestar();
     expect(pedir).toHaveBeenCalledTimes(2);
     expect(descarga.descargar).toHaveBeenCalledTimes(1);
+  });
+
+  it("si se pasó del límite de pedidos dice que hay que esperar, y después vuelve al aviso de siempre", async () => {
+    const { pedir, fallar } = pedidoAMano();
+    montar({ pedir });
+    abrir();
+    apretar("Descargar");
+    await fallar(new DemasiadosPedidos(null));
+    expect(within(dialogo()).getByRole("alert")).toHaveTextContent("Hiciste muchos pedidos seguidos. Esperá unos segundos y probá de nuevo.");
+    expectLenguajeLlano(dialogo());
+    apretar("Reintentar");
+    await fallar(new Error("500"));
+    expect(within(dialogo()).getByRole("alert")).toHaveTextContent(TEXTO_FALLO);
   });
 
   it("cancelar corta el pedido y no descarga nada aunque llegue", async () => {

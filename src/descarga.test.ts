@@ -16,7 +16,7 @@ describe("descargar", () => {
       bajado.push(`${this.href} ${this.download} ${this.isConnected}`);
     });
     const contenido = new Blob(["hola"]);
-    descargar({ nombre: "samce_historial.csv", contenido, recortada: false });
+    descargar({ nombre: "samce_historial.csv", contenido });
     expect(URL.createObjectURL).toHaveBeenCalledWith(contenido);
     expect(bajado).toEqual(["blob:archivo samce_historial.csv true"]);
     expect(document.querySelector("a")).toBeNull();

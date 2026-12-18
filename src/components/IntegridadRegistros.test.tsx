@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as relevo from "../services/relevo";
 import * as servicio from "../services/sesionesService";
 import { esperar, sesionNumerada, verificacion } from "../test/fabricas";
 import { expectLenguajeLlano } from "../test/lenguaje";
@@ -90,6 +91,18 @@ describe("Integridad de los registros (HU09)", () => {
     expect(anuncio()).toMatch(/^No se pudo consultar la red\./);
   });
 
+  it("si se pasó del límite de pedidos dice que hay que esperar, no solo que pruebe de nuevo", async () => {
+    const { container } = await montar({ result: "intact", ...PUBLICADA });
+    vi.spyOn(servicio, "verificar").mockRejectedValue(new servicio.DemasiadosPedidos(3));
+    fireEvent.click(boton()!);
+    await esperar();
+    const texto = "Hiciste muchos pedidos seguidos. Esperá 3 segundos y probá de nuevo.";
+    expect(anuncio()).toBe(texto);
+    expect(container.querySelector(".analisis__aviso")).toHaveTextContent(texto);
+    expect(screen.getByText("Íntegro")).toBeInTheDocument();
+    expectLenguajeLlano(container);
+  });
+
   it("«Alterado» no usa nada de los niveles de riesgo", async () => {
     const { container } = await montar({ result: "altered", reason: "registros_cambiados", ...PUBLICADA });
     expect(container.querySelector(".integridad__alterado")).not.toBeNull();
@@ -111,9 +124,19 @@ describe("Integridad de los registros (HU09)", () => {
     URL.createObjectURL = vi.fn((b: Blob) => { contenido = b; return "blob:x"; }) as never;
     URL.revokeObjectURL = vi.fn();
     let nombre = "";
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { nombre = this.download; });
+    let enElDocumento = false;
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      nombre = this.download;
+      enElDocumento = this.isConnected;
+    });
     fireEvent.click(screen.getByRole("button", { name: "Descargar el comprobante" }));
     expect(nombre).toBe("sesion-7.rd");
+    // Como la exportación: el enlace está en el documento al hacer clic, y la dirección se libera recién después,
+    // porque algunos navegadores la leen pasado el clic.
+    expect(enElDocumento).toBe(true);
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+    await act(async () => vi.advanceTimersByTimeAsync(0));
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:x");
     vi.useRealTimers();
     const texto = await new Promise((listo) => {
       const lector = new FileReader();
@@ -149,5 +172,73 @@ describe("Integridad de los registros (HU09)", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Verificar" })[1]);
     await esperar();
     expect(onVencida).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("la última verificación de este docente, con el relevo (HU09, criterio 9, AU81)", () => {
+  const VERIFICADA = { result: "intact" as const, verified_at: "2026-12-15T22:52:00.000Z", published_at: "2026-12-15T21:10:00.000Z" };
+  const ingresarComo = (username: string) =>
+    sessionStorage.setItem("samce_session", JSON.stringify({
+      token: "t", username, displayName: "Docente de Prueba", role: "docente", courseId: 2, courseName: "Sistemas de Información II",
+    }));
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    ingresarComo("docente.demo");
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    sessionStorage.clear();
+  });
+
+  /** Verifica, sale del detalle y vuelve: el backend da la sesión sellada como nunca verificada. */
+  async function verificarYVolver() {
+    const { unmount } = await montar();
+    vi.spyOn(servicio, "verificar").mockResolvedValue(verificacion(VERIFICADA));
+    fireEvent.click(boton()!);
+    await esperar();
+    unmount();
+    return montar();
+  }
+
+  it("al volver a abrir el detalle muestra la que hizo él, y aclara que es suya", async () => {
+    vi.spyOn(relevo, "modoDeLaRed").mockReturnValue("relevo");
+    const { container } = await verificarYVolver();
+    expect(screen.getByText("Íntegro")).toBeInTheDocument();
+    expect(screen.getByText(/^Lo verificaste vos el .+, desde este navegador\.$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Huella sellada el /)).toBeInTheDocument();
+    expect(boton()).toHaveTextContent("Verificar");
+    expectLenguajeLlano(container);
+  });
+
+  it("recién verificada también dice que es suya", async () => {
+    vi.spyOn(relevo, "modoDeLaRed").mockReturnValue("relevo");
+    await montar();
+    vi.spyOn(servicio, "verificar").mockResolvedValue(verificacion(VERIFICADA));
+    fireEvent.click(boton()!);
+    await esperar();
+    expect(screen.getByText(/^Lo verificaste vos el /)).toBeInTheDocument();
+  });
+
+  it("otro docente en el mismo navegador ve la sesión sin verificar", async () => {
+    vi.spyOn(relevo, "modoDeLaRed").mockReturnValue("relevo");
+    const { unmount } = await verificarYVolver();
+    unmount();
+    ingresarComo("otra.docente");
+    const { container } = await montar();
+    expect(screen.getByText("Registros sellados")).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/Verificado el|Lo verificaste|Huella sellada/);
+  });
+
+  it("con la conexión directa no cambia nada: manda lo que guardó el backend", async () => {
+    vi.spyOn(relevo, "modoDeLaRed").mockReturnValue("directo");
+    const { container } = await verificarYVolver();
+    expect(localStorage.length).toBe(0);
+    expect(screen.getByText("Registros sellados")).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/Lo verificaste/);
+
+    await montar({ result: "intact", ...PUBLICADA });
+    expect(screen.getAllByText(/^Verificado el /)).toHaveLength(1);
   });
 });

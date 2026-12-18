@@ -154,12 +154,13 @@ panel (ver `samce-entorno-moodle` y `samce-moodle-plugin`).
 | | |
 |---|---|
 | `VITE_API_URL` | dirección de `samce-backend` |
-| `VITE_MOODLE_URL` | dirección del campus, para volver a él y para el enlace del panel general |
-| `VITE_BFA_TSA_URL` | la red de sellado, adonde el navegador lleva los pedidos del backend si este no llega. Solo hace falta para probar con un simulador |
+| `VITE_MOODLE_URL` | dirección del campus, para volver a él y para el enlace del panel general. Con el mismo origen que `wwwroot` de Moodle (esquema, dominio y puerto): el logo de la institución lo sirve el campus, y con otro origen la política del panel lo frena |
+| `VITE_BFA_TSA_URL` | la red de sellado, adonde el navegador lleva los pedidos del backend si este no llega. Por defecto, la API de la BFA. Solo hace falta para probar con un simulador |
 
 Todas tienen un valor de respaldo si faltan, para que una variable sin definir
-no deje `undefined` en el medio de una dirección. Igual conviene definirlas: el
-respaldo del backend es el de desarrollo.
+no deje `undefined` en el medio de una dirección. Una instalación propia define
+siempre las dos primeras: el respaldo del backend es el de desarrollo, y el del
+campus es la réplica del equipo.
 
 **También deciden con quién puede hablar el panel.** La construcción escribe en la
 página una política de seguridad de contenido (`politica.ts`) que solo permite el
@@ -241,3 +242,20 @@ Pensado para Vercel, con `vercel.json` reescribiendo las rutas al `index.html`
 para que funcionen las direcciones profundas. Hay que definir `VITE_API_URL` y
 `VITE_MOODLE_URL` en el proyecto. Está desplegado en Vercel, que publica solo
 cada vez que algo entra en `main`.
+
+**Fuera de Vercel.** `npm run build` deja el panel en `dist/`, y cualquier
+servidor de archivos lo puede publicar si hace lo mismo que `vercel.json`:
+
+- **Manda todas las rutas a `index.html`.** El panel tiene sus propias rutas
+  (`/auth/callback`, `/panel`, `/panel/historial`). Sin el reenvío, el servidor
+  busca un archivo con ese nombre, responde 404 y el docente no entra.
+- **Pone las cabeceras de seguridad** de `vercel.json` en todas las respuestas:
+  `Content-Security-Policy: frame-ancestors 'none'`, `X-Frame-Options: DENY`,
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` y
+  `Permissions-Policy`. `frame-ancestors` solo vale como cabecera, no dentro
+  de la página.
+- **Lo sirve con HTTPS.** El ajuste `panelurl` del complemento no acepta otra
+  cosa.
+
+Las variables se definen antes de `npm run build`: quedan escritas en lo
+construido, y cambiarlas obliga a construir de nuevo.

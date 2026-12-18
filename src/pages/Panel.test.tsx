@@ -89,6 +89,30 @@ describe("El pulso del panel en el registro de un intento", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Carla Ruiz");
   });
 
+  // N3 (15/12): con una sesión en curso, «Finalizadas» dice «49 de 120». Es lo esperado: la página de 50 es de la
+  // lista entera, con las en curso primero para que nunca queden fuera, así que la primera trae 1 en curso y 49
+  // finalizadas. El recuento dice cuántas finalizadas se ven de cuántas hay, y «Ver más sesiones» trae el resto.
+  it("la página de 50 es de las dos listas: con una en curso, «Finalizadas» dice «49 de 120»", async () => {
+    const finalizadas = Array.from({ length: 120 }, (_, i) => ({
+      ...entregadaHaceRato(), id: 300 + i, moodle_attempt_id: 9300 + i, moodle_user_id: 500 + i, student_name: `Alumno ${i}`,
+    }));
+    vi.mocked(sesionesService.traerExamenes).mockResolvedValue([{ ...EXAMEN, open_sessions: 1, closed_sessions: 120, abandoned_sessions: 0 }]);
+    vi.mocked(sesionesService.traerSesiones).mockImplementation(async (_id: number, limite = sesionesService.SESIONES_POR_PAGINA) =>
+      pagina([rindiendo, ...finalizadas].slice(0, limite), 121));
+    const cuenta = (titulo: string) =>
+      screen.getByRole("heading", { name: titulo }).parentElement!.querySelector(".lamina__cuenta")!.textContent;
+
+    montar("/panel?examen=1");
+    await esperar();
+    expect(sesionesService.traerSesiones).toHaveBeenLastCalledWith(1, 50, expect.anything(), expect.any(AbortSignal));
+    expect(cuenta("En curso")).toBe("1");
+    expect(cuenta("Finalizadas")).toBe("49 de 120");
+
+    fireEvent.click(screen.getByRole("button", { name: "Ver más sesiones" }));
+    await esperar();
+    expect(cuenta("Finalizadas")).toBe("99 de 120");
+  });
+
   it("si se corta la lista de sesiones, eso se avisa antes que el registro quieto", async () => {
     montar("/panel?examen=1&sesion=5");
     await esperar();

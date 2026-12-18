@@ -9,7 +9,8 @@ import { getStoredSession } from "./authService";
  * devuelve la respuesta. El panel no decide nada ni interpreta nada: qué sellar y qué quiere decir cada respuesta lo
  * sabe el backend. Lo que pasa son huellas y recibos, que no dicen nada de nadie.
  *
- * Si el backend llega directo contesta 404 a la primera pregunta, y el panel no vuelve a preguntar.
+ * Si el backend llega directo contesta 404 a la primera pregunta, con su propio mensaje, y el panel no vuelve a
+ * preguntar. Un 404 sin ese mensaje no viene del backend y se trata como cualquier otra falla.
  */
 
 /** Un pedido para llevar. A qué servidor se lleva lo decide el panel, nunca el backend. */
@@ -41,6 +42,40 @@ const dormir = (ms: number, senal: AbortSignal) =>
     senal.addEventListener("abort", terminar);
   });
 
+/** Lo que contesta el backend cuando le habla directo a la red (network_relay.go). */
+const NO_HACE_FALTA = "the backend does not need a relay";
+
+async function esElDelBackend(r: Response): Promise<boolean> {
+  try {
+    return ((await r.json()) as { error?: unknown })?.error === NO_HACE_FALTA;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Cómo le habla el backend a la red, según lo que contestó al relevo: "directo" si dijo que no hace falta, "relevo" si
+ * le pidió o le ofreció pedidos, "desconocido" mientras no contestó. Lo usa la memoria de la verificación (AU81).
+ */
+export type ModoDeLaRed = "desconocido" | "relevo" | "directo";
+let modo: ModoDeLaRed = "desconocido";
+
+export function modoDeLaRed(): ModoDeLaRed {
+  return modo;
+}
+
+/** Los relevos que están descansando, para despertarlos. */
+const despertadores = new Set<() => void>();
+
+/**
+ * El docente acaba de pedir una verificación. El backend se la da solo a su navegador, así que si el relevo de este
+ * navegador estaba descansando vuelve a preguntar ya: si no, el pedido esperaría hasta diez minutos y el docente vería
+ * «No se pudo consultar la red» aunque la red ya conteste.
+ */
+export function despertarRelevo(): void {
+  for (const despertar of despertadores) despertar();
+}
+
 /** Lleva pedidos hasta que `senal` se cancele, o hasta que el backend diga que no hace falta. */
 export async function relevar(senal: AbortSignal): Promise<void> {
   let espera = ESPERA_INICIAL;
@@ -55,9 +90,13 @@ export async function relevar(senal: AbortSignal): Promise<void> {
         body: pedido.body,
         credentials: "omit",
         referrerPolicy: "no-referrer",
+        // Como el adaptador del backend, no sigue redirecciones: seguirla podría llevar la huella a otro lado. La
+        // redirección llega opaca, con estado 0, y el backend la trata como un viaje que no llegó y la reintenta.
+        redirect: "manual",
         signal: AbortSignal.any([senal, AbortSignal.timeout(PLAZO_DE_LA_RED)]),
       });
-      respuesta = { status: r.status, body: await r.text() };
+      // Contestó, aunque sea con una redirección: este navegador llega a la red y no cuenta como viaje perdido.
+      respuesta = r.type === "opaqueredirect" ? { status: 0, body: "" } : { status: r.status, body: await r.text() };
       perdidos = 0;
     } catch {
       if (senal.aborted) return;
@@ -77,7 +116,12 @@ export async function relevar(senal: AbortSignal): Promise<void> {
     if (!sesion) return;
     if (perdidos >= VIAJES_PERDIDOS) {
       perdidos = 0;
-      await dormir(DESCANSO_MS, senal);
+      // La verificación que pide el docente solo la puede llevar su navegador: si la pide, el descanso termina.
+      const despertar = new AbortController();
+      const alDespertar = () => despertar.abort();
+      despertadores.add(alDespertar);
+      await dormir(DESCANSO_MS, AbortSignal.any([senal, despertar.signal]));
+      despertadores.delete(alDespertar);
       continue;
     }
     const cabeceras = { Authorization: `Bearer ${sesion.token}` };
@@ -86,8 +130,18 @@ export async function relevar(senal: AbortSignal): Promise<void> {
         headers: cabeceras,
         signal: AbortSignal.any([senal, AbortSignal.timeout(PLAZO_DE_LA_PREGUNTA)]),
       });
-      // No hace falta, o el ingreso venció: de eso avisa el resto del panel.
-      if (r.status === 404 || r.status === 401) return;
+      // El ingreso venció: de eso avisa el resto del panel.
+      if (r.status === 401) return;
+      // Solo el 404 del backend dice que no hace falta. Otro, por ejemplo del borde del alojamiento durante un
+      // redespliegue, es una falla más: se espera y se vuelve a preguntar.
+      if (r.status === 404) {
+        if (await esElDelBackend(r)) {
+          modo = "directo";
+          return;
+        }
+        throw new Error("el relevo respondió 404");
+      }
+      if (r.status === 200 || r.status === 204) modo = "relevo";
       if (r.status === 200) {
         const pedido = (await r.json()) as Pedido;
         // Sin esperarlo: mientras viaja puede llegar otro, por ejemplo la verificación que el docente acaba de pedir.
