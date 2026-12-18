@@ -358,7 +358,7 @@ En el panel publicado, cada docente ve solo las verificaciones que hizo él. Al 
 
 El recuadro se actualiza solo cada minuto mientras la sesión no está sellada, así que si se deja abierto se la ve pasar a «Registros sellados».
 
-En el panel publicado, la huella de una sesión se publica mientras algún docente tiene el panel abierto. Hasta entonces, una sesión recién finalizada figura «Todavía sin sellar» o «Sellado en curso».
+En el panel publicado, la huella de una sesión se publica mientras algún docente del curso tiene el panel abierto. Hasta entonces, una sesión recién finalizada figura «Todavía sin sellar» o «Sellado en curso».
 
 ![Figura 17. Sesión Recién Finalizada, «Todavía sin sellar».](screenshots/17-not-sealed-yet.png)
 
