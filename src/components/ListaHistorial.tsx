@@ -6,6 +6,7 @@ import { nombreDeAlumno, type SesionDelHistorial } from "../services/sesionesSer
 import { IndicadorSesion } from "./IndicadorSesion";
 import "./ListaSesiones.css";
 import "./ListaHistorial.css";
+import { sinInicio } from "../inicioDeLaSesion";
 
 /**
  * Las sesiones del historial (HU07): finalizadas, de todas las evaluaciones del docente, de la que cerró último a la
@@ -77,7 +78,7 @@ export function ListaHistorial({ sesiones, onVer }: Props) {
                 </td>
                 <td className="tabla__der tabla__hora">
                   <span className="tabla__rotulo-angosto" aria-hidden="true">Empezó </span>
-                  <time className="cifra" dateTime={s.started_at}>{cuando(s.started_at)}</time>
+                  {sinInicio(s) ? "sin registrar" : <time className="cifra" dateTime={s.started_at}>{cuando(s.started_at)}</time>}
                 </td>
                 <td className="tabla__der tabla__fin">
                   <span className="tabla__rotulo-angosto" aria-hidden="true">Terminó </span>
