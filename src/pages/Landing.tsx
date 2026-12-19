@@ -11,6 +11,7 @@ import { TresCapas } from "../components/TresCapas";
 import { Cadena } from "../components/Cadena";
 import { Rubro } from "../components/Rubro";
 import { EntradaMoodle } from "../components/EntradaMoodle";
+import { Salto } from "../components/Salto";
 import "./Landing.css";
 
 export function Landing() {
@@ -29,7 +30,7 @@ export function Landing() {
 
   return (
     <>
-      <a className="salto" href="#inicio">Ir al contenido</a>
+      <Salto destino="inicio" />
       <Cabecera secciones={secciones} />
 
       <main id="inicio">

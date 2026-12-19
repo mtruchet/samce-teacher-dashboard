@@ -111,7 +111,7 @@ a {
 /* Un título que recibe el foco por programa (el h1 al cambiar de vista, con tabIndex -1) no es un control: con
    el anillo parecía un botón, y el anillo casi tocaba las letras. El lector lo anuncia igual. El contorno
    transparente de arriba queda, como en todo el panel, para colores forzados. */
-:is(h1, h2, h3)[tabindex="-1"]:focus-visible {
+:is(h1, h2, h3, main)[tabindex="-1"]:focus-visible {
   box-shadow: none;
 }
 

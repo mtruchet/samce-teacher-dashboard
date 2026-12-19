@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { clearSession } from "../services/authService";
 import {
   SESIONES_POR_PAGINA, SesionVencida, traerHistorial, type Historial, type PedidoDeHistorial,
 } from "../services/sesionesService";
@@ -24,12 +25,18 @@ export function useHistorial(pedido: PedidoDeHistorial | null, paginas: number) 
     const corte = new AbortController();
     traerHistorial(JSON.parse(clave) as PedidoDeHistorial, paginas * SESIONES_POR_PAGINA, 0, corte.signal).then(
       (historial) => {
-        if (!corte.signal.aborted) setRespuesta({ clave: `${clave}|${paginas}`, historial });
+        if (corte.signal.aborted) return;
+        setRespuesta({ clave: `${clave}|${paginas}`, historial });
+        // Si este mismo pedido había fallado antes, ya no: al volver a él con Atrás, el aviso taparía la respuesta.
+        setFallo((f) => (f === vuelta ? null : f));
       },
       (error: unknown) => {
         if (corte.signal.aborted) return;
-        if (error instanceof SesionVencida) setVencida(true);
-        else setFallo(vuelta);
+        if (error instanceof SesionVencida) {
+          // Como el panel: el ingreso vencido no queda guardado para cuando vuelva con Atrás.
+          clearSession();
+          setVencida(true);
+        } else setFallo(vuelta);
       }
     );
     return () => corte.abort();

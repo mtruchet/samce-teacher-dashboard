@@ -81,8 +81,11 @@ export function DialogoExportar({ titulo, unaSola = false, aviso, pedir, onVenci
                 name={`${id}-formato`}
                 value={valor}
                 checked={formato === valor}
-                disabled={preparando}
-                onChange={() => setFormato(valor)}
+                // Como el botón, no se deshabilita mientras prepara: si el foco está acá, se caería del diálogo.
+                aria-disabled={preparando || undefined}
+                onChange={() => {
+                  if (!preparando) setFormato(valor);
+                }}
               />
               <span>
                 <strong>{nombre}</strong>, {para}

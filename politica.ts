@@ -41,6 +41,12 @@ export function politicaEnLaPagina(entorno: Record<string, string>): Plugin {
   return {
     name: "samce-politica-de-contenido",
     apply: "build",
+    // Sin ellas el panel construido apunta a la réplica del equipo o a la propia máquina: en otra instalación, es un error.
+    buildStart() {
+      for (const nombre of ["VITE_API_URL", "VITE_MOODLE_URL"] as const) {
+        if (!entorno[nombre]) this.warn(`falta ${nombre}: el panel va a usar ${direcciones[nombre]}`);
+      }
+    },
     transformIndexHtml: () => [
       {
         tag: "meta",

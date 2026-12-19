@@ -209,6 +209,19 @@ describe("Enrutado y acceso", () => {
     expect(screen.getByRole("link", { name: /Ir ahora al aula virtual/i })).toBeInTheDocument();
   });
 
+  it.each(["/panel", "/panel/historial"])("con la sesión iniciada, %s le pregunta al backend si hay algo para llevar a la red de sellado", async (ruta) => {
+    vi.spyOn(sesionesService, "traerHistorial").mockResolvedValue({ sessions: [], total: 0, truncated: false });
+    const pedidos = vi.fn(async (url: string) => {
+      void url;
+      return new Response(JSON.stringify({ error: "the backend does not need a relay" }), { status: 404 });
+    });
+    vi.stubGlobal("fetch", pedidos);
+    guardarSesion();
+    window.history.pushState({}, "", ruta);
+    render(<App />);
+    await waitFor(() => expect(pedidos.mock.calls.map(([url]) => url)).toContainEqual(expect.stringMatching(/\/network-relay\/next$/)));
+  });
+
   it("expulsa del panel cuando la sesión guardada está rota", async () => {
     // Un objeto verdadero pero sin los campos de una sesión: antes alcanzaba
     // para abrir el área privada.

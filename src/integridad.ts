@@ -99,6 +99,13 @@ export function detallesDeIntegridad(v: Verificacion, propia = false): string[] 
   return lineas;
 }
 
+/**
+ * Con el relevo, a la red le pregunta el navegador de quien verifica, y el backend cree lo que trae. No es una prueba
+ * independiente de esa persona: para eso está la página de la red (docs/sealing-network.md §1 del backend).
+ */
+export const QUIEN_PREGUNTA =
+  "La consulta a la red la hace este navegador. Una comprobación que no dependa de él se hace en la página de la red, con el documento de la sesión.";
+
 /** Qué prueba un sello y qué no. Va siempre que haya algo sellado. */
 export const ALCANCE =
   "El sello permite saber si los registros guardados cambiaron desde que se sellaron. No prueba que lo registrado sea cierto, ni dice nada de antes de esa fecha.";

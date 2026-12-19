@@ -29,6 +29,9 @@ const PLAZO_DE_LA_RED = 9_000;
 const VIAJES_PERDIDOS = 3;
 export const DESCANSO_MS = 10 * 60_000;
 const ESPERA_INICIAL = 5_000;
+/** Cuántas veces, y cada cuánto, se le lleva una respuesta al backend. Entra en los 10 segundos que la espera. */
+const INTENTOS_DE_DEVOLVER = 3;
+const ESPERA_PARA_DEVOLVER = 700;
 const ESPERA_MAXIMA = 60_000;
 
 const dormir = (ms: number, senal: AbortSignal) =>
@@ -102,13 +105,29 @@ export async function relevar(senal: AbortSignal): Promise<void> {
       if (senal.aborted) return;
       perdidos += 1;
     }
-    // Si no llega, el backend se cansa de esperar y lo reintenta solo.
-    await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.NETWORK_RELAY}/${pedido.id}`, {
-      method: "POST",
-      headers: { ...cabeceras, "Content-Type": "application/json" },
-      body: JSON.stringify(respuesta),
-      signal: senal,
-    }).catch(() => undefined);
+    await devolver(pedido, respuesta, cabeceras);
+  }
+
+  /**
+   * Le entrega al backend lo que contestó la red. Insiste si no llega: en un `stamp/` la huella ya quedó publicada, y sin
+   * el recibo el backend la publicaría otra vez. Deja de insistir cuando el backend ya no espera la respuesta.
+   */
+  async function devolver(pedido: Pedido, respuesta: { status: number; body: string }, cabeceras: Record<string, string>) {
+    for (let intento = 1; intento <= INTENTOS_DE_DEVOLVER; intento++) {
+      try {
+        const r = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.NETWORK_RELAY}/${pedido.id}`, {
+          method: "POST",
+          headers: { ...cabeceras, "Content-Type": "application/json" },
+          body: JSON.stringify(respuesta),
+          signal: senal,
+        });
+        if (r.status < 500) return;
+      } catch {
+        if (senal.aborted) return;
+      }
+      if (intento < INTENTOS_DE_DEVOLVER) await dormir(ESPERA_PARA_DEVOLVER, senal);
+      if (senal.aborted) return;
+    }
   }
 
   while (!senal.aborted) {
