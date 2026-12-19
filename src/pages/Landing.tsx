@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ArrowRight, Materia } from "../iconos";
 import { Cabecera } from "../components/Cabecera";
@@ -19,6 +20,12 @@ export function Landing() {
   const publico = leerPublico(parametros);
   const v = VOCABULARIO[publico];
   const secciones = seccionesDe(v);
+
+  useEffect(() => {
+    document.title = v.titulo;
+  }, [v]);
+  // Las pantallas que no ponen título propio cuentan con el de siempre.
+  useEffect(() => () => void (document.title = VOCABULARIO.universidades.titulo), []);
 
   function elegir(nuevo: Publico) {
     const siguientes = new URLSearchParams(parametros);

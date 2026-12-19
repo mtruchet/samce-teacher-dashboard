@@ -5,6 +5,16 @@
   background: var(--sup-1);
 }
 
+/* La cabecera es fija: al tabular hacia atrás, lo enfocado quedaba debajo de ella (WCAG 2.4.11), como en la barra del
+   panel. A los saltos del índice se les descuenta lo mismo, así caen donde siempre (ver [id] en base.css). */
+html:has(.cabecera) {
+  scroll-padding-top: calc(var(--cabecera-baja) + var(--e2));
+}
+
+html:has(.cabecera) [id] {
+  scroll-margin-top: calc(1.5rem - var(--e2));
+}
+
 .cabecera__fila {
   display: flex;
   align-items: center;

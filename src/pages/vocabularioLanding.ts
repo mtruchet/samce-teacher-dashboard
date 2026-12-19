@@ -20,6 +20,8 @@ export const leerPublico = (parametros: URLSearchParams): Publico =>
   parametros.get(PARAMETRO_DEL_PUBLICO) === "organizaciones" ? "organizaciones" : "universidades";
 
 const UNIVERSIDADES = {
+  /** El título de la pestaña; este es el mismo de index.html. */
+  titulo: "SAMCE — Panel Docente",
   losExamenes: "los exámenes",
   unExamen: "un examen",
   elExamen: "el examen",
@@ -46,6 +48,7 @@ export type Vocabulario = typeof UNIVERSIDADES;
 export const VOCABULARIO: Record<Publico, Vocabulario> = {
   universidades: UNIVERSIDADES,
   organizaciones: {
+    titulo: "SAMCE — Panel de supervisión",
     losExamenes: "las evaluaciones",
     unExamen: "una evaluación",
     elExamen: "la evaluación",

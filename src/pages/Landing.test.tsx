@@ -16,7 +16,8 @@ const montar = (direccion = "/") =>
     </MemoryRouter>
   );
 
-/** El texto de la página sin la alerta de muestra, que es la del panel y dice «examen» para todos, ni el nombre del sistema. */
+/** El texto de la página sin las explicaciones de la alerta de muestra, que son las del panel y dicen «examen» para
+ *  todos, ni el nombre del sistema. La barra de la alerta queda: sus ejemplos sí cambian. */
 function textoPropio(container: HTMLElement): string {
   const copia = container.cloneNode(true) as HTMLElement;
   copia.querySelectorAll(".analisis__alertas, .pie__nombre").forEach((n) => n.remove());
@@ -54,6 +55,15 @@ describe("Landing", () => {
     for (const enlace of screen.getAllByRole("link", { name: "El participante" })) expect(enlace).toHaveAttribute("href", "#alumno");
     fireEvent.click(screen.getByRole("radio", { name: "Universidades" }));
     expect(screen.getByTestId("lugar")).toBeEmptyDOMElement();
+  });
+
+  it("el título de la pestaña acompaña a la variante, y al salir queda el de siempre", () => {
+    const { unmount } = montar();
+    expect(document.title).toBe("SAMCE — Panel Docente");
+    fireEvent.click(screen.getByRole("radio", { name: "Organizaciones y empresas" }));
+    expect(document.title).toBe("SAMCE — Panel de supervisión");
+    unmount();
+    expect(document.title).toBe("SAMCE — Panel Docente");
   });
 
   it("la dirección elige la variante, y una que no existe es la de siempre", () => {
