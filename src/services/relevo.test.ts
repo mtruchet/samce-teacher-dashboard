@@ -113,6 +113,26 @@ describe("el relevo de la red de sellado", () => {
     expect(s.aLaRed()).toHaveLength(0);
   });
 
+  it("si la respuesta de la red no llega al backend, insiste: perderla publicaría la huella otra vez", async () => {
+    const s = simular([{ status: 200, pedido: PEDIDO }]);
+    const contestar = vi.mocked(fetch).getMockImplementation()!;
+    const vueltas = [() => Promise.reject(new TypeError("Failed to fetch")), async () => new Response(null, { status: 502 }), async () => new Response(null, { status: 204 })];
+    vi.mocked(fetch).mockImplementation((url, o) => (String(url).endsWith("/abc") ? vueltas.shift()!() : contestar(url, o)));
+    void relevar(corte.signal);
+    await andar(5_000);
+    expect(s.aLaRed()).toHaveLength(1);
+    expect(s.respuestas().map(([, o]) => o.body)).toEqual(Array(3).fill(JSON.stringify({ status: 200, body: '{"status":"success"}' })));
+  });
+
+  it("si el backend ya no espera esa respuesta, no insiste", async () => {
+    const s = simular([{ status: 200, pedido: PEDIDO }]);
+    const contestar = vi.mocked(fetch).getMockImplementation()!;
+    vi.mocked(fetch).mockImplementation((url, o) => (String(url).endsWith("/abc") ? Promise.resolve(new Response(null, { status: 404 })) : contestar(url, o)));
+    void relevar(corte.signal);
+    await andar(5_000);
+    expect(s.respuestas()).toHaveLength(1);
+  });
+
   it("si el backend falla, espera cada vez más", async () => {
     const s = simular([new Error("sin red"), { status: 502 }, { status: 204 }]);
     void relevar(corte.signal);

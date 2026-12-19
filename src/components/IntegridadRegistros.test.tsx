@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as relevo from "../services/relevo";
 import * as servicio from "../services/sesionesService";
+import { QUIEN_PREGUNTA } from "../integridad";
 import { esperar, sesionNumerada, verificacion } from "../test/fabricas";
 import { expectLenguajeLlano } from "../test/lenguaje";
 import { IntegridadRegistros } from "./IntegridadRegistros";
@@ -172,6 +173,19 @@ describe("Integridad de los registros (HU09)", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Verificar" })[1]);
     await esperar();
     expect(onVencida).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("quién le pregunta a la red", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+  it.each([["relevo", true], ["directo", false], ["desconocido", false]] as const)("con la conexión «%s», avisa que la consulta la hizo este navegador: %s", async (modo, avisa) => {
+    vi.spyOn(relevo, "modoDeLaRed").mockReturnValue(modo);
+    await montar();
+    expect(screen.queryAllByText(QUIEN_PREGUNTA)).toHaveLength(avisa ? 1 : 0);
   });
 });
 

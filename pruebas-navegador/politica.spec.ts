@@ -62,12 +62,36 @@ test("un script ajeno no corre y los datos no salen a otro sitio", async ({ page
   expect((await frenos()).map((f) => f.split(" ")[0]).sort()).toEqual(["connect-src", "img-src", "script-src-elem", "script-src-elem"]);
 });
 
-test("el navegador le puede llevar un pedido a la red de sellado", async ({ page }) => {
+test("la política deja salir a la red de sellado", async ({ page }) => {
   const frenos = await escucharFrenos(page);
   await simularBackend(page);
   // Después: la simulación del backend atiende todo lo que diga «/api/», y gana la última.
   await page.route("https://tsaapi.bfa.ar/**", (ruta) => ruta.fulfill({ json: { status: "success" }, headers: { "Access-Control-Allow-Origin": "*" } }));
   await abrir(page, VISTAS.lista);
   expect(await page.evaluate(() => fetch("https://tsaapi.bfa.ar/api/tsa/verify/", { method: "POST", body: "x" }).then((r) => r.status))).toBe(200);
+  expect(await frenos()).toEqual([]);
+});
+
+test("el panel le lleva un pedido del backend a la red de sellado y devuelve la respuesta", async ({ page }) => {
+  const frenos = await escucharFrenos(page);
+  await simularBackend(page);
+  const recibo = { status: "success", temporary_rd: "cmVjaWJv" };
+  const aLaRed: Array<{ url: string; cuerpo: string | null; ingreso?: string }> = [];
+  await page.route("https://tsaapi.bfa.ar/**", (ruta) => {
+    const r = ruta.request();
+    aLaRed.push({ url: r.url(), cuerpo: r.postData(), ingreso: r.headers().authorization });
+    return ruta.fulfill({ json: recibo, headers: { "Access-Control-Allow-Origin": "*" } });
+  });
+  let dados = 0;
+  await page.route("**/network-relay/next", async (ruta) => {
+    if (dados++ === 0) return ruta.fulfill({ json: { id: "abc", path: "stamp/", body: "file_hash=00ff" }, headers: { "Access-Control-Allow-Origin": "*" } });
+    await new Promise((listo) => setTimeout(listo, 2_000));
+    return ruta.fulfill({ status: 204, headers: { "Access-Control-Allow-Origin": "*" } }).catch(() => undefined);
+  });
+  const devuelta = page.waitForRequest((r) => r.url().endsWith("/network-relay/abc") && r.method() === "POST");
+  await abrir(page, VISTAS.lista);
+  expect((await devuelta).postDataJSON()).toEqual({ status: 200, body: JSON.stringify(recibo) });
+  // El ingreso del docente no va a la red.
+  expect(aLaRed).toEqual([{ url: "https://tsaapi.bfa.ar/api/tsa/stamp/", cuerpo: "file_hash=00ff", ingreso: undefined }]);
   expect(await frenos()).toEqual([]);
 });

@@ -377,7 +377,9 @@ A veces aparece además alguna de estas líneas. Ninguna cambia el resultado. So
 
 ### El comprobante y la página de la red
 
-Debajo del resultado, el recuadro repite qué prueba el sello y ofrece tres cosas.
+Debajo del resultado, el recuadro repite qué prueba el sello. En el panel publicado agrega *La consulta a la red la hace este navegador. Una comprobación que no dependa de él se hace en la página de la red, con el documento de la sesión.* Es para quien necesite una prueba independiente, por ejemplo en una auditoría.
+
+Después ofrece tres cosas.
 
 - «Descargar el comprobante» guarda el comprobante del sello que entregó la red. Sirve para que quien audite la sesión compruebe el sello sin depender de SAMCE.
 - «Comprobarlo en bfa.ar» abre en otra pestaña la página pública de sello de la Blockchain Federal Argentina (bfa.ar/sello). Esa página pide el comprobante y el documento de la sesión, que entrega quien hace la auditoría con su propia herramienta. Por eso el docente no puede comprobarlo ahí solo con la huella. El panel lo aclara con *Esa página pide el comprobante y el documento sellado de la sesión, que lo entrega quien hace la auditoría.*

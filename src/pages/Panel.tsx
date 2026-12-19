@@ -32,6 +32,7 @@ import { ResumenEvaluacion } from "../components/ResumenEvaluacion";
 import { Migas, type Escalon } from "../components/Migas";
 import { PulsoEnlace, type EstadoEnlace } from "../components/PulsoEnlace";
 import { PieDelPanel } from "../components/PieDelPanel";
+import { Salto } from "../components/Salto";
 import { SinSesion } from "./SinSesion";
 import { useFiltrosDeLaDireccion } from "./useFiltrosDeLaDireccion";
 import { useSesionesDelExamen } from "./useSesionesDelExamen";
@@ -682,7 +683,7 @@ export function Panel() {
 
   return (
     <>
-      <a className="salto" href="#sesiones">Ir al contenido</a>
+      <Salto destino="sesiones" />
 
       <BarraPanel
         docente={ingreso?.displayName || (ingreso?.username ?? "")}

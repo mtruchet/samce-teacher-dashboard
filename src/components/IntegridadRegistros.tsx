@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import { descargar } from "../descarga";
 import { ArrowSquareOut } from "../iconos";
-import { ALCANCE, detallesDeIntegridad, leerIntegridad } from "../integridad";
+import { ALCANCE, detallesDeIntegridad, leerIntegridad, QUIEN_PREGUNTA } from "../integridad";
+import { modoDeLaRed } from "../services/relevo";
 import { DemasiadosPedidos } from "../services/sesionesService";
 import { AnuncioVivo } from "./AnuncioVivo";
 import { textoDeEspera } from "./textoDeEspera";
@@ -71,6 +72,7 @@ export function IntegridadRegistros({ sesionId, estado }: { sesionId: number; es
           {lectura.sePuedeVerificar ? (
             <div className="integridad__comprobar">
               <p className="integridad__alcance">{ALCANCE}</p>
+              {modoDeLaRed() === "relevo" ? <p className="integridad__alcance">{QUIEN_PREGUNTA}</p> : null}
               <div className="integridad__acciones">
                 {v.receipt ? (
                   <button type="button" className="boton-texto" onClick={() => descargarComprobante(`sesion-${sesionId}.rd`, v.receipt!)}>

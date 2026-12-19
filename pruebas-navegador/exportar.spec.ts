@@ -126,3 +126,25 @@ test("en el detalle, «Exportar esta sesión» va sobre la línea de los demás 
   );
   expect(Math.abs(bases[0] - bases[1])).toBeLessThanOrEqual(1);
 });
+
+test("con Enter sobre el formato, el foco no se cae del diálogo mientras se prepara el archivo", async ({ page }) => {
+  await simularBackend(page);
+  let soltar = () => {};
+  const espera = new Promise<void>((listo) => (soltar = listo));
+  await page.route(/\/export\?/, async (ruta) => {
+    await espera;
+    await ruta.fulfill({ status: 500, headers: { "Access-Control-Allow-Origin": "*" } });
+  });
+  await abrir(page, VISTAS.lista);
+  await boton(page).click();
+  const csv = page.getByRole("radio", { name: /CSV/ });
+  await expect(csv).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog").getByRole("status")).toHaveText("Preparando el archivo…");
+  await expect(csv).toBeFocused();
+  // Mientras prepara, el formato no cambia.
+  await page.keyboard.press("ArrowDown");
+  await expect(csv).toBeChecked();
+  soltar();
+  await expect(page.getByRole("dialog").getByRole("alert")).toBeVisible();
+});

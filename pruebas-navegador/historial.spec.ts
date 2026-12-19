@@ -172,3 +172,17 @@ test("una fecha escrita con el teclado busca recién cuando está completa", asy
   await expect.poll(() => pedidos.at(-1)).toBe("2026-10-10");
   expect(pedidos.filter((d) => !d.startsWith("2026-"))).toEqual([]);
 });
+
+test("«Ir al contenido» en el detalle no pierde el camino de vuelta al historial", async ({ page }) => {
+  await abrir(page, VISTAS.historial);
+  await page.locator("button[data-sesion]").first().click();
+  await page.getByRole("heading", { name: "Registro de eventos" }).waitFor();
+  const miga = page.locator(".migas").getByRole("button", { name: "Historial" });
+  await expect(miga).toBeVisible();
+  await page.getByRole("link", { name: "Ir al contenido" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+  await expect(miga).toBeVisible();
+  await miga.click();
+  await expect(page.getByRole("heading", { level: 1, name: "Historial" })).toBeVisible();
+});

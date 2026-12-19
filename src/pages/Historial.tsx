@@ -13,6 +13,7 @@ import { ListaHistorial } from "../components/ListaHistorial";
 import { Migas } from "../components/Migas";
 import { PieDelPanel } from "../components/PieDelPanel";
 import { textoDelResultado, tituloDeLaExportacion } from "../components/textoDelResultado";
+import { Salto } from "../components/Salto";
 import { SinSesion } from "./SinSesion";
 import { useControlesDelHistorial } from "./useControlesDelHistorial";
 import { useHistorial } from "./useHistorial";
@@ -82,6 +83,11 @@ export function Historial() {
     navigate(`/panel?${destino}`, { state: vuelta });
   }
 
+  function vencerAlExportar() {
+    clearSession();
+    setVencidaAlExportar(true);
+  }
+
   function salir() {
     clearSession();
     navigate("/", { replace: true });
@@ -135,7 +141,7 @@ export function Historial() {
 
   return (
     <>
-      <a className="salto" href="#historial">Ir al contenido</a>
+      <Salto destino="historial" />
 
       <BarraPanel
         docente={ingreso?.displayName || (ingreso?.username ?? "")}
@@ -185,7 +191,7 @@ export function Historial() {
               deshabilitado={pendiente || !mostrada || mostrada.total === 0}
               aviso={mostrada?.truncated ? TEXTO_TOPE_EXPORTADO : null}
               pedir={(formato, senal) => exportarHistorial(controles, formato, senal)}
-              onVencida={() => setVencidaAlExportar(true)}
+              onVencida={vencerAlExportar}
             />
           </div>
         </section>

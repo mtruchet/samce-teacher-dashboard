@@ -157,10 +157,49 @@ describe("El historial del panel (HU07)", () => {
     expect(screen.getByText("Alumno 1")).toBeInTheDocument();
   });
 
-  it("con la sesión vencida manda a entrar de nuevo desde el campus", async () => {
+  it("un pedido que falló y después anduvo no deja el aviso tapando las sesiones", async () => {
+    const traer = contestar(varias(1));
+    traer.mockRejectedValueOnce(new Error("500"));
+    await montar();
+    expect(screen.getByRole("alert")).toHaveTextContent(TEXTO_ERROR);
+    const curso = screen.getByRole("combobox", { name: /Curso/ });
+    fireEvent.change(curso, { target: { value: "5" } });
+    await esperar();
+    fireEvent.change(curso, { target: { value: (curso as HTMLSelectElement).options[0].value } });
+    await esperar();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByText("Alumno 1")).toBeInTheDocument();
+  });
+
+  it("con la sesión vencida manda a entrar de nuevo desde el campus, y no deja guardado el ingreso", async () => {
     contestar([]).mockRejectedValue(new servicio.SesionVencida());
     await montar();
     expect(screen.getByRole("heading", { name: "Tu sesión venció" })).toBeInTheDocument();
+    expect(sessionStorage.getItem("samce_session")).toBeNull();
+  });
+
+  it("si vence al exportar, tampoco", async () => {
+    contestar(varias(1));
+    vi.spyOn(servicio, "exportarHistorial").mockRejectedValue(new servicio.SesionVencida());
+    await montar();
+    fireEvent.click(screen.getByRole("button", { name: /^Exportar/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Descargar" }));
+    await esperar();
+    expect(screen.getByRole("heading", { name: "Tu sesión venció" })).toBeInTheDocument();
+    expect(sessionStorage.getItem("samce_session")).toBeNull();
+  });
+
+  it("«Ir al contenido» lleva el foco y no pierde las páginas cargadas", async () => {
+    contestar(varias(70));
+    await montar();
+    fireEvent.click(screen.getByRole("button", { name: "Ver más sesiones" }));
+    await esperar();
+    const antes = screen.getByTestId("estado").textContent;
+    fireEvent.click(screen.getByRole("link", { name: "Ir al contenido" }));
+    await esperar();
+    expect(document.activeElement).toBe(document.getElementById("historial"));
+    expect(screen.getByTestId("estado").textContent).toBe(antes);
+    expect(resultado()).toHaveTextContent("70 sesiones");
   });
 
   it("«Ver más sesiones» trae de a 50, y desaparece cuando están todas", async () => {
