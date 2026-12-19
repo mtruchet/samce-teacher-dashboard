@@ -35,15 +35,15 @@ y el aire vertical.
 
 ## Los datos son del backend
 
-El panel no inventa nada. Pide `GET /sessions` cada cinco segundos y muestra lo
-que el backend registró: cuando un alumno inicia el intento en el aula virtual,
+El panel no inventa nada. Pide `GET /monitored-quizzes/{id}/sessions` cada cinco
+segundos y muestra lo que el backend registró: cuando un alumno inicia el intento en el aula virtual,
 el complemento avisa y la sesión aparece sola. Mientras el docente lee el detalle
 de una sesión cerrada que ya no se consulta (cerrada hace rato y sin aviso
 pendiente), la lista de atrás se pide cada 30 segundos; al volver a la lista se
 pide en el momento y se retoma la de cinco.
 
-El curso no viaja en la URL: sale del JWT de sesión, así que un docente no puede
-pedir las sesiones de un curso ajeno cambiando un número.
+En la ruta va la evaluación. Los cursos autorizados salen del JWT de sesión, así
+que un docente no puede pedir las sesiones de un curso ajeno cambiando un número.
 
 Ese mismo pedido es la prueba de vida del canal. Si el backend deja de
 responder, el estado lo dice en lugar de seguir mostrando datos viejos como si
@@ -254,9 +254,14 @@ lugar.
     ni la marca de un nivel de riesgo. «Íntegro» lleva el verde de «sin alertas».
     Los demás estados son neutros.
   - «No se pudo consultar la red» aclara que no quiere decir que algo haya
-    cambiado, y el botón pasa a «Reintentar».
+    cambiado, y el botón pasa a «Reintentar». La fecha va como «Último intento»,
+    porque no se verificó nada.
   - Sin sello («Todavía sin sellar», con desde cuándo se sella) o con el sello en
     curso no hay botón. La pantalla vuelve a mirar cada minuto hasta que se sella.
+    Si la sesión terminó y el backend no dice desde cuándo, no insiste: no hay
+    ningún sello que esperar.
+  - Mientras el estado no llega dice «Cargando el estado del sello…». «No se pudo
+    traer» queda para cuando el pedido falló.
   - Al entrar muestra la última verificación. Si nunca se verificó no hay ninguna
     fecha: la del sello la dice la red, y recién se sabe al verificar. Con el
     relevo, el backend no le muestra a nadie una verificación guardada, porque la
@@ -309,7 +314,8 @@ curso, ese solo.
   M», que se cuenta dentro de una evaluación y se ve al abrirla, ni el índice de integridad. El cierre de un intento
   sin entregar es cuando el aula virtual procesó el abandono, no cuando el alumno dejó de rendir.
 - **Los controles** son «Desde», «Hasta», «Buscar alumno» y, con varios cursos, «Curso». Sin tocarlos muestra los
-  últimos 90 días, por el día de cierre en la hora de Argentina. Viven en la dirección (`desde`, `hasta`, `q`,
+  últimos 90 días, por el día de cierre en la hora de Argentina, que es la de todas las fechas del panel y la de lo
+  exportado, esté donde esté el navegador. Viven en la dirección (`desde`, `hasta`, `q`,
   `curso`, en `controlesDelHistorial.ts`) y lo predeterminado no se escribe. Una fecha que no existe o un curso ajeno
   en la dirección se ignoran.
 - **Abrir una fila** lleva al detalle de siempre, en su evaluación, y las migas empiezan por «Historial». Al volver,
@@ -323,9 +329,10 @@ curso, ese solo.
   rango pasa el tope del backend, «El rango tiene más de 1000 sesiones. Solo se consideran las 1000 más recientes.
   Acotá las fechas para incluir las anteriores.», con búsqueda o sin ella, porque busca dentro de esas 1000. Si no
   pudo traerlo, «No se pudo traer el historial.» con «Reintentar».
-- **Un límite conocido:** el detalle se abre por el camino de la evaluación, así que la evaluación tiene que estar
-  entre las 200 más recientes del docente y la sesión entre las 1000 de su evaluación. Si no, el panel muestra la
-  lista con el aviso de que esa sesión no está disponible.
+- **Un límite conocido:** el detalle se abre por el camino de la evaluación. Si la evaluación no está entre las 200 más
+  recientes de los cursos del docente, la sesión aparece en el historial pero no se puede abrir: el panel muestra las
+  evaluaciones del curso, sin aviso. Si la evaluación está pero la sesión no está entre las 1000 de su lista, el panel
+  muestra esa lista con el aviso de que la sesión no está disponible.
 
 ## Exportar
 
@@ -336,7 +343,7 @@ del detalle (HU08). Los tres abren el mismo diálogo (`DialogoExportar`).
   no se ven por «Ver más». N es el total de esa vista. Mientras la lista no es la de los controles, o sin ninguna
   sesión, el botón queda deshabilitado.
 - **Una sola elección, el formato:** CSV, marcado, o PDF. La próxima vez vuelve a CSV. El diálogo dice qué lleva el
-  archivo y, si hay más de 1000 sesiones, que salen las más recientes.
+  archivo y, si hay más de 1000 sesiones, que sale solo de las más recientes: un filtro busca dentro de esas.
 - **El archivo lo arma el backend**, con su nombre. El panel lo trae con el ingreso en la cabecera y se lo da al
   navegador (`descarga.ts`). Cerrar el diálogo mientras se prepara cancela el pedido.
 - Es un `<dialog>` modal: el foco entra en el formato, no sale del diálogo, y al cerrarse (también con Escape) vuelve al
@@ -345,13 +352,16 @@ del detalle (HU08). Los tres abren el mismo diálogo (`DialogoExportar`).
 ## La institución y la página pública
 
 - **La barra y el pie muestran la institución que configuró el campus** en el complemento (TT_S5_05): su logo, o su
-  nombre si no hay logo o si no carga, y en el pie su nombre, su sitio y su contacto. Llega en el ingreso y se guarda con
+  nombre si no hay logo o si no carga (hasta los 620 px de ancho ese nombre no entra en la barra y queda solo en el pie), y
+  en el pie su nombre, su sitio y su contacto. Llega en el ingreso y se guarda con
   la sesión. Sin institución, la barra empieza en «SAMCE» y la columna del pie no está. Ningún dato de una institución
   está fijo en el panel; de la UTN queda solo el crédito de autoría. El logo se pide al campus, así que va sobre la
   pizarra de la barra: conviene uno claro y con fondo transparente.
 - **La página pública es la del producto.** El selector «Universidades» / «Organizaciones y empresas» cambia las palabras
-  y los ejemplos (`src/pages/vocabularioLanding.ts`) y queda en la dirección, `?para=organizaciones`. La alerta de muestra
-  es la del panel, que dice «examen» para todos, así que no cambia. El vocabulario del panel tampoco.
+  y los ejemplos (`src/pages/vocabularioLanding.ts`) y queda en la dirección, `?para=organizaciones`. También
+  cambian el título de la pestaña y, en la barra de la alerta de muestra, los nombres de la evaluación y de la materia.
+  Las explicaciones de esa alerta son las del panel, que dice «examen» para todos, así que no cambian. El vocabulario
+  del panel tampoco.
 
 ## Las piezas del panel
 
