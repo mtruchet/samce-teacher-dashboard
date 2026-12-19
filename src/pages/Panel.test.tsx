@@ -111,6 +111,14 @@ describe("El pulso del panel en el registro de un intento", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ver más sesiones" }));
     await esperar();
     expect(cuenta("Finalizadas")).toBe("99 de 120");
+
+    // Con la última página el botón desaparece: el foco pasa a la primera fila nueva y no se pierde.
+    const verMas = screen.getByRole("button", { name: "Ver más sesiones" });
+    verMas.focus();
+    fireEvent.click(verMas);
+    await esperar();
+    expect(cuenta("Finalizadas")).toBe("120");
+    expect(screen.getByRole("button", { name: /^Ver la sesión de Alumno 99\b/ })).toHaveFocus();
   });
 
   it("si se corta la lista de sesiones, eso se avisa antes que el registro quieto", async () => {

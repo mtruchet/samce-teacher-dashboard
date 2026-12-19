@@ -1,3 +1,4 @@
+import { ZONA_HORARIA } from "./eventos";
 import { normalizarBusqueda } from "./filtrosDeLaDireccion";
 
 /**
@@ -34,7 +35,7 @@ export interface Contexto {
  * hora. El formato sueco es el que escribe la fecha así.
  */
 export function hoyEnArgentina(ahora = new Date()): string {
-  return ahora.toLocaleDateString("sv-SE", { timeZone: "America/Argentina/Cordoba" });
+  return ahora.toLocaleDateString("sv-SE", { timeZone: ZONA_HORARIA });
 }
 
 /** El día que cae `dias` antes de `dia`. Se cuenta en UTC, donde todos los días duran lo mismo. */

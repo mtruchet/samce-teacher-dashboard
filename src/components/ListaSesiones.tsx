@@ -2,7 +2,7 @@ import { enCifras } from "../cifras";
 import { nombreDeAlumno, type SesionNumerada } from "../services/sesionesService";
 import { Usuario } from "../iconos";
 import { avisoDeCaptura } from "../captura";
-import { horaCorta } from "../eventos";
+import { fechaCorta, horaCorta, ZONA_HORARIA } from "../eventos";
 import { IndicadorSesion } from "./IndicadorSesion";
 import { Transcurrido } from "./Transcurrido";
 import "./ListaSesiones.css";
@@ -32,10 +32,9 @@ import "./ListaSesiones.css";
  * «16:04» no se distinguen.
  */
 function comienzo(iso: string) {
-  const d = new Date(iso);
   const hora = horaCorta(iso);
-  if (d.toDateString() === new Date().toDateString()) return hora;
-  return `${d.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" })} ${hora}`;
+  if (fechaCorta(iso) === fechaCorta(new Date().toISOString())) return hora;
+  return `${new Date(iso).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", timeZone: ZONA_HORARIA })} ${hora}`;
 }
 
 /**

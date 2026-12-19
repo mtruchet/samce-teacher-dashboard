@@ -10,10 +10,12 @@ function Sonda() {
   const r = useControlesDelHistorial(CURSOS);
   cambiar = r.cambiar;
   const navegar = useNavigate();
+  const lugar = useLocation();
   return (
     <>
       <output data-testid="controles">{JSON.stringify(r.controles)}</output>
-      <output data-testid="direccion">{useLocation().search}</output>
+      <output data-testid="direccion">{lugar.search}</output>
+      <output data-testid="ruta">{lugar.pathname}</output>
       <button onClick={() => navegar(-1)}>Atrás</button>
     </>
   );
@@ -31,6 +33,7 @@ describe("useControlesDelHistorial", () => {
   it("una fecha inválida en la dirección vuelve a la predeterminada, sin romper ni reescribir la dirección", () => {
     montar("/?desde=2026-99-99&hasta=2026-12-01");
     expect(controles()).toEqual({ desde: "2026-09-14", hasta: "2026-12-01" });
+    expect(direccion()).toBe("?desde=2026-99-99&hasta=2026-12-01");
   });
 
   it("escribe lo que cambia, y volver a lo predeterminado lo saca", () => {
@@ -61,5 +64,28 @@ describe("useControlesDelHistorial", () => {
     act(() => cambiar("q", "luz"));
     fireEvent.click(screen.getByText("Atrás"));
     expect(direccion()).toBe("?curso=5");
+  });
+
+  it("deshacer un cambio no deja una entrada repetida: un solo Atrás sale de la pantalla", () => {
+    montar("/?desde=2026-11-01");
+    act(() => cambiar("q", "r"));
+    act(() => cambiar("q", "ro"));
+    act(() => cambiar("q", undefined));
+    expect(direccion()).toBe("?desde=2026-11-01");
+    expect(controles()).toEqual({ desde: "2026-11-01", hasta: "2026-12-13" });
+    fireEvent.click(screen.getByText("Atrás"));
+    expect(screen.getByTestId("ruta")).toHaveTextContent("/antes");
+  });
+
+  it("después de deshacer, el mismo control vuelve a dejar su entrada", () => {
+    montar();
+    act(() => cambiar("curso", 5));
+    act(() => cambiar("curso", undefined));
+    act(() => cambiar("curso", 2));
+    expect(direccion()).toBe("?curso=2");
+    fireEvent.click(screen.getByText("Atrás"));
+    expect(direccion()).toBe("");
+    expect(screen.getByTestId("ruta")).toHaveTextContent("/");
+    expect(screen.getByTestId("ruta")).not.toHaveTextContent("/antes");
   });
 });

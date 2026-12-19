@@ -50,8 +50,18 @@ describe("ListaSesiones", () => {
   it("si el intento no empezó hoy, el comienzo lleva la fecha", () => {
     const ayer = new Date(Date.now() - 24 * 3600 * 1000);
     render(<ListaSesiones titulo="Finalizadas" sesiones={[sesion(2, ayer.toISOString())]} cerradas onVerEventos={verEventos} />);
-    const fecha = ayer.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" });
+    const fecha = ayer.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", timeZone: "America/Argentina/Buenos_Aires" });
     expect(screen.getByText((texto) => texto.startsWith(`${fecha} `))).toBeInTheDocument();
+  });
+
+  it("«hoy» es el día de Argentina, aunque el navegador esté en otra zona", () => {
+    vi.stubEnv("TZ", "UTC");
+    vi.useFakeTimers({ now: new Date("2026-12-14T00:30:00Z"), toFake: ["Date"] });
+    const { container } = render(<ListaSesiones titulo="En curso" sesiones={[sesion(1, "2026-12-13T23:30:00Z")]} onVerEventos={verEventos} />);
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    expect(container.querySelector("tbody .tabla__hora")).toHaveTextContent(/20:30$/);
+    expect(container.querySelector("tbody .tabla__hora")).not.toHaveTextContent("13/12");
   });
 
   it("la columna «Análisis» dice el nivel en el árbol de accesibilidad, con el medidor oculto", () => {

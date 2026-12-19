@@ -16,6 +16,7 @@ import { textoDelResultado, tituloDeLaExportacion } from "../components/textoDel
 import { Salto } from "../components/Salto";
 import { SinSesion } from "./SinSesion";
 import { useControlesDelHistorial } from "./useControlesDelHistorial";
+import { useFocoAlVerMas } from "./useFocoAlVerMas";
 import { useHistorial } from "./useHistorial";
 import "./Panel.css";
 import "./Historial.css";
@@ -54,7 +55,7 @@ export function Historial() {
   // Solo el panel general abarca varios cursos: entrando desde uno, el historial ya es de ese.
   const cursos = (general && ingreso?.courses) || SIN_CURSOS;
   const idsDeCursos = useMemo(() => cursos.map((c) => c.id), [cursos]);
-  const { controles, hoy, cambiar } = useControlesDelHistorial(idsDeCursos);
+  const { controles, hoy, cambiar, ponerAlDia } = useControlesDelHistorial(idsDeCursos);
   // Las dos son «AAAA-MM-DD»: el orden del texto es el de las fechas.
   const alReves = controles.desde > controles.hasta;
 
@@ -131,6 +132,7 @@ export function Historial() {
       titular.current?.focus({ preventScroll: true });
     }
   }, [resuelto]);
+  const verMas = useFocoAlVerMas(historial?.sessions.length ?? 0);
 
   if (vencida || vencidaAlExportar) return <SinSesion motivo="vencida" />;
 
@@ -174,6 +176,7 @@ export function Historial() {
             hoy={hoy}
             cursos={cursos}
             onCambio={cambiar}
+            onEntrar={ponerAlDia}
             onEspera={setBuscando}
           />
           {/* Siempre está, para que el lector anuncie cada resultado. Mientras llega uno nuevo queda vacía: la cifra
@@ -211,7 +214,11 @@ export function Historial() {
                 <button
                   type="button"
                   className="boton-secundario panel__ver-mas"
-                  onClick={() => anotar({ paginas: lugar.paginas + 1 })}
+                  ref={verMas.boton}
+                  onClick={() => {
+                    verMas.alPedirMas();
+                    anotar({ paginas: lugar.paginas + 1 });
+                  }}
                 >
                   Ver más sesiones
                 </button>

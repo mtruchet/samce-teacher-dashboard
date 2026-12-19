@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { conAnalisis, sesionDelHistorial } from "../test/fabricas";
 import { expectLenguajeLlano, MARCA_DE_CAPTURA } from "../test/lenguaje";
 import { ListaHistorial } from "./ListaHistorial";
@@ -25,7 +25,7 @@ describe("ListaHistorial", () => {
     expect(ana).toHaveTextContent("Riesgo alto");
     expect(ana).toHaveTextContent("2 alertas: en toda la sesión y en un momento de la sesión");
     expect([...ana.querySelectorAll("time")].map((t) => t.dateTime)).toEqual(["2026-11-10T13:00:00Z", "2026-11-10T13:40:00Z"]);
-    expect(ana.querySelector("time")).toHaveTextContent(/^10\/11\/2026 \d{2}:\d{2}$/);
+    expect(ana.querySelector("time")).toHaveTextContent("10/11/2026 10:00");
     expect(bruno).toHaveTextContent("Sin entregar");
     expect(bruno).toHaveTextContent("Sin alertas");
     expect(bruno).toHaveTextContent("Final");
@@ -60,8 +60,38 @@ describe("ListaHistorial", () => {
     render(<ListaHistorial onVer={onVer} sesiones={[s]} />);
     fireEvent.click(screen.getByText("Primer Parcial"));
     expect(onVer).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: "Ver la sesión de Ana Gómez, Primer Parcial, del 10/11/2026" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ver la sesión de Ana Gómez, Primer Parcial, del 10/11/2026 a las 10:00" }));
     expect(onVer).toHaveBeenCalledTimes(2);
     expect(onVer).toHaveBeenLastCalledWith(s);
+  });
+
+  it("si el campus no mandó el nombre del curso, muestra su número", () => {
+    render(<ListaHistorial onVer={() => {}} sesiones={[sesionDelHistorial({ course_id: 17, course_name: "" })]} />);
+    expect(filas()[0].querySelector(".evaluacion__curso")).toHaveTextContent("Curso 17");
+  });
+
+  it("dos intentos del mismo alumno en el mismo día tienen botones con nombres distintos", () => {
+    render(
+      <ListaHistorial
+        onVer={() => {}}
+        sesiones={[sesionDelHistorial({ id: 2, started_at: "2026-11-10T15:00:00Z" }), sesionDelHistorial({ id: 1 })]}
+      />
+    );
+    const nombres = screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"));
+    expect(new Set(nombres).size).toBe(2);
+  });
+});
+
+describe("con el navegador en otra zona horaria", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("las fechas son las de Argentina, como el rango y el archivo exportado", () => {
+    vi.stubEnv("TZ", "UTC");
+    // Que la zona haya cambiado de verdad: si no, en una máquina de acá la prueba pasaría siempre.
+    expect(new Date("2026-12-14T01:30:00Z").getHours()).toBe(1);
+    render(
+      <ListaHistorial onVer={() => {}} sesiones={[sesionDelHistorial({ started_at: "2026-12-14T00:50:00Z", closed_at: "2026-12-14T01:30:00Z" })]} />
+    );
+    expect([...filas()[0].querySelectorAll("time")].map((t) => t.textContent)).toEqual(["13/12/2026 21:50", "13/12/2026 22:30"]);
   });
 });

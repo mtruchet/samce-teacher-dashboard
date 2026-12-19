@@ -83,6 +83,12 @@ function plural(cantidad: number, uno: string, varios: string): string {
 }
 
 /**
+ * Las fechas y las horas van siempre en la hora de Argentina, esté donde esté el navegador: con esa hora el backend
+ * corta los días del historial y escribe lo que se exporta, y la pantalla tiene que decir lo mismo.
+ */
+export const ZONA_HORARIA = "America/Argentina/Buenos_Aires";
+
+/**
  * «14:05:32». La hora del servidor, al segundo.
  *
  * Los eventos de tecleo y de mouse salen cada cinco segundos, así que sin los
@@ -94,12 +100,15 @@ export function horaExacta(iso: string): string {
     minute: "2-digit",
     second: "2-digit",
     hour12: false,
+    timeZone: ZONA_HORARIA,
   });
 }
 
 /** «3/11/2026». El día del examen, como lo escribe un docente. */
 export function fechaCorta(iso: string): string {
-  return new Date(iso).toLocaleDateString("es-AR", { day: "numeric", month: "numeric", year: "numeric" });
+  return new Date(iso).toLocaleDateString("es-AR", {
+    day: "numeric", month: "numeric", year: "numeric", timeZone: ZONA_HORARIA,
+  });
 }
 
 /** «14:05». Sin segundos, para los extremos de un tramo. */
@@ -108,6 +117,7 @@ export function horaCorta(iso: string): string {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
+    timeZone: ZONA_HORARIA,
   });
 }
 
