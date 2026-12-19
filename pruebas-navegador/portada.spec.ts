@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { contraste } from "./contraste";
 
 /**
  * La alerta de muestra de la portada (PAN-10) es la tarjeta del panel, con sus estilos: jsdom no aplica CSS, así
@@ -38,6 +39,22 @@ for (const ancho of [1280, 390]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(ancho);
   });
 }
+
+test("los códigos de todos los eslabones se leen, también los de las puntas", async ({ page }) => {
+  await page.goto("/");
+  const codigos = await page.locator(".bloque__huella").evaluateAll((todos) =>
+    todos.map((e) => {
+      let opacidad = 1;
+      for (let n: Element | null = e; n; n = n.parentElement) opacidad *= Number(getComputedStyle(n).opacity);
+      return { color: getComputedStyle(e).color, fondo: getComputedStyle(e.closest(".cadena__pieza")!).backgroundColor, opacidad };
+    })
+  );
+  expect(codigos).toHaveLength(5);
+  for (const { color, fondo, opacidad } of codigos) {
+    expect(opacidad).toBe(1);
+    expect(contraste(color, fondo)).toBeGreaterThanOrEqual(4.5);
+  }
+});
 
 test("la bajada del panel dice «la hora exacta», como la tarjeta de muestra, y no «el minuto exacto»", async ({ page }) => {
   await page.goto("/");

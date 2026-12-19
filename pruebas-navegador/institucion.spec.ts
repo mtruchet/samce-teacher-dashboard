@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { contraste } from "./contraste";
 import { abrir, simularBackend, VISTAS } from "./simulacion";
 
 /**
@@ -52,7 +53,7 @@ for (const ancho of [320, 390, 768, 1280]) {
     });
   }
 
-  test(`a ${ancho} px, sin logo va el nombre, y sin institución solo SAMCE`, async ({ page }) => {
+  test(`a ${ancho} px, sin logo va el nombre`, async ({ page }) => {
     await page.setViewportSize({ width: ancho, height: 900 });
     await simularBackend(page, { general: true, institucion: INSTITUCION });
     await abrir(page, VISTAS.historial);
@@ -61,6 +62,17 @@ for (const ancho of [320, 390, 768, 1280]) {
     await barraOrdenada(page);
     await sinDesborde(page);
     await expect(page.getByRole("heading", { name: "La institución" })).toHaveCount(1);
+  });
+
+  test(`a ${ancho} px, sin institución solo SAMCE`, async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: 900 });
+    await simularBackend(page, { general: true });
+    await abrir(page, VISTAS.historial);
+    await expect(page.locator(".barra__marca")).toBeVisible();
+    await expect(page.locator(".barra__institucion, .barra__institucion-nombre, .pie__logo")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "La institución" })).toHaveCount(0);
+    await barraOrdenada(page);
+    await sinDesborde(page);
   });
 
   for (const para of ["", "?para=organizaciones"]) {
@@ -99,6 +111,41 @@ test("el selector de la portada se usa con el teclado, muestra el foco y la vari
   await page.getByRole("link", { name: "Entrar al panel" }).last().click();
   await expect(page).toHaveURL(/\?para=organizaciones#acceso$/);
 });
+
+test("la opción elegida del selector se distingue del riel sin depender del fondo", async ({ page }) => {
+  await page.goto("/");
+  const { borde, riel } = await page.locator(".publico__opcion", { hasText: "Universidades" }).evaluate((e) => ({
+    borde: getComputedStyle(e).boxShadow.match(/rgba?\([^)]+\)/)![0],
+    riel: getComputedStyle(e.parentElement!).backgroundColor,
+  }));
+  // WCAG 1.4.11: 3:1 contra lo que tiene al lado.
+  expect(contraste(borde, riel)).toBeGreaterThanOrEqual(3);
+});
+
+for (const ancho of [390, 1280]) {
+  test(`a ${ancho} px, al tabular hacia atrás el selector no queda debajo de la cabecera`, async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: 844 });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    // El rótulo, unos píxeles debajo del borde de arriba: donde lo tapa la cabecera fija.
+    await page.evaluate(() => {
+      const opcion = document.querySelector(".publico__opcion")!.getBoundingClientRect();
+      window.scrollTo({ top: window.scrollY + opcion.top - 10, behavior: "instant" });
+      document.querySelector<HTMLElement>(".portada__interna a.boton")!.focus({ preventScroll: true });
+    });
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.getByRole("radio", { name: "Universidades" })).toBeFocused();
+    // El desplazamiento de la portada es suave.
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const r = document.activeElement!.closest(".publico__opcion")!.getBoundingClientRect();
+          return Boolean(document.elementFromPoint(r.x + r.width / 2, r.y + 2)?.closest(".publico__opcion"));
+        })
+      )
+      .toBe(true);
+  });
+}
 
 test.describe("con el dedo", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });

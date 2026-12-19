@@ -130,6 +130,34 @@ describe("El historial del panel (HU07)", () => {
     expect(container.querySelector(".panel__listas")).not.toHaveAttribute("aria-busy");
   });
 
+  it("si la búsqueda solo cambia en los espacios del medio, la lista no queda ocupada", async () => {
+    const traer = contestar(varias(2));
+    const { container } = await montar("/panel/historial?q=ana+maria");
+    fireEvent.change(screen.getByLabelText("Buscar alumno"), { target: { value: "ana  maria" } });
+    await esperar(300);
+    expect(container.querySelector(".panel__listas")).not.toHaveAttribute("aria-busy");
+    expect(resultado()).toHaveTextContent("2 de 2 sesiones");
+    expect(traer).toHaveBeenCalledTimes(1);
+  });
+
+  it("abierto de un día para el otro, no pide solo, y al usar un control ya es hoy", async () => {
+    const traer = contestar(varias(1));
+    await montar();
+    vi.setSystemTime(new Date("2026-12-14T12:00:00Z"));
+    await esperar(60_000);
+    expect(traer).toHaveBeenCalledTimes(1);
+    // El campo deja elegir el día nuevo apenas se entra a él.
+    fireEvent.focus(screen.getByLabelText("Hasta"));
+    expect(screen.getByLabelText("Hasta")).toHaveAttribute("max", "2026-12-14");
+    await esperar();
+    // Con el foco puesto desde antes de la medianoche, lo que cuenta es el día del cambio.
+    vi.setSystemTime(new Date("2026-12-15T12:00:00Z"));
+    fireEvent.change(screen.getByLabelText("Buscar alumno"), { target: { value: "ana" } });
+    await esperar(300);
+    expect(lugar()).toBe("/panel/historial?q=ana");
+    expect(traer).toHaveBeenLastCalledWith({ desde: "2026-09-16", hasta: "2026-12-15", q: "ana" }, 50, 0, expect.anything());
+  });
+
   it("sin resultados lo dice, sin tabla", async () => {
     contestar([]);
     await montar();
@@ -211,6 +239,20 @@ describe("El historial del panel (HU07)", () => {
     expect(resultado()).toHaveTextContent("70 de 70 sesiones");
     expect(screen.queryByRole("button", { name: "Ver más sesiones" })).not.toBeInTheDocument();
     expect(lugar()).toBe("/panel/historial");
+  });
+
+  it("al llegar la última página el foco pasa a la primera fila nueva; mientras el botón sigue, se queda en él", async () => {
+    contestar(varias(120));
+    await montar();
+    const verMas = () => screen.getByRole("button", { name: "Ver más sesiones" });
+    verMas().focus();
+    fireEvent.click(verMas());
+    await esperar();
+    expect(resultado()).toHaveTextContent("100 de 120 sesiones");
+    expect(verMas()).toHaveFocus();
+    fireEvent.click(verMas());
+    await esperar();
+    expect(screen.getByRole("button", { name: /^Ver la sesión de Alumno 101,/ })).toHaveFocus();
   });
 
   it("la respuesta de un pedido viejo que llega tarde no pisa la nueva", async () => {

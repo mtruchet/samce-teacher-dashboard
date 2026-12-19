@@ -10,11 +10,11 @@ import { abrir, simularBackend, VISTAS } from "./simulacion";
 const ALTO = 844;
 const MEDIA = "rgba(255, 255, 255, 0.78)";
 const SUAVE = "rgba(255, 255, 255, 0.62)";
-/** Con los textos más largos que admite el complemento, y sin logo. */
+/** Con los textos más largos que admite el complemento (120, 255 y 200 caracteres, institution.php), y sin logo. */
 const INSTITUCION = {
-  name: "Universidad Tecnológica Nacional, Facultad Regional San Francisco, Secretaría de Extensión y Vinculación Tecnológica",
-  url: "https://secretariadeextensionyvinculaciontecnologica.sanfrancisco.ejemplo.edu.ar",
-  contact: "secretaria.de.extension.y.vinculacion.tecnologica@sanfrancisco.ejemplo.edu.ar",
+  name: "Universidad Tecnológica Nacional, Facultad Regional San Francisco, Secretaría de Extensión y Vinculación Tecnológica".padEnd(120, "x"),
+  url: `https://${`${"a".repeat(59)}.`.repeat(4)}example`,
+  contact: "secretaria.de.extension.y.vinculacion.tecnologica@sanfrancisco.ejemplo.edu.ar".padStart(200, "x"),
 };
 
 test.beforeEach(async ({ page }) => {
@@ -65,6 +65,7 @@ for (const ancho of [1280, 390]) {
   });
 
   test(`a ${ancho} px, el pie del panel es el mismo, con las mismas tintas y la institución del campus`, async ({ page }) => {
+    expect([INSTITUCION.name, INSTITUCION.url, INSTITUCION.contact].map((t) => t.length)).toEqual([120, 255, 200]);
     await simularBackend(page, { institucion: INSTITUCION });
     await page.setViewportSize({ width: ancho, height: ALTO });
     await abrir(page, VISTAS.lista);

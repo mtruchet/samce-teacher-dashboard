@@ -168,8 +168,8 @@ describe("HU05_T02 (pendiente 10): Historial de alertas", () => {
 });
 
 describe("La hora del análisis cuando es de otro día que el examen (V1, L1, M1, INT-02)", () => {
-  // En hora local, para que la prueba no dependa de la zona del equipo.
-  const local = (dia: number, h: number, m: number) => new Date(2026, 10, dia, h, m).toISOString();
+  // En hora de Argentina, que es la que muestra el panel en cualquier equipo.
+  const local = (dia: number, h: number, m: number) => new Date(Date.UTC(2026, 10, dia, h + 3, m)).toISOString();
   const INICIO = local(3, 4, 32);
 
   it("el mismo día queda «Análisis de las HH:MM»; otro día, «Análisis del D/M a las HH:MM», en la escalera y en el historial", () => {
@@ -189,6 +189,16 @@ describe("La hora del análisis cuando es de otro día que el examen (V1, L1, M1
     ]);
     expect([...container.querySelectorAll(".paso__hora")].map((e) => e.textContent)).toContain("Análisis del 4/11 a las 00:53");
     expectLenguajeLlano(container);
+  });
+
+  it("el día es el de Argentina, aunque el navegador esté en otra zona", () => {
+    vi.stubEnv("TZ", "UTC");
+    // En UTC, el análisis de las 21:10 ya es del día siguiente.
+    const { container } = render(
+      <HistorialAlertas historial={[entrada({ recorded_at: local(3, 21, 10) })]} alertas={[]} inicio={local(3, 20, 50)} />
+    );
+    vi.unstubAllEnvs();
+    expect(container.querySelector(".historial__hora")).toHaveTextContent(/^Análisis de las 21:10$/);
   });
 
   it("sin la hora de inicio, la forma de siempre", () => {

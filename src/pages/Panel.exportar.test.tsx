@@ -78,7 +78,7 @@ describe("Exportar desde el panel (HU08)", () => {
     await esperar();
     expect(exportar()).toHaveTextContent("Exportar 1.000 sesiones");
     fireEvent.click(exportar());
-    expect(screen.getByRole("dialog")).toHaveTextContent("Se muestran las 1.000 sesiones más recientes de 1.234.");
+    expect(screen.getByRole("dialog")).toHaveTextContent("La evaluación tiene 1.234 sesiones. El archivo sale solo de las 1.000 más recientes.");
   });
 
   it("con el ingreso vencido manda a entrar de nuevo", async () => {

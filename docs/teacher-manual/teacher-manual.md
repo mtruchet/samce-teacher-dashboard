@@ -125,7 +125,7 @@ Debajo del nombre pueden aparecer tres marcas.
 
 La pantalla muestra primero 50 sesiones, contando las dos listas y empezando por las que están en curso. El botón «Ver más sesiones» muestra las siguientes. Sin filtros, mientras no se vean todas, la cifra de cada lista dice cuántas se ven de cuántas hay. Por ejemplo, con un alumno rindiendo y 120 finalizadas, «Finalizadas» dice «49 de 120», como en la Figura 6. Con un filtro puesto, la cifra de cada lista aparece cuando ya se ven todas las sesiones que lo cumplen.
 
-Un examen puede mostrar hasta 1000 sesiones. Si tiene más, la ventana de exportación lo avisa con *Se muestran las 1000 sesiones más recientes de 1250.*, y la lista dice lo mismo cuando ya se ven las 1000.
+Un examen puede mostrar hasta 1000 sesiones. Si tiene más, la lista lo avisa cuando ya se ven las 1000, con *Se muestran las 1.000 sesiones más recientes de 1.250.*, y la ventana de exportación dice *La evaluación tiene 1.250 sesiones. El archivo sale solo de las 1.000 más recientes.*
 
 ## 4. Leer una alerta
 
@@ -288,7 +288,7 @@ Los resultados se pueden descargar en un archivo desde tres lugares.
 - «Exportar 123 sesiones», en la pantalla de un examen, descarga todas las sesiones que cumplen los filtros puestos, también las que no se ven en pantalla.
 - «Exportar 146 sesiones», en el historial, descarga todas las sesiones del rango, la búsqueda y el curso elegidos.
 
-El número del botón es la cantidad de sesiones que va a tener el archivo. Sin sesiones, el botón no se puede usar. Si hay más de 1000, el archivo sale con las 1000 más recientes y la ventana de exportación lo avisa.
+El número del botón es la cantidad de sesiones que va a tener el archivo. Sin sesiones, el botón no se puede usar. Si hay más de 1000, el archivo sale solo de las 1000 más recientes y la ventana de exportación lo avisa.
 
 Al hacer clic, una ventana pregunta *¿En qué formato?* y ofrece dos opciones.
 
@@ -346,9 +346,9 @@ En el panel publicado, cada docente ve solo las verificaciones que hizo él. Al 
 |---|---|
 | «Íntegro» | *Los registros de esta sesión son los mismos que se sellaron.* |
 | «Alterado» | *Los registros guardados cambiaron después de que se sellaron.* o *La referencia guardada del sello no coincide con lo publicado.* En los dos casos el panel agrega *Habla de los datos guardados en el sistema, no de lo que hizo el alumno en el examen.* |
-| «Todavía sin sellar» | La sesión sigue en curso, terminó hace menos de 15 minutos o espera su análisis. No hay nada que verificar todavía. Con la sesión terminada, el panel dice desde qué hora se sella, por ejemplo *Se sella desde las 21:07.*, o *Se sella en los próximos minutos, cuando esté su análisis.* si esa hora ya pasó. |
+| «Todavía sin sellar» | La sesión sigue en curso, terminó hace menos de 15 minutos o espera su análisis. No hay nada que verificar todavía. Con la sesión terminada, el panel dice desde qué hora se sella, por ejemplo *Se sella desde las 21:07.*, o *Se sella en cuanto esté el análisis de la sesión.* si esa hora ya pasó. |
 | «Sellado en curso» | *La huella de los registros ya está guardada. Falta que la confirme la Blockchain Federal Argentina.* |
-| «No se pudo consultar la red» | La red no respondió. *Probá más tarde. No quiere decir que los registros hayan cambiado.* El botón pasa a decir «Reintentar». |
+| «No se pudo consultar la red» | La red no respondió. *Probá más tarde. No quiere decir que los registros hayan cambiado.* El botón pasa a decir «Reintentar», y la fecha que aparece es la del último intento. |
 
 «Alterado» no dice nada del alumno. Indica que los datos guardados en el sistema ya no son los que se sellaron. Si aparece, conviene consultarlo con quien administra SAMCE en la institución.
 

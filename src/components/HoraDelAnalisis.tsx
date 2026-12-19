@@ -1,4 +1,4 @@
-import { horaCorta } from "../eventos";
+import { fechaCorta, horaCorta, ZONA_HORARIA } from "../eventos";
 
 interface Props {
   /** Cuándo se calculó el análisis (ISO). */
@@ -16,16 +16,14 @@ interface Props {
 
 /** «4/11». El día, sin el año: el de la sesión ya está en la ficha. */
 function diaCorto(iso: string): string {
-  return new Date(iso).toLocaleDateString("es-AR", { day: "numeric", month: "numeric" });
+  return new Date(iso).toLocaleDateString("es-AR", { day: "numeric", month: "numeric", timeZone: ZONA_HORARIA });
 }
 
-/** Si el análisis cayó en otro día (local) que el comienzo de la sesión. */
+/** Si el análisis cayó en otro día (de Argentina) que el comienzo de la sesión. */
 function esDeOtroDia(iso: string, inicio: string | undefined): boolean {
   if (!inicio) return false;
-  const a = new Date(iso);
-  const b = new Date(inicio);
-  if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return false;
-  return a.toDateString() !== b.toDateString();
+  if (Number.isNaN(Date.parse(iso)) || Number.isNaN(Date.parse(inicio))) return false;
+  return fechaCorta(iso) !== fechaCorta(inicio);
 }
 
 /**

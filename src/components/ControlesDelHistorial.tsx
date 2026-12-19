@@ -11,6 +11,8 @@ interface Props {
   /** Los cursos para elegir. Con uno solo no hay nada que elegir y el control no se dibuja. */
   cursos: ReadonlyArray<{ id: number; name: string }>;
   onCambio: (control: keyof Controles, valor: string | number | undefined) => void;
+  /** El docente entró a un control: si ya es otro día, «hoy» se pone al día antes de que elija. */
+  onEntrar?: () => void;
   onEspera?: (esperando: boolean) => void;
 }
 
@@ -18,7 +20,7 @@ interface Props {
  * Los controles del historial: el rango de fechas, la búsqueda y, con varios cursos, el curso. Son los mismos
  * controles de la barra de filtros de la lista (`FiltrosSesiones.css`), y su estado también vive en la dirección.
  */
-export function ControlesDelHistorial({ controles, hoy, cursos, onCambio, onEspera }: Props) {
+export function ControlesDelHistorial({ controles, hoy, cursos, onCambio, onEntrar, onEspera }: Props) {
   const id = useId();
   const conCursos = cursos.length > 1;
   return (
@@ -26,6 +28,7 @@ export function ControlesDelHistorial({ controles, hoy, cursos, onCambio, onEspe
       className={conCursos ? "filtros filtros--historial" : "filtros filtros--historial filtros--sin-curso"}
       role="group"
       aria-label="Buscar en el historial"
+      onFocus={onEntrar}
     >
       <CampoFecha rotulo="Desde" valor={controles.desde} hoy={hoy} onCambio={(dia) => onCambio("desde", dia)} />
       <CampoFecha rotulo="Hasta" valor={controles.hasta} hoy={hoy} onCambio={(dia) => onCambio("hasta", dia)} />

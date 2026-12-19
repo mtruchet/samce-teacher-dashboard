@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { politicaDeContenido } from "../politica";
 import vercel from "../vercel.json";
 
-/** Las cabeceras y la política de seguridad del panel. Que el navegador las cumpla lo prueba politica.spec.ts. */
+/**
+ * La política de seguridad del panel y las cabeceras de vercel.json. Que el navegador cumpla la política, que va adentro
+ * de la página, lo prueba politica.spec.ts. Las cabeceras las pone Vercel y acá solo se comparan como texto: ninguna
+ * prueba las ve puestas. Después de cambiarlas, hay que mirarlas en un despliegue con `curl -I`.
+ */
 
 const DIRECCIONES = {
   VITE_API_URL: "https://backend.example/v1",
@@ -34,6 +38,7 @@ describe("las cabeceras de vercel.json", () => {
     expect(source).toBe("/(.*)");
     expect(Object.fromEntries(headers.map((h) => [h.key, h.value]))).toMatchObject({
       "Content-Security-Policy": "frame-ancestors 'none'",
+      "X-Frame-Options": "DENY",
       "X-Content-Type-Options": "nosniff",
       // El ingreso llega en la dirección: no se le pasa a ningún otro sitio.
       "Referrer-Policy": "no-referrer",

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate, useNavigationType, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { aLaVista, centrar } from "../enfoque";
 import { claveDelPedido, hayFiltro as hayFiltroEn, leerFiltros } from "../filtrosDeLaDireccion";
 import { Broadcast, Examen, Materia } from "../iconos";
@@ -27,7 +27,9 @@ import type { ControlBusqueda } from "../components/BusquedaDeAlumno";
 import { FiltrosSesiones } from "../components/FiltrosSesiones";
 import { GruposDeSesiones } from "../components/GruposDeSesiones";
 import { ResultadoDelFiltro } from "../components/ResultadoDelFiltro";
-import { textoDelResultado, textoDelTope, tituloDeLaExportacion } from "../components/textoDelResultado";
+import {
+  textoDelResultado, textoDelTope, textoDelTopeExportado, tituloDeLaExportacion,
+} from "../components/textoDelResultado";
 import { ResumenEvaluacion } from "../components/ResumenEvaluacion";
 import { Migas, type Escalon } from "../components/Migas";
 import { PulsoEnlace, type EstadoEnlace } from "../components/PulsoEnlace";
@@ -35,6 +37,7 @@ import { PieDelPanel } from "../components/PieDelPanel";
 import { Salto } from "../components/Salto";
 import { SinSesion } from "./SinSesion";
 import { useFiltrosDeLaDireccion } from "./useFiltrosDeLaDireccion";
+import { useFocoAlVerMas } from "./useFocoAlVerMas";
 import { useSesionesDelExamen } from "./useSesionesDelExamen";
 import { seSigueConsultando } from "../seguimiento";
 import { leerVuelta } from "../vueltaAlHistorial";
@@ -145,7 +148,6 @@ export function Panel() {
   // entrada y no en la dirección: al pasar a otra vista se pierde, porque ya no es el camino de vuelta.
   const estadoDeLaEntrada: unknown = useLocation().state;
   const vuelta = leerVuelta(estadoDeLaEntrada);
-  const llegada = useNavigationType();
 
   // Los filtros de la lista (HU04) también viven en la dirección: sobreviven a la actualización
   // automática, al botón Atrás y a la vuelta por las migas. Un enlace copiado abre la misma vista solo
@@ -584,8 +586,9 @@ export function Panel() {
     const antes = anterior.current;
     anterior.current = { clave: claveDeLaVista, nivel, sesion: sesionElegida };
     // Viniendo del historial, esta pantalla recién se monta, pero para el docente es una vista nueva como
-    // cualquier otra: empieza arriba y con el foco en el título.
-    if (antes ? antes.clave === claveDeLaVista : !vuelta || llegada !== "PUSH") return;
+    // cualquier otra: empieza arriba y con el foco en el título. También si se llega con Adelante. Recargar
+    // el detalle no se distingue de eso, y el título recibe el foco igual.
+    if (antes ? antes.clave === claveDeLaVista : !vuelta) return;
     if (antes && nivel === "sesiones" && antes.nivel === "eventos") {
       const ver = antes.sesion
         ? document.querySelector<HTMLButtonElement>(`button[data-sesion="${CSS.escape(antes.sesion)}"]`)
@@ -608,7 +611,7 @@ export function Panel() {
     }
     window.scrollTo({ top: 0, behavior: "instant" });
     titular.current?.focus({ preventScroll: true });
-  }, [listo, claveDeLaVista, nivel, sesionElegida, vuelta, llegada]);
+  }, [listo, claveDeLaVista, nivel, sesionElegida, vuelta]);
 
   // El «Ver» que tenía el foco, para no perderlo con la actualización automática. Cuando una sesión pasa de «En
   // curso» a «Finalizadas» (el alumno entregó), su fila se dibuja de nuevo en la otra tabla, el botón enfocado
@@ -638,6 +641,7 @@ export function Panel() {
     if (otraVista && !aLaVista(nuevo)) centrar(nuevo);
     nuevo.focus({ preventScroll: true });
   });
+  const verMas = useFocoAlVerMas(delExamen.length);
 
   // Sin sesión no hay nada que supervisar: se explica y se lo devuelve al
   // campus, igual que a quien llega de un favorito viejo.
@@ -841,7 +845,7 @@ export function Panel() {
                     <BotonExportar
                       titulo={tituloDeLaExportacion(Math.min(totalMostrado, SESIONES_TOPE))}
                       deshabilitado={pendiente || totalMostrado === 0}
-                      aviso={totalDelExamen > SESIONES_TOPE ? textoDelTope(totalDelExamen) : null}
+                      aviso={totalDelExamen > SESIONES_TOPE ? textoDelTopeExportado(totalDelExamen) : null}
                       pedir={(formato, senal) => exportarLista(Number(examenElegido), filtros, formato, senal)}
                       onVencida={vencer}
                     />
@@ -873,7 +877,11 @@ export function Panel() {
                     <button
                       type="button"
                       className="boton-secundario panel__ver-mas"
-                      onClick={pedirOtraPagina}
+                      ref={verMas.boton}
+                      onClick={() => {
+                        verMas.alPedirMas();
+                        pedirOtraPagina();
+                      }}
                     >
                       Ver más sesiones
                     </button>

@@ -34,8 +34,9 @@ export const API_CONFIG = {
   /**
    * La API de sello de la Blockchain Federal Argentina, adonde el navegador lleva los pedidos del backend (ver
    * `services/relevo.ts`). Está acá y no la dice el backend: así nadie puede mandar el navegador a otro lado.
+   * Siempre termina en una sola barra, se la escriba como se la escriba, igual que SEAL_BFA_TSA_URL en el backend.
    */
-  BFA_TSA_URL: import.meta.env.VITE_BFA_TSA_URL || DIRECCIONES_POR_OMISION.VITE_BFA_TSA_URL,
+  BFA_TSA_URL: (import.meta.env.VITE_BFA_TSA_URL || DIRECCIONES_POR_OMISION.VITE_BFA_TSA_URL).replace(/\/*$/, "/"),
   ENDPOINTS: {
     NETWORK_RELAY: "/network-relay",
     AUTH_MOODLE_VERIFY: "/auth/moodle/verify",

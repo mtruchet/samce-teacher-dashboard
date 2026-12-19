@@ -48,9 +48,13 @@ export function Cadena({ v }: { v: Vocabulario }) {
             <li
               key={b.huella}
               className={`bloque ${b.rotulo ? "bloque--propio" : ""}`}
-              style={{ opacity: i === 0 || i === BLOQUES.length - 1 ? 0.4 : 1 }}
             >
-              <span className="bloque__caja" aria-hidden="true">
+              {/* En las puntas la cadena sigue: se atenúa la caja y no el bloque, para que el código se lea igual. */}
+              <span
+                className="bloque__caja"
+                aria-hidden="true"
+                style={i === 0 || i === BLOQUES.length - 1 ? { opacity: 0.4 } : undefined}
+              >
                 <span className="bloque__trama" />
                 <span className="bloque__trama" />
                 <span className="bloque__trama" />

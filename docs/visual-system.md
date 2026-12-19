@@ -94,9 +94,9 @@ Esto se lee como una progresión de intensidad, que es exactamente lo que un ín
 
 **Cómo quedó en el panel.** Todo lo que dice un nivel usa los tonos de las alertas (`--alerta-tono-*`), de frío y suave a cálido e intenso, asignados en un solo lugar (`src/styles/nivel.css`). El tono acompaña: el nivel va siempre con su palabra («Riesgo alto») y con un medidor de tres segmentos que se llenan de a uno. La guía del panel (`docs/dashboard-visuals.md`) describe las piezas.
 
-**Color de marca:** el celeste institucional del Campus Virtual, `#008cb2`. No es una elección arbitraria ni genérica: es el color real de la casa. Da coherencia con el entorno del que el docente viene, y ancla el panel en la institución en lugar de en cualquier plantilla.
+**Color de marca:** el celeste de SAMCE, `#008cb2`. Nació del Campus Virtual de la facultad, pero hoy es el del producto: SAMCE se instala en cualquier institución, y la de cada campus se ve en su logo o en su nombre, no en los colores.
 
-Para el énfasis y las acciones, el azul profundo del pie del campus, `#114C5E`, funciona como color de apoyo.
+Para el énfasis y las acciones, el azul profundo, `#114C5E`, funciona como color de apoyo.
 
 El naranja queda reservado para lo que requiere atención, sin ser una falla.
 
@@ -151,7 +151,7 @@ Sobre el fondo: los degradados suaves y las formas geométricas grandes son el r
 | Decisión | Propuesta | Alternativa |
 |---|---|---|
 | Tipografía | IBM Plex Sans | Roboto y Open Sans, por coherencia con el campus |
-| Color de marca | Celeste institucional `#008cb2` | Una paleta propia del producto |
+| Color de marca | El celeste de SAMCE, `#008cb2` | Otra paleta |
 | Niveles de riesgo | Escala de intensidad: los tonos de las alertas, con palabra y medidor | Verde, amarillo y rojo, con sus problemas |
 | Iconos | Phosphor | Tabler, si se prefiere trazo más fino |
 | Componentes | Escritos a mano con piezas compartidas | Una librería de componentes |
@@ -255,7 +255,7 @@ notebook durante una defensa.
 **Tracking escalonado por tamaño.** Los títulos grandes llevan tracking negativo, el cuerpo
 nunca. Es lo que separa una tipografía puesta de una compuesta.
 
-**La escalera de superficies.** Cinco escalones derivados del mismo azul institucional. Las
+**La escalera de superficies.** Cinco escalones derivados del mismo azul de SAMCE. Las
 secciones alternan entre ellos, y la banda oscura dejó de ser un elemento aparte para pasar a
 ser el extremo de esa escalera. Es lo que separa las secciones sin una sola línea.
 
@@ -267,18 +267,18 @@ sombras con desplazamiento horizontal cero y opacidad baja, tintadas hacia el az
 hacia el negro. Las capturas llevan además un anillo interior semitransparente en lugar de un
 borde gris sólido, porque el anillo se adapta al fondo sobre el que esté.
 
-**Cabecera de dos filas que se contrae.** La institucional arriba, la de servicio abajo con la
-navegación y el acceso. El acceso vive ahí y está disponible siempre, en vez de ser la
+**Cabecera de una sola fila.** Es la del producto, sin la marca de ninguna institución, con la
+navegación y el acceso. Queda fija y, al bajar, una sombra la separa del contenido. El acceso vive ahí y está disponible siempre, en vez de ser la
 recompensa de llegar al final.
 
 **Estado de sección activa.** La navegación marca cuál se está mirando. Es lo que distingue una
 barra de navegación real de un puñado de enlaces, y necesita `scroll-margin-top` en cada
 destino para que el título no quede tapado al saltar.
 
-**Pie-directorio de cuatro columnas.** Ninguno de los portales relevados cierra repitiendo el
-botón del encabezado: cierran con un directorio. Incluye los responsables reales del proyecto,
-los datos de la institución y la fecha de última actualización, que es la señal más barata de que
-hay alguien detrás.
+**Pie-directorio.** Ninguno de los portales relevados cierra repitiendo el botón del encabezado:
+cierran con un directorio. En la página pública son tres columnas, con los responsables reales del
+proyecto. El panel suma una cuarta, «La institución», con los datos que cargó el campus; si no
+cargó nada, quedan las tres.
 
 **Epígrafes de procedencia.** Cada captura dice qué es, de dónde salió y con qué versión. Es lo
 que convierte una ilustración en un documento.

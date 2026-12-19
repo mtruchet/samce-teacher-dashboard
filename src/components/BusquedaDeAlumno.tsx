@@ -1,5 +1,5 @@
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
-import { LARGO_MAXIMO_BUSQUEDA } from "../filtrosDeLaDireccion";
+import { LARGO_MAXIMO_BUSQUEDA, normalizarBusqueda } from "../filtrosDeLaDireccion";
 
 /** Cuánto se espera después de la última tecla antes de buscar: no se pide en cada letra. */
 export const ESPERA_BUSQUEDA_MS = 300;
@@ -113,11 +113,13 @@ export function BusquedaDeAlumno({ q, onBuscar, controlRef, onEspera }: Props) {
     if (espera.current) clearTimeout(espera.current);
     espera.current = setTimeout(() => {
       espera.current = null;
-      enviada.current = valor.trim();
-      // Si lo escrito ya es la búsqueda de la dirección («Juan» y un espacio), la dirección no cambia y no hay
-      // nada que esperar.
-      if (valor.trim() === qActual.current) setEnEspera(false);
-      alCambiar.current(valor.trim() || undefined);
+      // Como la escribe la dirección, que también junta los espacios del medio.
+      const buscada = normalizarBusqueda(valor);
+      enviada.current = buscada ?? "";
+      // Si lo escrito ya es la búsqueda de la dirección («Juan» y un espacio, o dos espacios entre el nombre y el
+      // apellido), la dirección no cambia y no hay nada que esperar.
+      if (enviada.current === qActual.current) setEnEspera(false);
+      alCambiar.current(buscada);
     }, ESPERA_BUSQUEDA_MS);
   }
 

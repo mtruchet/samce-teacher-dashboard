@@ -2,10 +2,11 @@ import { enCifras } from "../cifras";
 import { nombreDeAlumno, type SesionNumerada } from "../services/sesionesService";
 import { Usuario } from "../iconos";
 import { avisoDeCaptura } from "../captura";
-import { horaCorta } from "../eventos";
+import { fechaCorta, horaCorta, ZONA_HORARIA } from "../eventos";
 import { IndicadorSesion } from "./IndicadorSesion";
 import { Transcurrido } from "./Transcurrido";
 import "./ListaSesiones.css";
+import { sinInicio } from "../inicioDeLaSesion";
 
 /**
  * Las sesiones de un examen.
@@ -32,10 +33,9 @@ import "./ListaSesiones.css";
  * «16:04» no se distinguen.
  */
 function comienzo(iso: string) {
-  const d = new Date(iso);
   const hora = horaCorta(iso);
-  if (d.toDateString() === new Date().toDateString()) return hora;
-  return `${d.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" })} ${hora}`;
+  if (fechaCorta(iso) === fechaCorta(new Date().toISOString())) return hora;
+  return `${new Date(iso).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", timeZone: ZONA_HORARIA })} ${hora}`;
 }
 
 /**
@@ -161,14 +161,14 @@ export function ListaSesiones({ titulo, sesiones, total, conCuenta = true, cerra
                       {/* En el diseño angosto no se ven los rótulos de columna: cada dato lleva el suyo, corto y
                           solo a la vista. El lector ya oye el de la columna. */}
                       <span className="tabla__rotulo-angosto" aria-hidden="true">Empezó </span>
-                      <span className="cifra">{comienzo(s.started_at)}</span>
+                      <span className="cifra">{sinInicio(s) ? "sin registrar" : comienzo(s.started_at)}</span>
                     </td>
                     <td className="tabla__der tabla__duracion">
                       {/* Un intento sin entregar no tiene una duración que el panel
                           conozca: el cierre es cuando Moodle procesó el abandono,
                           que puede ser mucho después de que el alumno dejó de
-                          rendir. La fila ya dice «sin entregar». */}
-                      {s.status === "abandoned" ? (
+                          rendir. La fila ya dice «sin entregar». Tampoco si nunca llegó el aviso de inicio. */}
+                      {s.status === "abandoned" || sinInicio(s) ? (
                         <span className="cifra">
                           {/* En el diseño angosto el «—» quedaba suelto, sin rótulo que lo explique. */}
                           <span className="tabla__ancho" aria-hidden="true">—</span>

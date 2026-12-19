@@ -136,6 +136,34 @@ for (const ancho of [390, 1280]) {
   }
 }
 
+test("volver con Atrás y avanzar con Adelante deja el detalle arriba y con el foco en el título", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 700 });
+  await abrir(page, VISTAS.historial);
+  await page.locator('button[data-sesion="501"]').click();
+  await page.locator(".eventos tbody tr").first().waitFor();
+  await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
+  await page.goBack();
+  await expect(page.locator('button[data-sesion="501"]')).toBeFocused();
+  await page.goForward();
+  await page.locator(".eventos tbody tr").first().waitFor();
+  await expect(page.locator("h1")).toBeFocused();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("borrar la búsqueda vuelve a la entrada de antes, con sus filas, y un solo Atrás sale del historial", async ({ page }) => {
+  await abrir(page, `${VISTAS.lista}&curso=7`);
+  await abrir(page, VISTAS.historial);
+  await page.getByRole("button", { name: "Ver más sesiones" }).click();
+  const todas = await resultado(page).filter({ hasText: /^(\d+) de \1 / }).innerText();
+  await page.getByLabel("Buscar alumno").fill("ro");
+  await expect(page).toHaveURL(/q=ro$/);
+  await page.getByLabel("Buscar alumno").fill("");
+  await expect(page).not.toHaveURL(/q=/);
+  await expect(resultado(page)).toHaveText(todas);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/panel\?examen=1&curso=7$/);
+});
+
 test("volver después de «Ver más sesiones» trae las mismas páginas y la misma altura", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 700 });
   await abrir(page, VISTAS.historial);

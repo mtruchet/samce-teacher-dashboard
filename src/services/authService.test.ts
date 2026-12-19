@@ -120,6 +120,18 @@ describe("la institución de la sesión", () => {
     expect(await entrarCon({ name: "Instituto", logo_url: "http://localhost:8000/logo.png" })).toHaveProperty("logo_url");
   });
 
+  it("en un navegador sin URL.canParse también", async () => {
+    const { canParse } = URL;
+    (URL as { canParse?: unknown }).canParse = undefined;
+    try {
+      expect(await entrarCon(COMPLETA)).toEqual(COMPLETA);
+      expect(await entrarCon({ ...COMPLETA, url: "no es una dirección" })).toBeNull();
+      expect(getStoredSession()?.token).toBe("session-jwt");
+    } finally {
+      URL.canParse = canParse;
+    }
+  });
+
   it("si no está, la sesión vale igual", async () => {
     expect(await entrarCon(undefined)).toBeNull();
   });

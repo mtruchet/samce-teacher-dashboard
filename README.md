@@ -155,7 +155,7 @@ panel (ver `samce-entorno-moodle` y `samce-moodle-plugin`).
 |---|---|
 | `VITE_API_URL` | dirección de `samce-backend` |
 | `VITE_MOODLE_URL` | dirección del campus, para volver a él y para el enlace del panel general. Con el mismo origen que `wwwroot` de Moodle (esquema, dominio y puerto): el logo de la institución lo sirve el campus, y con otro origen la política del panel lo frena |
-| `VITE_BFA_TSA_URL` | la red de sellado, adonde el navegador lleva los pedidos del backend si este no llega. Por defecto, la API de la BFA. Solo hace falta para probar con un simulador |
+| `VITE_BFA_TSA_URL` | la red de sellado, adonde el navegador lleva los pedidos del backend si este no llega. Por defecto, la API de la BFA. Solo hace falta para probar con un simulador. Se acepta con la barra final o sin ella |
 
 Todas tienen un valor de respaldo si faltan, para que una variable sin definir
 no deje `undefined` en el medio de una dirección. Una instalación propia define
@@ -191,10 +191,13 @@ npm run dev      # servidor de desarrollo
 npm run test     # pruebas con Vitest
 npm run lint     # ESLint
 npm run build    # verifica tipos y compila
-npm run test:navegador  # foco, colores forzados y 390 px en Chromium (puerto 4317, backend simulado)
+npm run test:navegador  # el panel y la portada en Chromium (puerto 4317, backend simulado)
 ```
 
-Las pruebas de navegador viven en `pruebas-navegador/`. La primera vez hace falta
+Las pruebas de navegador viven en `pruebas-navegador/` y miran lo que jsdom no
+puede: el foco, los colores forzados, los anchos de 320 a 1280 px, las áreas de
+toque, el historial y su vuelta, la exportación, la institución, la integridad
+de los registros y la política de seguridad. La primera vez hace falta
 `npx playwright install chromium`. Construyen el panel aparte (`dist-navegador`),
 lo sirven con `vite preview` en el 4317 y contestan la API con datos falsos: no
 hablan con ningún backend. Para revisar las pantallas a ojo:
@@ -208,7 +211,7 @@ componentes: el sistema visual es propio y vive en `src/styles/tokens.css`.
 
 ```
 src/
-  pages/            una pantalla cada una: portada, traspaso, panel, sin sesión
+  pages/            una pantalla cada una: portada, traspaso, panel, historial, sin sesión
   components/       las piezas del panel y de la portada
   services/         lo que habla con el backend
   config/           las direcciones del backend y del campus
@@ -224,6 +227,13 @@ src/
   cifras.ts         los números y las duraciones, en palabras o en la forma corta de la lista
   niveles.ts        las listas únicas de niveles, estados y estados de captura
   filtrosDeLaDireccion.ts  los filtros de la lista, leídos y escritos en la dirección
+  controlesDelHistorial.ts el rango, la búsqueda y el curso del historial, en la dirección
+  vueltaAlHistorial.ts     cómo se vuelve al historial desde el detalle
+  enfoque.ts        si una fila está a la vista, y cómo llevarla al centro
+  estadoDeLaSesion.ts      cómo se dice el estado de una sesión
+  integridad.ts     qué dice «Integridad de los registros» con cada resultado
+  verificacionPropia.ts    la última verificación de este docente, en su navegador
+  descarga.ts       cómo se le da un archivo al navegador
   seguimiento.ts    hasta cuándo se sigue preguntando por una sesión cerrada
   secciones.ts      las secciones de la portada
   iconos.ts         los iconos, importados de a uno

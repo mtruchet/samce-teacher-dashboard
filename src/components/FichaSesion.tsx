@@ -5,6 +5,7 @@ import { fechaCorta, horaCorta } from "../eventos";
 import { BotonExportar } from "./BotonExportar";
 import { Transcurrido } from "./Transcurrido";
 import "./FichaSesion.css";
+import { sinInicio } from "../inicioDeLaSesion";
 
 /**
  * La ficha de la sesión: un renglón de la cabecera del detalle, debajo del nombre del alumno.
@@ -31,13 +32,17 @@ export function FichaSesion({ sesion, onVencida }: { sesion: SesionNumerada; onV
         <span className="detalle__dato cifra">Intento {sesion.intento} de {sesion.intentos}</span>
       ) : null}
       {/* Con la fecha (ronda 3): con varios parciales, «Empezó a las 09:11» no decía qué día. */}
-      <span className="detalle__dato">
-        Empezó el{" "}
-        <time className="cifra" dateTime={sesion.started_at}>
-          {fechaCorta(sesion.started_at)} a las {horaCorta(sesion.started_at)}
-        </time>
-      </span>
-      {sesion.status === "closed" && sesion.closed_at ? (
+      {sinInicio(sesion) ? (
+        <span className="detalle__dato">No se registró cuándo empezó</span>
+      ) : (
+        <span className="detalle__dato">
+          Empezó el{" "}
+          <time className="cifra" dateTime={sesion.started_at}>
+            {fechaCorta(sesion.started_at)} a las {horaCorta(sesion.started_at)}
+          </time>
+        </span>
+      )}
+      {sesion.status === "closed" && sesion.closed_at && !sinInicio(sesion) ? (
         <span className="detalle__dato">
           Duró <Transcurrido inicio={sesion.started_at} cierre={sesion.closed_at} />
         </span>

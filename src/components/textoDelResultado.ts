@@ -15,7 +15,12 @@ export function tituloDeLaExportacion(cuantas: number): string {
   return cuantas > 0 ? `Exportar ${cuantasSesiones(cuantas)}` : "Exportar";
 }
 
-/** Una evaluación con más sesiones de las que el backend lee: lo dicen la lista y el diálogo de exportar. */
+/** Una evaluación con más sesiones de las que el backend lee: lo dice la lista. */
 export function textoDelTope(total: number): string {
   return `Se muestran las ${enCifras(SESIONES_TOPE)} sesiones más recientes de ${enCifras(total)}.`;
+}
+
+/** Lo mismo en el diálogo de exportar, que habla del archivo: con un filtro, busca solo dentro de esas. */
+export function textoDelTopeExportado(total: number): string {
+  return `La evaluación tiene ${enCifras(total)} sesiones. El archivo sale solo de las ${enCifras(SESIONES_TOPE)} más recientes.`;
 }

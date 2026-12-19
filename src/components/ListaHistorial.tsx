@@ -6,6 +6,7 @@ import { nombreDeAlumno, type SesionDelHistorial } from "../services/sesionesSer
 import { IndicadorSesion } from "./IndicadorSesion";
 import "./ListaSesiones.css";
 import "./ListaHistorial.css";
+import { sinInicio } from "../inicioDeLaSesion";
 
 /**
  * Las sesiones del historial (HU07): finalizadas, de todas las evaluaciones del docente, de la que cerró último a la
@@ -69,14 +70,15 @@ export function ListaHistorial({ sesiones, onVer }: Props) {
                 </td>
                 <td className="tabla__evaluacion">
                   <span className="evaluacion__nombre">{s.quiz_name}</span>
-                  {s.course_name ? <span className="evaluacion__curso">{s.course_name}</span> : null}
+                  {/* El campus puede no mandar el nombre del curso: queda su número, para que la fila siempre diga de cuál es. */}
+                  <span className="evaluacion__curso">{s.course_name || `Curso ${s.course_id}`}</span>
                 </td>
                 <td className="tabla__analisis">
                   <IndicadorSesion sesion={s} />
                 </td>
                 <td className="tabla__der tabla__hora">
                   <span className="tabla__rotulo-angosto" aria-hidden="true">Empezó </span>
-                  <time className="cifra" dateTime={s.started_at}>{cuando(s.started_at)}</time>
+                  {sinInicio(s) ? "sin registrar" : <time className="cifra" dateTime={s.started_at}>{cuando(s.started_at)}</time>}
                 </td>
                 <td className="tabla__der tabla__fin">
                   <span className="tabla__rotulo-angosto" aria-hidden="true">Terminó </span>
@@ -88,8 +90,9 @@ export function ListaHistorial({ sesiones, onVer }: Props) {
                     type="button"
                     data-sesion={s.id}
                     onClick={() => onVer(s)}
-                    // Con la evaluación y la fecha: en una lista de botones, el mismo alumno aparece varias veces.
-                    aria-label={`Ver la sesión de ${nombreDeAlumno(s)}, ${s.quiz_name}, del ${fechaCorta(s.started_at)}`}
+                    // Con la evaluación, la fecha y la hora: en una lista de botones, el mismo alumno aparece varias veces, y
+                    // puede haber rendido dos veces la misma evaluación en un día.
+                    aria-label={`Ver la sesión de ${nombreDeAlumno(s)}, ${s.quiz_name}, del ${fechaCorta(s.started_at)} a las ${horaCorta(s.started_at)}`}
                   >
                     Ver
                   </button>
