@@ -30,7 +30,7 @@ export interface EstadoDeIntegridad {
 /**
  * El estado del sello de una sesión y su verificación. Al abrir el detalle trae la última verificación, sin consultar
  * la red. Mientras la sesión no está sellada vuelve a mirar cada minuto, así el docente que se queda en la pantalla la
- * ve sellarse.
+ * ve sellarse. Si ya terminó y el backend no dice desde cuándo se sella, no hay ningún sello que esperar y no insiste.
  *
  * Con el relevo, el backend da la sesión sellada como nunca verificada (AU77). Si este docente la verificó desde este
  * navegador, se muestra esa verificación, marcada como suya (AU81).
@@ -58,7 +58,8 @@ export function useIntegridad(sesion: SesionNumerada, onVencida: () => void): Es
         const recordada = modoDeLaRed() === "directo" ? null : conLaVerificacionPropia(examenId, id, v);
         setVerificacion(recordada ?? v);
         setPropia(recordada !== null);
-        sigue = v.result === "not_sealed_yet" || v.result === "pending";
+        sigue = v.result === "pending" ||
+          (v.result === "not_sealed_yet" && (status === "open" || v.seal_expected_from !== null));
       } catch (error) {
         if (corte.signal.aborted) return;
         if (error instanceof SesionVencida) {

@@ -20,7 +20,7 @@ import "./IntegridadRegistros.css";
  * lo entrega quien audita.
  */
 export function IntegridadRegistros({ sesionId, estado }: { sesionId: number; estado: EstadoDeIntegridad }) {
-  const { verificacion: v, propia, verificando, fallo, verificar } = estado;
+  const { verificacion: v, propia, resuelta, verificando, fallo, verificar } = estado;
   const [aviso, anunciar, silenciar] = useAnuncio();
   const lectura = v ? leerIntegridad(v) : null;
 
@@ -42,7 +42,12 @@ export function IntegridadRegistros({ sesionId, estado }: { sesionId: number; es
     <section className="lamina integridad" aria-labelledby="integridad-titulo">
       <h2 className="lamina__titulo" id="integridad-titulo">Integridad de los registros</h2>
       {!v || !lectura ? (
-        <p className="analisis__estado">No se pudo traer el estado del sello de esta sesión.</p>
+        // El detalle no espera más de ocho segundos: si la respuesta tarda más, todavía no es una falla.
+        resuelta ? (
+          <p className="analisis__estado">No se pudo traer el estado del sello de esta sesión.</p>
+        ) : (
+          <p className="analisis__estado" role="status">Cargando el estado del sello…</p>
+        )
       ) : (
         <>
           <div className="integridad__resultado" aria-busy={verificando || undefined}>

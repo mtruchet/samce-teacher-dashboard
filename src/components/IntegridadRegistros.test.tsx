@@ -148,7 +148,7 @@ describe("Integridad de los registros (HU09)", () => {
   });
 
   it("mientras no está sellada vuelve a mirar cada minuto, y después no", async () => {
-    const { traer } = await montar({ result: "not_sealed_yet" });
+    const { traer } = await montar({ result: "not_sealed_yet", seal_expected_from: "2026-12-13T22:15:00Z" });
     traer.mockResolvedValueOnce(verificacion({ result: "pending" })).mockResolvedValue(verificacion());
     await esperar(CADENCIA_DEL_SELLO_MS);
     expect(screen.getByText("Sellado en curso")).toBeInTheDocument();
@@ -156,6 +156,29 @@ describe("Integridad de los registros (HU09)", () => {
     expect(boton()).toBeInTheDocument();
     await esperar(5 * CADENCIA_DEL_SELLO_MS);
     expect(traer).toHaveBeenCalledTimes(3);
+  });
+
+  it("si terminó y el backend no dice desde cuándo se sella, no insiste; con la sesión en curso, sí", async () => {
+    const sinSello = { result: "not_sealed_yet", seal_expected_from: null } as const;
+    const { traer, unmount } = await montar(sinSello);
+    await esperar(3 * CADENCIA_DEL_SELLO_MS);
+    expect(traer).toHaveBeenCalledTimes(1);
+    unmount();
+    await montar(sinSello, { sesion: sesionNumerada() });
+    await esperar(CADENCIA_DEL_SELLO_MS);
+    expect(traer).toHaveBeenCalledTimes(3);
+  });
+
+  it("mientras la respuesta no llega dice que está cargando, no que falló", async () => {
+    let contestar: (v: servicio.Verificacion) => void = () => {};
+    vi.spyOn(servicio, "traerVerificacion").mockReturnValue(new Promise((r) => (contestar = r)));
+    const { container } = render(<Apartado />);
+    await esperar(10_000);
+    expect(screen.getByText("Cargando el estado del sello…")).toBeInTheDocument();
+    expect(container).not.toHaveTextContent("No se pudo traer");
+    await act(async () => contestar(verificacion()));
+    expect(container).not.toHaveTextContent("Cargando");
+    expect(boton()).toBeInTheDocument();
   });
 
   it("si no se pudo traer lo dice, y con el ingreso vencido avisa", async () => {

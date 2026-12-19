@@ -70,7 +70,7 @@ export function leerIntegridad(v: Verificacion, ahora = Date.now()): LecturaDeIn
         icono: Reloj, frase: "Todavía sin sellar", sePuedeVerificar: false,
         bajadas: [
           "Los registros se sellan después de que termina el examen, a partir de los 15 minutos y cuando está su análisis.",
-          ...(desde === null ? [] : Date.parse(desde) > ahora ? [`Se sella desde las ${horaCorta(desde)}.`] : ["Se sella en los próximos minutos, cuando esté su análisis."]),
+          ...(desde === null ? [] : Date.parse(desde) > ahora ? [`Se sella desde las ${horaCorta(desde)}.`] : ["Se sella en cuanto esté el análisis de la sesión."]),
         ],
       };
     }
@@ -85,7 +85,10 @@ export function leerIntegridad(v: Verificacion, ahora = Date.now()): LecturaDeIn
  */
 export function detallesDeIntegridad(v: Verificacion, propia = false): string[] {
   const lineas: string[] = [];
-  if (v.verified_at) {
+  // Si la red no contestó no se verificó nada: la fecha es la del intento.
+  if (v.verified_at && v.result === "unavailable") {
+    lineas.push(propia ? `Lo intentaste vos ${cuando(v.verified_at)}, desde este navegador.` : `Último intento: ${cuando(v.verified_at)}.`);
+  } else if (v.verified_at) {
     lineas.push(propia ? `Lo verificaste vos ${cuando(v.verified_at)}, desde este navegador.` : `Verificado ${cuando(v.verified_at)}.`);
   }
   if (v.published_at) {
