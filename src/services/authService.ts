@@ -65,8 +65,15 @@ interface MoodleVerifyResponse {
 
 /** Una dirección https. Con `local`, también la de un campus en la propia computadora, que va sin cifrar. */
 function esDireccion(valor: unknown, local: boolean): valor is string {
-  if (typeof valor !== "string" || !URL.canParse(valor)) return false;
-  const { protocol, hostname } = new URL(valor);
+  if (typeof valor !== "string") return false;
+  let direccion: URL;
+  try {
+    // Sin URL.canParse: en un navegador que no la tiene (Chrome 119 y anteriores) la sesión entera se perdía.
+    direccion = new URL(valor);
+  } catch {
+    return false;
+  }
+  const { protocol, hostname } = direccion;
   return protocol === "https:" || (local && protocol === "http:" && (hostname === "localhost" || hostname === "127.0.0.1"));
 }
 

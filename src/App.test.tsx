@@ -179,7 +179,10 @@ describe("Enrutado y acceso", () => {
     await waitFor(() => {
       expect(screen.getByText(/No pudimos validar el acceso/i)).toBeInTheDocument();
     });
-    expect(screen.getByText(/vence a los pocos segundos/i)).toBeInTheDocument();
+    const motivo = screen.getByText(/vence a los pocos segundos/i);
+    expect(motivo).toHaveTextContent(/se borra de la dirección apenas se abre/);
+    // El backend no impide usar el enlace dos veces mientras dura: no se lo promete.
+    expect(motivo).not.toHaveTextContent(/una vez/);
     // El mensaje del backend no debe llegar a la pantalla del docente.
     expect(screen.queryByText(/status 401/i)).not.toBeInTheDocument();
   });

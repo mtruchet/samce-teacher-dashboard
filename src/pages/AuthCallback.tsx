@@ -15,14 +15,14 @@ type Estado = "validando" | "error";
  * navegador ni en una captura de pantalla.
  *
  * El estado de error importa más de lo que parece: es lo que ve un docente al
- * recargar la página, porque el token ya fue usado. La diferencia entre que
+ * recargar la página, porque el token ya no está en la dirección. La diferencia entre que
  * entienda qué hacer o que crea que el sistema se rompió está en ese texto.
  */
 export function AuthCallback() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const [estado, setEstado] = useState<Estado>("validando");
-  // El canje, no un «ya intenté». El token es de un solo uso, así que el pedido
+  // El canje, no un «ya intenté». El token se canjea una vez, así que el pedido
   // tiene que salir una sola vez aunque el efecto corra dos veces; pero el
   // resultado hay que volver a escucharlo en cada pasada. Con un booleano, en
   // desarrollo —donde React hace setup, cleanup y setup— la segunda pasada
@@ -87,8 +87,8 @@ export function AuthCallback() {
         <WarningCircle size={30} weight="duotone" className="traspaso__icono-error" aria-hidden="true" />
         <h1 className="traspaso__titulo">No pudimos validar el acceso</h1>
         <p className="traspaso__texto">
-          El enlace de ingreso vence a los pocos segundos y solo puede usarse una vez, así que
-          esto es lo esperable si recargaste la página o volviste atrás.
+          El enlace de ingreso vence a los pocos segundos y se borra de la dirección apenas se
+          abre, así que esto es lo esperable si recargaste la página o volviste atrás.
         </p>
         <p className="traspaso__texto">
           Volvé al campus y entrá de nuevo desde{" "}
