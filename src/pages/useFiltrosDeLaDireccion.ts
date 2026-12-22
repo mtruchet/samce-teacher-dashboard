@@ -59,7 +59,8 @@ export function useFiltrosDeLaDireccion() {
   const aplicarFiltros = useCallback(
     (parciales: Partial<FiltrosSesiones>) => {
       const soloBusqueda = Object.keys(parciales).length === 1 && "q" in parciales;
-      return navegar(parciales, soloBusqueda && vigentes.current.has("q"));
+      const conservaBusqueda = Boolean(parciales.q?.trim());
+      return navegar(parciales, soloBusqueda && conservaBusqueda && vigentes.current.has("q"));
     },
     [navegar]
   );

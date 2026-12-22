@@ -80,6 +80,24 @@ describe("ListaHistorial", () => {
     const nombres = screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"));
     expect(new Set(nombres).size).toBe(2);
   });
+
+  it("si no tiene inicio registrado, el aria-label del botón usa la hora de cierre", () => {
+    render(
+      <ListaHistorial
+        onVer={() => {}}
+        sesiones={[
+          sesionDelHistorial({
+            id: 10,
+            status: "closed",
+            started_at: "2026-11-10T13:40:00Z",
+            closed_at: "2026-11-10T13:40:00Z",
+          }),
+        ]}
+      />
+    );
+    const [conCierre] = screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"));
+    expect(conCierre).toBe("Ver la sesión de Ana Gómez, Primer Parcial, terminada el 10/11/2026 a las 10:40");
+  });
 });
 
 describe("con el navegador en otra zona horaria", () => {

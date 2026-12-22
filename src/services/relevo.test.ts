@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ingresar } from "../test/panel";
-import { DESCANSO_MS, despertarRelevo, modoDeLaRed, relevar } from "./relevo";
+import { DESCANSO_MS, despertarRelevo, modoDeLaRed, relevar, suscribirModoDeLaRed } from "./relevo";
 import { verificar } from "./sesionesService";
 
 const BFA = "https://tsaapi.bfa.ar/api/tsa/";
@@ -97,6 +97,37 @@ describe("el relevo de la red de sellado", () => {
     simular([{ status: 404, pedido: { error: "the backend does not need a relay" } }]);
     await relevar(new AbortController().signal);
     expect(modoDeLaRed()).toBe("directo");
+  });
+
+  it("suscribirModoDeLaRed avisa solo al cambiar y deja de avisar al desuscribirse", async () => {
+    // Asegurar un estado inicial conocido antes de suscribir.
+    simular([{ status: 404, pedido: { error: "the backend does not need a relay" } }]);
+    await relevar(new AbortController().signal);
+    expect(modoDeLaRed()).toBe("directo");
+
+    const avisos = vi.fn();
+    const dejar = suscribirModoDeLaRed(avisos);
+
+    // Mismo estado: no notifica.
+    simular([{ status: 404, pedido: { error: "the backend does not need a relay" } }]);
+    await relevar(new AbortController().signal);
+    expect(avisos).toHaveBeenCalledTimes(0);
+
+    // Cambia a relevo: notifica.
+    simular([{ status: 204 }]);
+    const c1 = new AbortController();
+    void relevar(c1.signal);
+    await andar();
+    expect(modoDeLaRed()).toBe("relevo");
+    expect(avisos).toHaveBeenCalledTimes(1);
+    c1.abort();
+
+    // Se desuscribe: ya no notifica aunque cambie de nuevo.
+    dejar();
+    simular([{ status: 404, pedido: { error: "the backend does not need a relay" } }]);
+    await relevar(new AbortController().signal);
+    expect(modoDeLaRed()).toBe("directo");
+    expect(avisos).toHaveBeenCalledTimes(1);
   });
 
   it("sin ingreso no pregunta nada", async () => {

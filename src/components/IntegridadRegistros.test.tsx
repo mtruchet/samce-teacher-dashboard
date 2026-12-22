@@ -210,6 +210,25 @@ describe("quién le pregunta a la red", () => {
     await montar();
     expect(screen.queryAllByText(QUIEN_PREGUNTA)).toHaveLength(avisa ? 1 : 0);
   });
+
+  it("actualiza el aviso reactivamente cuando el modo pasa de desconocido a relevo", async () => {
+    let modoActual: relevo.ModoDeLaRed = "desconocido";
+    const oyentes = new Set<() => void>();
+    vi.spyOn(relevo, "modoDeLaRed").mockImplementation(() => modoActual);
+    vi.spyOn(relevo, "suscribirModoDeLaRed").mockImplementation((fn) => {
+      oyentes.add(fn);
+      return () => { oyentes.delete(fn); };
+    });
+
+    await montar();
+    expect(screen.queryByText(QUIEN_PREGUNTA)).toBeNull();
+
+    await act(async () => {
+      modoActual = "relevo";
+      for (const fn of oyentes) fn();
+    });
+    expect(screen.getByText(QUIEN_PREGUNTA)).toBeInTheDocument();
+  });
 });
 
 describe("la última verificación de este docente, con el relevo (HU09, criterio 9, AU81)", () => {

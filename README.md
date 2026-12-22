@@ -231,6 +231,7 @@ src/
   vueltaAlHistorial.ts     cómo se vuelve al historial desde el detalle
   enfoque.ts        si una fila está a la vista, y cómo llevarla al centro
   estadoDeLaSesion.ts      cómo se dice el estado de una sesión
+  inicioDeLaSesion.ts      detecta si una sesión se creó sin aviso de inicio
   integridad.ts     qué dice «Integridad de los registros» con cada resultado
   verificacionPropia.ts    la última verificación de este docente, en su navegador
   descarga.ts       cómo se le da un archivo al navegador
