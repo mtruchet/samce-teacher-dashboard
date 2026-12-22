@@ -704,7 +704,7 @@ describe("AnalisisSesion", () => {
             origin: "event",
             level: "medium",
             explanation: EVENTO_453,
-            recorded_at: "2026-10-23T12:36:00.000Z",
+            recorded_at: "2026-10-24T12:36:00.000Z",
             carried_over: false,
           },
         ],
@@ -722,7 +722,9 @@ describe("AnalisisSesion", () => {
     );
     await esperar();
 
-    // Con sinInicio(sesion) true, inicio pasa undefined y HoraDelAnalisis incluye la fecha sin compararla con started_at.
-    expect(screen.getAllByText(/23\/10\/2026 09:36|23\/10 09:36|09:36/).length).toBeGreaterThanOrEqual(1);
+    // Con sinInicio(sesion) true, inicio pasa undefined y HoraDelAnalisis no compara contra started_at ni antepone "del 24/10".
+    const horas = [...document.querySelectorAll(".paso__hora, .historial__hora")].map((el) => el.textContent);
+    expect(horas).toEqual(["Análisis de las 09:36", "Análisis de las 09:36"]);
+    expect(screen.queryByText(/24\/10/)).toBeNull();
   });
 });
