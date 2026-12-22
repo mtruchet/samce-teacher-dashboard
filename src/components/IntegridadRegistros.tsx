@@ -1,8 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { descargar } from "../descarga";
 import { ArrowSquareOut } from "../iconos";
 import { ALCANCE, detallesDeIntegridad, leerIntegridad, QUIEN_PREGUNTA } from "../integridad";
-import { modoDeLaRed } from "../services/relevo";
+import { modoDeLaRed, suscribirModoDeLaRed } from "../services/relevo";
 import { DemasiadosPedidos } from "../services/sesionesService";
 import { AnuncioVivo } from "./AnuncioVivo";
 import { textoDeEspera } from "./textoDeEspera";
@@ -21,6 +21,7 @@ import "./IntegridadRegistros.css";
  */
 export function IntegridadRegistros({ sesionId, estado }: { sesionId: number; estado: EstadoDeIntegridad }) {
   const { verificacion: v, propia, resuelta, verificando, fallo, verificar } = estado;
+  const modo = useSyncExternalStore(suscribirModoDeLaRed, modoDeLaRed, modoDeLaRed);
   const [aviso, anunciar, silenciar] = useAnuncio();
   const lectura = v ? leerIntegridad(v) : null;
 
@@ -77,7 +78,7 @@ export function IntegridadRegistros({ sesionId, estado }: { sesionId: number; es
           {lectura.sePuedeVerificar ? (
             <div className="integridad__comprobar">
               <p className="integridad__alcance">{ALCANCE}</p>
-              {modoDeLaRed() === "relevo" ? <p className="integridad__alcance">{QUIEN_PREGUNTA}</p> : null}
+              {modo === "relevo" || propia ? <p className="integridad__alcance">{QUIEN_PREGUNTA}</p> : null}
               <div className="integridad__acciones">
                 {v.receipt ? (
                   <button type="button" className="boton-texto" onClick={() => descargarComprobante(`sesion-${sesionId}.rd`, v.receipt!)}>
