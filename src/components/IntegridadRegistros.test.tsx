@@ -5,6 +5,7 @@ import * as servicio from "../services/sesionesService";
 import { QUIEN_PREGUNTA } from "../integridad";
 import { esperar, sesionNumerada, verificacion } from "../test/fabricas";
 import { expectLenguajeLlano } from "../test/lenguaje";
+import { recordarVerificacion } from "../verificacionPropia";
 import { IntegridadRegistros } from "./IntegridadRegistros";
 import { CADENCIA_DEL_SELLO_MS, useIntegridad } from "./useIntegridad";
 
@@ -228,6 +229,22 @@ describe("quién le pregunta a la red", () => {
       for (const fn of oyentes) fn();
     });
     expect(screen.getByText(QUIEN_PREGUNTA)).toBeInTheDocument();
+  });
+
+  it("con la conexión «desconocido» también avisa si muestra una verificación propia recordada", async () => {
+    sessionStorage.setItem("samce_session", JSON.stringify({
+      token: "t", username: "docente.demo", displayName: "Docente de Prueba", role: "docente", courseId: 2, courseName: "Sistemas de Información II",
+    }));
+    try {
+      recordarVerificacion(3, 7, verificacion({ result: "intact", verified_at: "2026-12-15T22:52:00.000Z", published_at: "2026-12-15T21:10:00.000Z" }));
+      vi.spyOn(relevo, "modoDeLaRed").mockReturnValue("desconocido");
+      await montar();
+      expect(screen.getByText(/^Lo verificaste vos el /)).toBeInTheDocument();
+      expect(screen.getByText(QUIEN_PREGUNTA)).toBeInTheDocument();
+    } finally {
+      sessionStorage.clear();
+      localStorage.clear();
+    }
   });
 });
 
