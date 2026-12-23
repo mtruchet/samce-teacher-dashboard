@@ -369,13 +369,10 @@ describe("la última verificación de este docente, con el relevo (HU09, criteri
   it("con la conexión directa, un «Alterado» que verificó otro tampoco lo tapa una caída de la red", async () => {
     vi.spyOn(relevo, "modoDeLaRed").mockReturnValue("directo");
     const { container, traer } = await montar();
-    // Como el backend: guarda cada verificación, también la que no llegó a la red, y devuelve la última.
-    let guardada = verificacion({ result: "altered", reason: "registros_cambiados", verified_at: "2026-12-15T22:52:00.000Z" });
+    // Como el backend: el intento sin red no reemplaza lo último que la red llegó a contestar.
+    const guardada = verificacion({ result: "altered", reason: "registros_cambiados", verified_at: "2026-12-15T22:52:00.000Z" });
     traer.mockImplementation(async () => guardada);
-    vi.spyOn(servicio, "verificar").mockImplementation(async () => {
-      guardada = verificacion({ result: "unavailable", verified_at: "2026-12-16T10:00:00.000Z" });
-      return guardada;
-    });
+    vi.spyOn(servicio, "verificar").mockResolvedValue(verificacion({ result: "unavailable", verified_at: "2026-12-16T10:00:00.000Z" }));
     for (let intento = 0; intento < 2; intento++) {
       fireEvent.click(boton()!);
       await esperar();

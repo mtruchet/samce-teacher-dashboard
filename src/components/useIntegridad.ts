@@ -95,8 +95,8 @@ export function useIntegridad(sesion: SesionNumerada, onVencida: () => void): Es
     setVerificando(true);
     setFallo(null);
     setSinRed(false);
-    // Con la conexión directa, lo que verificó otro solo se sabe preguntando antes: el backend guarda también el intento
-    // que no llega a la red, y después devuelve ese.
+    // Con la conexión directa, el intento que no llega a la red devuelve solo eso. Lo que la red contestó antes, también
+    // a otro docente, se pide aparte.
     const pedido = modoDeLaRed() === "directo"
       ? traerVerificacion(examenId, id, corte.signal).catch(() => null)
         .then(async (previa) => ({ v: await pedirVerificacion(examenId, id, corte.signal), previa }))
