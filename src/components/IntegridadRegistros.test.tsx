@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as relevo from "../services/relevo";
 import * as servicio from "../services/sesionesService";
@@ -103,6 +103,36 @@ describe("Integridad de los registros (HU09)", () => {
     expect(container.querySelector(".analisis__aviso")).toHaveTextContent(texto);
     expect(screen.getByText("Íntegro")).toBeInTheDocument();
     expectLenguajeLlano(container);
+  });
+
+  it.each(["relevo", "directo"] as const)("con la conexión «%s», una caída de la red no tapa un «Alterado» del mismo sello, y lo dice", async (modo) => {
+    vi.spyOn(relevo, "modoDeLaRed").mockReturnValue(modo);
+    const { container } = await montar({ result: "altered", reason: "registros_cambiados", verified_at: PUBLICADA.verified_at, published_at: PUBLICADA.published_at });
+    const pedir = vi.spyOn(servicio, "verificar").mockResolvedValue(verificacion({ result: "unavailable", verified_at: "2026-12-16T10:00:00.000Z" }));
+    fireEvent.click(boton()!);
+    await esperar();
+    const texto = "En este intento no se pudo consultar la red. Se sigue mostrando «Alterado», de una verificación anterior. Probá más tarde.";
+    expect(screen.getByText("Alterado")).toBeInTheDocument();
+    expect(container.querySelector(".analisis__aviso")).toHaveTextContent(texto);
+    expect(anuncio()).toBe(texto);
+    expect(boton()).toHaveTextContent("Reintentar");
+    expectLenguajeLlano(container);
+
+    // Lo que la red sí contesta reemplaza.
+    pedir.mockResolvedValue(verificacion({ result: "intact", ...PUBLICADA }));
+    fireEvent.click(boton()!);
+    await esperar();
+    expect(screen.getByText("Íntegro")).toBeInTheDocument();
+    expect(container.querySelector(".analisis__aviso")).toBeNull();
+    expect(boton()).toHaveTextContent("Verificar");
+  });
+
+  it("si la red no contesta por otro sello, el «Alterado» anterior no se sostiene", async () => {
+    await montar({ result: "altered", reason: "registros_cambiados", ...PUBLICADA });
+    vi.spyOn(servicio, "verificar").mockResolvedValue(verificacion({ result: "unavailable", digest: "otra" }));
+    fireEvent.click(boton()!);
+    await esperar();
+    expect(screen.getByText("No se pudo consultar la red")).toBeInTheDocument();
   });
 
   it("«Alterado» no usa nada de los niveles de riesgo", async () => {
@@ -291,6 +321,31 @@ describe("la última verificación de este docente, con el relevo (HU09, criteri
     vi.spyOn(servicio, "verificar").mockResolvedValue(verificacion(VERIFICADA));
     fireEvent.click(boton()!);
     await esperar();
+    expect(screen.getByText(/^Lo verificaste vos el /)).toBeInTheDocument();
+  });
+
+  it("una caída de la red después de un «Alterado» no lo borra de lo recordado", async () => {
+    vi.spyOn(relevo, "modoDeLaRed").mockReturnValue("relevo");
+    await montar();
+    const pedir = vi.spyOn(servicio, "verificar").mockResolvedValue(verificacion({ ...VERIFICADA, result: "altered" }));
+    fireEvent.click(boton()!);
+    await esperar();
+    pedir.mockResolvedValue(verificacion({ result: "unavailable", verified_at: "2026-12-16T10:00:00.000Z" }));
+    fireEvent.click(boton()!);
+    await esperar();
+    cleanup();
+    await montar();
+    expect(screen.getByText("Alterado")).toBeInTheDocument();
+  });
+
+  it("si otra pestaña verificó «Alterado», el intento sin red de esta lo muestra", async () => {
+    vi.spyOn(relevo, "modoDeLaRed").mockReturnValue("relevo");
+    await montar();
+    recordarVerificacion(3, 7, verificacion({ ...VERIFICADA, result: "altered" }));
+    vi.spyOn(servicio, "verificar").mockResolvedValue(verificacion({ result: "unavailable", verified_at: "2026-12-16T10:00:00.000Z" }));
+    fireEvent.click(boton()!);
+    await esperar();
+    expect(screen.getByText("Alterado")).toBeInTheDocument();
     expect(screen.getByText(/^Lo verificaste vos el /)).toBeInTheDocument();
   });
 

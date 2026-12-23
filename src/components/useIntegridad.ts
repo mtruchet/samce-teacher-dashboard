@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   SesionVencida, traerVerificacion, verificar as pedirVerificacion, type SesionNumerada, type Verificacion,
 } from "../services/sesionesService";
+import { tapariaUnAlterado } from "../integridad";
 import { modoDeLaRed } from "../services/relevo";
 import { conLaVerificacionPropia, recordarVerificacion } from "../verificacionPropia";
 
@@ -24,6 +25,10 @@ export interface EstadoDeIntegridad {
    * resultado, no esto. Un DemasiadosPedidos dice que hay que esperar antes de volver a pedir.
    */
   fallo: Error | null;
+  /**
+   * Si el último intento no pudo consultar la red y por eso se sigue mostrando un «Alterado» anterior del mismo sello.
+   */
+  sinRed: boolean;
   verificar: () => void;
 }
 
@@ -42,9 +47,12 @@ export function useIntegridad(sesion: SesionNumerada, onVencida: () => void): Es
   const [resuelta, setResuelta] = useState(false);
   const [verificando, setVerificando] = useState(false);
   const [fallo, setFallo] = useState<Error | null>(null);
+  const [sinRed, setSinRed] = useState(false);
   const alVencer = useRef(onVencida);
+  const mostrada = useRef(verificacion);
   useEffect(() => {
     alVencer.current = onVencida;
+    mostrada.current = verificacion;
   });
 
   useEffect(() => {
@@ -86,11 +94,24 @@ export function useIntegridad(sesion: SesionNumerada, onVencida: () => void): Es
     enVuelo.current = corte;
     setVerificando(true);
     setFallo(null);
+    setSinRed(false);
     pedirVerificacion(examenId, id, corte.signal)
       .then((v) => {
         // Con la conexión directa el backend ya la guarda y la devuelve al volver: no hace falta recordarla.
         const conRelevo = modoDeLaRed() !== "directo";
         if (conRelevo) recordarVerificacion(examenId, id, v);
+        if (tapariaUnAlterado(v, mostrada.current)) {
+          setSinRed(true);
+          return;
+        }
+        // Otra pestaña pudo haber visto «Alterado» después de abrir esta.
+        const recordada = conRelevo ? conLaVerificacionPropia(examenId, id, { ...v, result: "" }) : null;
+        if (recordada && tapariaUnAlterado(v, recordada)) {
+          setVerificacion(recordada);
+          setPropia(true);
+          setSinRed(true);
+          return;
+        }
         setVerificacion(v);
         setPropia(conRelevo && v.verified_at !== null);
       }, (error: unknown) => {
@@ -104,5 +125,5 @@ export function useIntegridad(sesion: SesionNumerada, onVencida: () => void): Es
       });
   }, [examenId, id]);
 
-  return { verificacion, propia, resuelta, verificando, fallo, verificar };
+  return { verificacion, propia, resuelta, verificando, fallo, sinRed, verificar };
 }

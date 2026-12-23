@@ -78,6 +78,17 @@ export function leerIntegridad(v: Verificacion, ahora = Date.now()): LecturaDeIn
 }
 
 /**
+ * Si el resultado nuevo es una caída de la red y el anterior era «Alterado» del mismo sello. No haber podido consultar
+ * no desmiente lo que la red ya contestó: se sigue mostrando «Alterado», aclarando que este intento no la consultó.
+ */
+export function tapariaUnAlterado(nueva: Pick<Verificacion, "result" | "digest">, anterior: Pick<Verificacion, "result" | "digest"> | null): boolean {
+  return nueva.result === "unavailable" && anterior?.result === "altered" && anterior.digest === nueva.digest;
+}
+
+export const SIN_RED_TRAS_ALTERADO =
+  "En este intento no se pudo consultar la red. Se sigue mostrando «Alterado», de una verificación anterior. Probá más tarde.";
+
+/**
  * Los renglones chicos de una verificación: cuándo se hizo, cuándo se selló y qué conviene saber de ese sello.
  *
  * `propia`: es la que hizo este docente y la recuerda su navegador. Con el relevo, cada docente ve solo las suyas

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { descargar } from "../descarga";
 import { ArrowSquareOut } from "../iconos";
-import { ALCANCE, detallesDeIntegridad, leerIntegridad, QUIEN_PREGUNTA } from "../integridad";
+import { ALCANCE, detallesDeIntegridad, leerIntegridad, QUIEN_PREGUNTA, SIN_RED_TRAS_ALTERADO } from "../integridad";
 import { modoDeLaRed, suscribirModoDeLaRed } from "../services/relevo";
 import { DemasiadosPedidos } from "../services/sesionesService";
 import { AnuncioVivo } from "./AnuncioVivo";
@@ -20,14 +20,14 @@ import "./IntegridadRegistros.css";
  * lo entrega quien audita.
  */
 export function IntegridadRegistros({ sesionId, estado }: { sesionId: number; estado: EstadoDeIntegridad }) {
-  const { verificacion: v, propia, resuelta, verificando, fallo, verificar } = estado;
+  const { verificacion: v, propia, resuelta, verificando, fallo, sinRed, verificar } = estado;
   const modo = useSyncExternalStore(suscribirModoDeLaRed, modoDeLaRed, modoDeLaRed);
   const [aviso, anunciar, silenciar] = useAnuncio();
   const lectura = v ? leerIntegridad(v) : null;
 
   // Se anuncia el resultado de haber apretado el botón, no el que ya estaba al entrar.
   const esperaba = useRef(false);
-  const textoDelFallo = fallo instanceof DemasiadosPedidos ? textoDeEspera(fallo) : fallo ? FALLO : "";
+  const textoDelFallo = fallo instanceof DemasiadosPedidos ? textoDeEspera(fallo) : fallo ? FALLO : sinRed ? SIN_RED_TRAS_ALTERADO : "";
   const texto = textoDelFallo || (lectura ? [`${lectura.frase}.`, ...lectura.bajadas].join(" ") : "");
   useEffect(() => {
     if (verificando) {
@@ -70,7 +70,7 @@ export function IntegridadRegistros({ sesionId, estado }: { sesionId: number; es
                 onClick={verificar}
                 aria-disabled={verificando || undefined}
               >
-                {verificando ? "Verificando…" : v.result === "unavailable" ? "Reintentar" : "Verificar"}
+                {verificando ? "Verificando…" : v.result === "unavailable" || sinRed ? "Reintentar" : "Verificar"}
               </button>
             ) : null}
           </div>

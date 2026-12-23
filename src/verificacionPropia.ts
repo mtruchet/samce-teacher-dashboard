@@ -1,3 +1,4 @@
+import { tapariaUnAlterado } from "./integridad";
 import { getStoredSession } from "./services/authService";
 import type { ResultadoDeVerificacion, Verificacion } from "./services/sesionesService";
 
@@ -33,10 +34,23 @@ function clave(examenId: number, sesionId: number): string | null {
   return docente ? `${PREFIJO}:${encodeURIComponent(docente)}:${examenId}:${sesionId}` : null;
 }
 
-/** Guarda la verificación que acaba de pedir el docente, si es una verificación de verdad. */
+function leer(k: string): Recordada | null {
+  try {
+    const r: unknown = JSON.parse(localStorage.getItem(k) ?? "null");
+    return esRecordada(r) ? r : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Guarda la verificación que acaba de pedir el docente, si es una verificación de verdad. Una caída de la red no pisa
+ * un «Alterado» guardado del mismo sello.
+ */
 export function recordarVerificacion(examenId: number, sesionId: number, v: Verificacion): void {
   const k = clave(examenId, sesionId);
   if (!k || !VERIFICADOS.includes(v.result) || !v.verified_at || !v.digest) return;
+  if (tapariaUnAlterado(v, leer(k))) return;
   const r: Recordada = {
     result: v.result, reason: v.reason, verified_at: v.verified_at, published_at: v.published_at,
     sealed_after_close: v.sealed_after_close, later_analyses: v.later_analyses, digest: v.digest,
@@ -62,13 +76,8 @@ function esRecordada(x: unknown): x is Recordada {
 export function conLaVerificacionPropia(examenId: number, sesionId: number, v: Verificacion): Verificacion | null {
   const k = clave(examenId, sesionId);
   if (!k || v.result !== "" || !v.digest) return null;
-  let r: unknown;
-  try {
-    r = JSON.parse(localStorage.getItem(k) ?? "null");
-  } catch {
-    return null;
-  }
-  if (!esRecordada(r) || r.digest !== v.digest) return null;
+  const r = leer(k);
+  if (!r || r.digest !== v.digest) return null;
   return {
     ...v, result: r.result, reason: r.reason, verified_at: r.verified_at, published_at: r.published_at,
     sealed_after_close: r.sealed_after_close, later_analyses: r.later_analyses,

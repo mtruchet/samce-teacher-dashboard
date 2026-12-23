@@ -352,6 +352,8 @@ En el panel publicado, cada docente ve solo las verificaciones que hizo él. Al 
 | «Sellado en curso» | *La huella de los registros ya está guardada. Falta que la confirme la Blockchain Federal Argentina.* |
 | «No se pudo consultar la red» | La red no respondió. *Probá más tarde. No quiere decir que los registros hayan cambiado.* El botón pasa a decir «Reintentar», y la fecha que aparece es la del último intento (*Último intento: el … a las ….* en local, o *Lo intentaste vos el … a las …, desde este navegador.* en el panel publicado). |
 
+Si una verificación anterior del mismo sello había dado «Alterado» y en un intento nuevo la red no responde, el recuadro sigue mostrando «Alterado», con las fechas de esa verificación, y aclara *En este intento no se pudo consultar la red. Se sigue mostrando «Alterado», de una verificación anterior. Probá más tarde.* El botón pasa a decir «Reintentar». Cuando la red vuelve a contestar, se muestra el resultado nuevo.
+
 «Alterado» no dice nada del alumno. Indica que los datos guardados en el sistema ya no son los que se sellaron. Si aparece, conviene consultarlo con quien administra SAMCE en la institución.
 
 ![Figura 15. Resultado «Íntegro» con la Fecha de la Verificación y la del Sello.](screenshots/15-intact-result.png)
