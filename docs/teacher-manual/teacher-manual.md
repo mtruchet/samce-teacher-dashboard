@@ -42,7 +42,7 @@ Para entrar desde un curso.
 
 Para ver todos los cursos juntos, el bloque «Navegación» del aula virtual tiene, dentro de «Área personal», la opción «Panel SAMCE (todos mis cursos)». Abre el panel con la lista de todos los cursos del docente, sin pasar antes por ninguno.
 
-Mientras el panel confirma el ingreso aparece *Verificando el acceso*. Si se recarga esa pantalla o se vuelve atrás, aparece *No pudimos validar el acceso*. Es lo esperable, porque el enlace de ingreso sirve una sola vez y vence al minuto. Alcanza con volver al aula virtual y entrar de nuevo.
+Mientras el panel confirma el ingreso aparece *Verificando el acceso*. Si se recarga esa pantalla o se vuelve atrás, aparece *No pudimos validar el acceso*. Es lo esperable, porque el enlace de ingreso vence al minuto y se borra de la dirección apenas se abre. Alcanza con volver al aula virtual y entrar de nuevo.
 
 ### Qué cursos se ven
 
@@ -66,6 +66,8 @@ Al pie de cada pantalla están «El proyecto», «Cómo funciona», con una expl
 ![Figura 2. Barra Superior con la Institución, «Todos mis cursos», «Historial» y «Salir».](screenshots/02-top-bar.png)
 
 ## 3. Seguir un examen en curso
+
+Todas las fechas y horas del panel, los cortes de día del historial y los archivos exportados se muestran siempre en hora de Argentina (UTC-3), sin importar la zona horaria configurada en la computadora del docente.
 
 ### Elegir el curso y el examen
 
@@ -109,8 +111,8 @@ Las sesiones se reparten en dos listas. «En curso» reúne a quienes están rin
 
 - «Alumno», con el nombre y el apellido tal como figuran en el campus. Si el campus no tiene el nombre del alumno, la fila dice «Alumno» seguido del número con que el aula virtual lo identifica, por ejemplo «Alumno 7001».
 - «Análisis», con el nivel de riesgo de la sesión y cuántas alertas tiene, o el estado del análisis si no tiene alertas (sección 4).
-- «Empezó», con la hora de inicio. Si fue otro día, lleva también la fecha.
-- «Transcurrido» en las sesiones en curso, o «Duración» en las finalizadas.
+- «Empezó», con la hora de inicio. Si fue otro día, lleva también la fecha. Si no llegó el aviso de inicio y la sesión se registró recién al terminar, dice «sin registrar».
+- «Transcurrido» en las sesiones en curso, o «Duración» en las finalizadas. Las sesiones sin aviso de inicio no llevan duración.
 - «Detalle», con el botón «Ver», que abre la sesión. Hacer clic en cualquier parte de la fila hace lo mismo.
 
 Debajo del nombre pueden aparecer tres marcas.
@@ -189,7 +191,7 @@ Al hacer clic en «Ver», se abre el detalle de la sesión. El título es el nom
 
 - El estado, «Rindiendo ahora», «Entregó» o «Sin entregar».
 - El número de intento, si hubo más de uno, por ejemplo «Intento 2 de 3».
-- Cuándo empezó, por ejemplo «Empezó el 16/12/2026 a las 09:48», y si entregó, cuánto duró, como «Duró 25 min».
+- Cuándo empezó, por ejemplo «Empezó el 16/12/2026 a las 09:48», y si entregó, cuánto duró, como «Duró 25 min». Si no se registró el aviso de inicio, dice *No se registró cuándo empezó* y no muestra la duración.
 - El botón «Exportar esta sesión» (sección 7).
 
 Si la captura quedó incompleta, un aviso arriba de todo explica qué no quedó registrado y por qué pudo pasar.
@@ -269,7 +271,7 @@ La tabla muestra primero los 50 eventos más recientes y lo dice, por ejemplo *S
 
 Debajo de los controles se lee cuántas sesiones se ven sobre el total, por ejemplo «50 de 146 sesiones». Si nada coincide, el panel dice *Ninguna sesión finalizada coincide. Probá con otras fechas o con otra búsqueda.* Si la fecha «Desde» es posterior a «Hasta», el panel avisa *La fecha «Desde» es posterior a «Hasta». Cambiá una de las dos.*
 
-**La lista.** El recuadro «Sesiones finalizadas» tiene las columnas «Alumno», «Evaluación», «Análisis», «Empezó», «Terminó» y «Detalle». Debajo del nombre se lee «Entregó» o «Sin entregar», y la evaluación va con el nombre de su curso. La columna «Análisis» y la marca de captura incompleta se leen igual que en la pantalla del examen. El historial muestra de a 50 sesiones, con «Ver más sesiones» para ver las siguientes.
+**La lista.** El recuadro «Sesiones finalizadas» tiene las columnas «Alumno», «Evaluación», «Análisis», «Empezó», «Terminó» y «Detalle». Debajo del nombre se lee «Entregó» o «Sin entregar», y la evaluación va con el nombre de su curso. Si no se registró el aviso de inicio, «Empezó» muestra «sin registrar». La columna «Análisis» y la marca de captura incompleta se leen igual que en la pantalla del examen. El historial muestra de a 50 sesiones, con «Ver más sesiones» para ver las siguientes.
 
 **El tope.** El historial considera hasta 1000 sesiones por rango. Si el rango tiene más, avisa *El rango tiene más de 1000 sesiones. Solo se consideran las 1000 más recientes. Acotá las fechas para incluir las anteriores.* La búsqueda también se hace dentro de esas 1000.
 
@@ -308,7 +310,7 @@ Al hacer clic, una ventana pregunta *¿En qué formato?* y ofrece dos opciones.
 - El nivel y la explicación de cada alerta.
 - El estado del análisis.
 
-El estado, los niveles y las alertas van con las mismas palabras del panel. La captura figura como «Completa» o «Incompleta», y una sesión con su análisis hecho figura como «Analizada». La duración, en cambio, va completa. Donde la lista dice «47 min», el archivo dice «47 minutos y 5 segundos», y donde dice «1 h 12 min», dice «una hora y 12 minutos». En el archivo del historial, el intento queda vacío.
+El estado, los niveles y las alertas van con las mismas palabras del panel. La captura figura como «Completa» o «Incompleta», y una sesión con su análisis hecho figura como «Analizada». La duración, en cambio, va completa. Donde la lista dice «47 min», el archivo dice «47 minutos y 5 segundos», y donde dice «1 h 12 min», dice «una hora y 12 minutos». Si una sesión no registró su aviso de inicio, las celdas «Inicio» y «Duración» quedan vacías. En el archivo del historial, el intento queda vacío.
 
 El nombre del archivo empieza con «samce» y sigue según de dónde se exportó.
 
@@ -348,7 +350,9 @@ En el panel publicado, cada docente ve solo las verificaciones que hizo él. Al 
 | «Alterado» | *Los registros guardados cambiaron después de que se sellaron.* o *La referencia guardada del sello no coincide con lo publicado.* En los dos casos el panel agrega *Habla de los datos guardados en el sistema, no de lo que hizo el alumno en el examen.* |
 | «Todavía sin sellar» | La sesión sigue en curso, terminó hace menos de 15 minutos o espera su análisis. No hay nada que verificar todavía. Con la sesión terminada, el panel dice desde qué hora se sella, por ejemplo *Se sella desde las 21:07.*, o *Se sella en cuanto esté el análisis de la sesión.* si esa hora ya pasó. |
 | «Sellado en curso» | *La huella de los registros ya está guardada. Falta que la confirme la Blockchain Federal Argentina.* |
-| «No se pudo consultar la red» | La red no respondió. *Probá más tarde. No quiere decir que los registros hayan cambiado.* El botón pasa a decir «Reintentar», y la fecha que aparece es la del último intento. |
+| «No se pudo consultar la red» | La red no respondió. *Probá más tarde. No quiere decir que los registros hayan cambiado.* El botón pasa a decir «Reintentar», y la fecha que aparece es la del último intento (*Último intento: el … a las ….* o, en el panel publicado, *Lo intentaste vos el … a las …, desde este navegador.*). |
+
+Si una verificación anterior del mismo sello había dado «Alterado» y en un intento nuevo la red no responde, el recuadro sigue mostrando «Alterado», con las fechas de esa verificación, y aclara *En este intento no se pudo consultar la red. Se sigue mostrando «Alterado», de una verificación anterior. Probá más tarde.* El botón pasa a decir «Reintentar». Cuando la red vuelve a contestar, se muestra el resultado nuevo.
 
 «Alterado» no dice nada del alumno. Indica que los datos guardados en el sistema ya no son los que se sellaron. Si aparece, conviene consultarlo con quien administra SAMCE en la institución.
 
@@ -377,7 +381,7 @@ A veces aparece además alguna de estas líneas. Ninguna cambia el resultado. So
 
 ### El comprobante y la página de la red
 
-Debajo del resultado, el recuadro repite qué prueba el sello. En el panel publicado agrega *La consulta a la red la hace este navegador. Una comprobación que no dependa de él se hace en la página de la red, con el documento de la sesión.* Es para quien necesite una prueba independiente, por ejemplo en una auditoría.
+En el recuadro de una sesión sellada, tanto antes de verificar como debajo del resultado, se repite qué prueba el sello. En el panel publicado agrega *La consulta a la red la hace este navegador. Una comprobación que no dependa de él se hace en la página de la red, con el documento de la sesión.* Es para quien necesite una prueba independiente, por ejemplo en una auditoría.
 
 Después ofrece tres cosas.
 

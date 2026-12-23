@@ -92,7 +92,11 @@ export function ListaHistorial({ sesiones, onVer }: Props) {
                     onClick={() => onVer(s)}
                     // Con la evaluación, la fecha y la hora: en una lista de botones, el mismo alumno aparece varias veces, y
                     // puede haber rendido dos veces la misma evaluación en un día.
-                    aria-label={`Ver la sesión de ${nombreDeAlumno(s)}, ${s.quiz_name}, del ${fechaCorta(s.started_at)} a las ${horaCorta(s.started_at)}`}
+                    aria-label={
+                      sinInicio(s) && s.closed_at
+                        ? `Ver la sesión de ${nombreDeAlumno(s)}, ${s.quiz_name}, terminada el ${fechaCorta(s.closed_at)} a las ${horaCorta(s.closed_at)}`
+                        : `Ver la sesión de ${nombreDeAlumno(s)}, ${s.quiz_name}, del ${fechaCorta(s.started_at)} a las ${horaCorta(s.started_at)}`
+                    }
                   >
                     Ver
                   </button>

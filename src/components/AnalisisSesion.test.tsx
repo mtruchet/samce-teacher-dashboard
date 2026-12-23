@@ -694,4 +694,37 @@ describe("AnalisisSesion", () => {
     expect(alVencer).toHaveBeenCalledTimes(1);
     expect(traer).toHaveBeenCalledTimes(1);
   });
+
+  it("si la sesión no tiene inicio registrado, no compara la hora del análisis con started_at", async () => {
+    vi.spyOn(sesionesService, "traerAnalisis").mockResolvedValue(
+      analisis({
+        alerts: [alerta({ origin: "event", level: "medium", explanation: EVENTO_453 })],
+        alert_history: [
+          {
+            origin: "event",
+            level: "medium",
+            explanation: EVENTO_453,
+            recorded_at: "2026-10-24T12:36:00.000Z",
+            carried_over: false,
+          },
+        ],
+      })
+    );
+    render(
+      <AnalisisSesion
+        sesion={sesionNumerada({
+          status: "closed",
+          started_at: "2026-10-23T12:36:00.000Z",
+          closed_at: "2026-10-23T12:36:00.000Z",
+        })}
+        onVencida={nada}
+      />
+    );
+    await esperar();
+
+    // Con sinInicio(sesion) true, inicio pasa undefined y HoraDelAnalisis no compara contra started_at ni antepone "del 24/10".
+    const horas = [...document.querySelectorAll(".paso__hora, .historial__hora")].map((el) => el.textContent);
+    expect(horas).toEqual(["Análisis de las 09:36", "Análisis de las 09:36"]);
+    expect(screen.queryByText(/24\/10/)).toBeNull();
+  });
 });

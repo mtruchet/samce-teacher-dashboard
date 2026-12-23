@@ -126,6 +126,8 @@ for (const ancho of [390, 1280]) {
   test(`a ${ancho} px, al tabular hacia atrás el selector no queda debajo de la cabecera`, async ({ page }) => {
     await page.setViewportSize({ width: ancho, height: 844 });
     await page.goto("/");
+    // La portada la dibuja React después de la carga: sin esperarla, no hay opción que medir.
+    await expect(page.getByRole("radio", { name: "Universidades" })).toBeAttached();
     await page.evaluate(() => document.fonts.ready);
     // El rótulo, unos píxeles debajo del borde de arriba: donde lo tapa la cabecera fija.
     await page.evaluate(() => {
@@ -151,6 +153,8 @@ test.describe("con el dedo", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   test("las opciones de la portada miden 44 px de alto", async ({ page }) => {
     await page.goto("/");
+    // all() no espera: sin esto, con la portada todavía sin dibujar no se medía ninguna.
+    await expect(page.locator(".publico__opcion")).toHaveCount(2);
     for (const opcion of await page.locator(".publico__opcion").all()) {
       expect((await opcion.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }

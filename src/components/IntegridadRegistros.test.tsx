@@ -1,10 +1,11 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as relevo from "../services/relevo";
 import * as servicio from "../services/sesionesService";
 import { QUIEN_PREGUNTA } from "../integridad";
 import { esperar, sesionNumerada, verificacion } from "../test/fabricas";
 import { expectLenguajeLlano } from "../test/lenguaje";
+import { recordarVerificacion } from "../verificacionPropia";
 import { IntegridadRegistros } from "./IntegridadRegistros";
 import { CADENCIA_DEL_SELLO_MS, useIntegridad } from "./useIntegridad";
 
@@ -102,6 +103,36 @@ describe("Integridad de los registros (HU09)", () => {
     expect(container.querySelector(".analisis__aviso")).toHaveTextContent(texto);
     expect(screen.getByText("Íntegro")).toBeInTheDocument();
     expectLenguajeLlano(container);
+  });
+
+  it.each(["relevo", "directo"] as const)("con la conexión «%s», una caída de la red no tapa un «Alterado» del mismo sello, y lo dice", async (modo) => {
+    vi.spyOn(relevo, "modoDeLaRed").mockReturnValue(modo);
+    const { container } = await montar({ result: "altered", reason: "registros_cambiados", verified_at: PUBLICADA.verified_at, published_at: PUBLICADA.published_at });
+    const pedir = vi.spyOn(servicio, "verificar").mockResolvedValue(verificacion({ result: "unavailable", verified_at: "2026-12-16T10:00:00.000Z" }));
+    fireEvent.click(boton()!);
+    await esperar();
+    const texto = "En este intento no se pudo consultar la red. Se sigue mostrando «Alterado», de una verificación anterior. Probá más tarde.";
+    expect(screen.getByText("Alterado")).toBeInTheDocument();
+    expect(container.querySelector(".analisis__aviso")).toHaveTextContent(texto);
+    expect(anuncio()).toBe(texto);
+    expect(boton()).toHaveTextContent("Reintentar");
+    expectLenguajeLlano(container);
+
+    // Lo que la red sí contesta reemplaza.
+    pedir.mockResolvedValue(verificacion({ result: "intact", ...PUBLICADA }));
+    fireEvent.click(boton()!);
+    await esperar();
+    expect(screen.getByText("Íntegro")).toBeInTheDocument();
+    expect(container.querySelector(".analisis__aviso")).toBeNull();
+    expect(boton()).toHaveTextContent("Verificar");
+  });
+
+  it("si la red no contesta por otro sello, el «Alterado» anterior no se sostiene", async () => {
+    await montar({ result: "altered", reason: "registros_cambiados", ...PUBLICADA });
+    vi.spyOn(servicio, "verificar").mockResolvedValue(verificacion({ result: "unavailable", digest: "otra" }));
+    fireEvent.click(boton()!);
+    await esperar();
+    expect(screen.getByText("No se pudo consultar la red")).toBeInTheDocument();
   });
 
   it("«Alterado» no usa nada de los niveles de riesgo", async () => {
@@ -210,6 +241,41 @@ describe("quién le pregunta a la red", () => {
     await montar();
     expect(screen.queryAllByText(QUIEN_PREGUNTA)).toHaveLength(avisa ? 1 : 0);
   });
+
+  it("actualiza el aviso reactivamente cuando el modo pasa de desconocido a relevo", async () => {
+    let modoActual: relevo.ModoDeLaRed = "desconocido";
+    const oyentes = new Set<() => void>();
+    vi.spyOn(relevo, "modoDeLaRed").mockImplementation(() => modoActual);
+    vi.spyOn(relevo, "suscribirModoDeLaRed").mockImplementation((fn) => {
+      oyentes.add(fn);
+      return () => { oyentes.delete(fn); };
+    });
+
+    await montar();
+    expect(screen.queryByText(QUIEN_PREGUNTA)).toBeNull();
+
+    await act(async () => {
+      modoActual = "relevo";
+      for (const fn of oyentes) fn();
+    });
+    expect(screen.getByText(QUIEN_PREGUNTA)).toBeInTheDocument();
+  });
+
+  it("con la conexión «desconocido» también avisa si muestra una verificación propia recordada", async () => {
+    sessionStorage.setItem("samce_session", JSON.stringify({
+      token: "t", username: "docente.demo", displayName: "Docente de Prueba", role: "docente", courseId: 2, courseName: "Sistemas de Información II",
+    }));
+    try {
+      recordarVerificacion(3, 7, verificacion({ result: "intact", verified_at: "2026-12-15T22:52:00.000Z", published_at: "2026-12-15T21:10:00.000Z" }));
+      vi.spyOn(relevo, "modoDeLaRed").mockReturnValue("desconocido");
+      await montar();
+      expect(screen.getByText(/^Lo verificaste vos el /)).toBeInTheDocument();
+      expect(screen.getByText(QUIEN_PREGUNTA)).toBeInTheDocument();
+    } finally {
+      sessionStorage.clear();
+      localStorage.clear();
+    }
+  });
 });
 
 describe("la última verificación de este docente, con el relevo (HU09, criterio 9, AU81)", () => {
@@ -256,6 +322,64 @@ describe("la última verificación de este docente, con el relevo (HU09, criteri
     fireEvent.click(boton()!);
     await esperar();
     expect(screen.getByText(/^Lo verificaste vos el /)).toBeInTheDocument();
+  });
+
+  it("una caída de la red después de un «Alterado» no lo borra de lo recordado", async () => {
+    vi.spyOn(relevo, "modoDeLaRed").mockReturnValue("relevo");
+    await montar();
+    const pedir = vi.spyOn(servicio, "verificar").mockResolvedValue(verificacion({ ...VERIFICADA, result: "altered" }));
+    fireEvent.click(boton()!);
+    await esperar();
+    pedir.mockResolvedValue(verificacion({ result: "unavailable", verified_at: "2026-12-16T10:00:00.000Z" }));
+    fireEvent.click(boton()!);
+    await esperar();
+    cleanup();
+    await montar();
+    expect(screen.getByText("Alterado")).toBeInTheDocument();
+  });
+
+  it("si otra pestaña verificó «Alterado», el intento sin red de esta lo muestra", async () => {
+    vi.spyOn(relevo, "modoDeLaRed").mockReturnValue("relevo");
+    await montar();
+    recordarVerificacion(3, 7, verificacion({ ...VERIFICADA, result: "altered" }));
+    vi.spyOn(servicio, "verificar").mockResolvedValue(verificacion({ result: "unavailable", verified_at: "2026-12-16T10:00:00.000Z" }));
+    fireEvent.click(boton()!);
+    await esperar();
+    expect(screen.getByText("Alterado")).toBeInTheDocument();
+    expect(screen.getByText(/^Lo verificaste vos el /)).toBeInTheDocument();
+  });
+
+  it("si otra pestaña verificó «Íntegro» después, el intento sin red de esta no vuelve al «Alterado» viejo", async () => {
+    vi.spyOn(relevo, "modoDeLaRed").mockReturnValue("relevo");
+    await montar();
+    const pedir = vi.spyOn(servicio, "verificar").mockResolvedValue(verificacion({ ...VERIFICADA, result: "altered" }));
+    fireEvent.click(boton()!);
+    await esperar();
+    recordarVerificacion(3, 7, verificacion({ ...VERIFICADA, verified_at: "2026-12-16T09:00:00.000Z" }));
+    pedir.mockResolvedValue(verificacion({ result: "unavailable", verified_at: "2026-12-16T10:00:00.000Z" }));
+    fireEvent.click(boton()!);
+    await esperar();
+    expect(screen.getByText("No se pudo consultar la red")).toBeInTheDocument();
+    expect(screen.queryByText("Alterado")).toBeNull();
+    cleanup();
+    await montar();
+    expect(screen.queryByText("Alterado")).toBeNull();
+  });
+
+  it("con la conexión directa, un «Alterado» que verificó otro tampoco lo tapa una caída de la red", async () => {
+    vi.spyOn(relevo, "modoDeLaRed").mockReturnValue("directo");
+    const { container, traer } = await montar();
+    // Como el backend: el intento sin red no reemplaza lo último que la red llegó a contestar.
+    const guardada = verificacion({ result: "altered", reason: "registros_cambiados", verified_at: "2026-12-15T22:52:00.000Z" });
+    traer.mockImplementation(async () => guardada);
+    vi.spyOn(servicio, "verificar").mockResolvedValue(verificacion({ result: "unavailable", verified_at: "2026-12-16T10:00:00.000Z" }));
+    for (let intento = 0; intento < 2; intento++) {
+      fireEvent.click(boton()!);
+      await esperar();
+      expect(screen.getByText("Alterado")).toBeInTheDocument();
+      expect(container.querySelector(".analisis__aviso")).toHaveTextContent("Se sigue mostrando «Alterado»");
+      expect(screen.queryByText(/^Lo verificaste vos/)).toBeNull();
+    }
   });
 
   it("otro docente en el mismo navegador ve la sesión sin verificar", async () => {

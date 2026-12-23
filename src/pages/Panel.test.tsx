@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as sesionesService from "../services/sesionesService";
 import { esperar, evento, pagina, resumen, simularSesiones } from "../test/fabricas";
@@ -119,6 +119,38 @@ describe("El pulso del panel en el registro de un intento", () => {
     await esperar();
     expect(cuenta("Finalizadas")).toBe("120");
     expect(screen.getByRole("button", { name: /^Ver la sesión de Alumno 99\b/ })).toHaveFocus();
+  });
+
+  // F165: con la evaluación en vivo, una consulta periódica pedida antes del clic puede contestar después, con un
+  // alumno nuevo. Ese pedido ya no vale, así que no mueve las filas ni hace perder el foco que se está esperando.
+  it("una consulta periódica en vuelo al apretar «Ver más sesiones» no deja el foco sin mover", async () => {
+    const finalizadas = Array.from({ length: 70 }, (_, i) => ({
+      ...entregadaHaceRato(), id: 300 + i, moodle_attempt_id: 9300 + i, moodle_user_id: 500 + i, student_name: `Alumno ${i}`,
+    }));
+    const nuevo = { ...rindiendo, id: 900, moodle_attempt_id: 9900, moodle_user_id: 900, student_name: "Alumno nuevo" };
+    vi.mocked(sesionesService.traerExamenes).mockResolvedValue([{ ...EXAMEN, open_sessions: 1, closed_sessions: 70, abandoned_sessions: 0 }]);
+    const traer = vi.mocked(sesionesService.traerSesiones);
+    traer.mockImplementation(async (_id: number, limite = 50) => pagina([rindiendo, ...finalizadas].slice(0, limite), 71));
+    montar("/panel?examen=1");
+    await esperar();
+
+    let soltarPeriodica = () => {};
+    let soltarPagina = () => {};
+    traer.mockImplementationOnce(() => new Promise((r) => (soltarPeriodica = () => r(pagina([rindiendo, nuevo, ...finalizadas].slice(0, 50), 72)))));
+    await esperar(5_000);
+    traer.mockImplementationOnce(() => new Promise((r) => (soltarPagina = () => r(pagina([rindiendo, nuevo, ...finalizadas], 72)))));
+    const verMas = screen.getByRole("button", { name: "Ver más sesiones" });
+    verMas.focus();
+    fireEvent.click(verMas);
+    expect(traer).toHaveBeenLastCalledWith(1, 100, expect.anything(), expect.any(AbortSignal));
+    await act(async () => soltarPeriodica());
+    expect(screen.queryByRole("button", { name: /^Ver la sesión de Alumno nuevo\b/ })).toBeNull();
+    expect(verMas).toHaveFocus();
+    await act(async () => soltarPagina());
+    await esperar();
+
+    expect(screen.queryByRole("button", { name: "Ver más sesiones" })).toBeNull();
+    expect(document.activeElement).toHaveAttribute("data-sesion");
   });
 
   it("si se corta la lista de sesiones, eso se avisa antes que el registro quieto", async () => {

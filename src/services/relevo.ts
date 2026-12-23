@@ -62,9 +62,23 @@ async function esElDelBackend(r: Response): Promise<boolean> {
  */
 export type ModoDeLaRed = "desconocido" | "relevo" | "directo";
 let modo: ModoDeLaRed = "desconocido";
+const oyentesDelModo = new Set<() => void>();
+
+function fijarModo(nuevo: ModoDeLaRed): void {
+  if (modo === nuevo) return;
+  modo = nuevo;
+  for (const avisar of oyentesDelModo) avisar();
+}
 
 export function modoDeLaRed(): ModoDeLaRed {
   return modo;
+}
+
+export function suscribirModoDeLaRed(avisar: () => void): () => void {
+  oyentesDelModo.add(avisar);
+  return () => {
+    oyentesDelModo.delete(avisar);
+  };
 }
 
 /** Los relevos que están descansando, para despertarlos. */
@@ -155,12 +169,12 @@ export async function relevar(senal: AbortSignal): Promise<void> {
       // redespliegue, es una falla más: se espera y se vuelve a preguntar.
       if (r.status === 404) {
         if (await esElDelBackend(r)) {
-          modo = "directo";
+          fijarModo("directo");
           return;
         }
         throw new Error("el relevo respondió 404");
       }
-      if (r.status === 200 || r.status === 204) modo = "relevo";
+      if (r.status === 200 || r.status === 204) fijarModo("relevo");
       if (r.status === 200) {
         const pedido = (await r.json()) as Pedido;
         // Sin esperarlo: mientras viaja puede llegar otro, por ejemplo la verificación que el docente acaba de pedir.

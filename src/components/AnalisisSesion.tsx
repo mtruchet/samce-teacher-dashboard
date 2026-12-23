@@ -1,4 +1,5 @@
 import { horaCorta } from "../eventos";
+import { sinInicio } from "../inicioDeLaSesion";
 import { ordenarAlertas } from "../lenguajeAlerta";
 import type { SesionNumerada } from "../services/sesionesService";
 import { veredictoDe } from "../veredicto";
@@ -90,17 +91,22 @@ export function AnalisisSesionVista({ sesion, estado }: { sesion: SesionNumerada
           {/* HU05: cómo cambió el riesgo, el historial de las alertas y las métricas del cierre. Con un
               backend sin el historial, no se dibujan la evolución ni el historial. */}
           {analisis.alert_history ? (
-            <>
-              <EvolucionRiesgo
-                historial={analisis.alert_history}
-                alertas={alertas}
-                estado={analisis.state}
-                inicio={sesion.started_at}
-              />
-              {analisis.alert_history.length > 0 ? (
-                <HistorialAlertas historial={analisis.alert_history} alertas={alertas} inicio={sesion.started_at} />
-              ) : null}
-            </>
+            (() => {
+              const inicioReal = sinInicio(sesion) ? undefined : sesion.started_at;
+              return (
+                <>
+                  <EvolucionRiesgo
+                    historial={analisis.alert_history}
+                    alertas={alertas}
+                    estado={analisis.state}
+                    inicio={inicioReal}
+                  />
+                  {analisis.alert_history.length > 0 ? (
+                    <HistorialAlertas historial={analisis.alert_history} alertas={alertas} inicio={inicioReal} />
+                  ) : null}
+                </>
+              );
+            })()
           ) : null}
           {"metrics" in analisis ? (
             <MetricasSesion

@@ -42,6 +42,8 @@ for (const ancho of [1280, 390]) {
 
 test("los códigos de todos los eslabones se leen, también los de las puntas", async ({ page }) => {
   await page.goto("/");
+  // evaluateAll no espera: primero, los cinco eslabones dibujados.
+  await expect(page.locator(".bloque__huella")).toHaveCount(5);
   const codigos = await page.locator(".bloque__huella").evaluateAll((todos) =>
     todos.map((e) => {
       let opacidad = 1;

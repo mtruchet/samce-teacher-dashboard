@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   SesionVencida, traerVerificacion, verificar as pedirVerificacion, type SesionNumerada, type Verificacion,
 } from "../services/sesionesService";
+import { tapariaUnAlterado } from "../integridad";
 import { modoDeLaRed } from "../services/relevo";
 import { conLaVerificacionPropia, recordarVerificacion } from "../verificacionPropia";
 
@@ -24,6 +25,10 @@ export interface EstadoDeIntegridad {
    * resultado, no esto. Un DemasiadosPedidos dice que hay que esperar antes de volver a pedir.
    */
   fallo: Error | null;
+  /**
+   * Si el último intento no pudo consultar la red y por eso se sigue mostrando un «Alterado» anterior del mismo sello.
+   */
+  sinRed: boolean;
   verificar: () => void;
 }
 
@@ -42,9 +47,12 @@ export function useIntegridad(sesion: SesionNumerada, onVencida: () => void): Es
   const [resuelta, setResuelta] = useState(false);
   const [verificando, setVerificando] = useState(false);
   const [fallo, setFallo] = useState<Error | null>(null);
+  const [sinRed, setSinRed] = useState(false);
   const alVencer = useRef(onVencida);
+  const mostrada = useRef(verificacion);
   useEffect(() => {
     alVencer.current = onVencida;
+    mostrada.current = verificacion;
   });
 
   useEffect(() => {
@@ -86,11 +94,31 @@ export function useIntegridad(sesion: SesionNumerada, onVencida: () => void): Es
     enVuelo.current = corte;
     setVerificando(true);
     setFallo(null);
-    pedirVerificacion(examenId, id, corte.signal)
-      .then((v) => {
+    setSinRed(false);
+    // Con la conexión directa, el intento que no llega a la red devuelve solo eso. Lo que la red contestó antes, también
+    // a otro docente, se pide aparte.
+    const pedido = modoDeLaRed() === "directo"
+      ? traerVerificacion(examenId, id, corte.signal).catch(() => null)
+        .then(async (previa) => ({ v: await pedirVerificacion(examenId, id, corte.signal), previa }))
+      : pedirVerificacion(examenId, id, corte.signal).then((v) => ({ v, previa: null }));
+    pedido
+      .then(({ v, previa }) => {
         // Con la conexión directa el backend ya la guarda y la devuelve al volver: no hace falta recordarla.
         const conRelevo = modoDeLaRed() !== "directo";
+        // Lo último que se sabe de antes de este intento. Otra pestaña, u otro docente con la conexión directa, pudo
+        // haber verificado después de abrir esta: su resultado es el más reciente y gana sobre el que está en pantalla.
+        // Se lee antes de recordar este intento, que lo pisa.
+        const ajena = conRelevo
+          ? conLaVerificacionPropia(examenId, id, { ...v, result: "" })
+          : previa && previa.result !== "" && previa.result !== "unavailable" ? previa : null;
+        const base = ajena ?? mostrada.current;
         if (conRelevo) recordarVerificacion(examenId, id, v);
+        if (tapariaUnAlterado(v, base)) {
+          setVerificacion(base);
+          if (ajena) setPropia(conRelevo);
+          setSinRed(true);
+          return;
+        }
         setVerificacion(v);
         setPropia(conRelevo && v.verified_at !== null);
       }, (error: unknown) => {
@@ -104,5 +132,5 @@ export function useIntegridad(sesion: SesionNumerada, onVencida: () => void): Es
       });
   }, [examenId, id]);
 
-  return { verificacion, propia, resuelta, verificando, fallo, verificar };
+  return { verificacion, propia, resuelta, verificando, fallo, sinRed, verificar };
 }

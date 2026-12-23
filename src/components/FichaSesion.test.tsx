@@ -20,7 +20,12 @@ describe("FichaSesion", () => {
     expect(within(ficha).getByText("Entregó")).toBeInTheDocument();
     expect(ficha).toHaveTextContent("Intento 5 de 5");
     // Con la fecha: con varios parciales, la hora sola no decía qué día (ronda 3).
-    const dia = new Date("2026-11-03T12:11:33Z").toLocaleDateString("es-AR", { day: "numeric", month: "numeric", year: "numeric" });
+    const dia = new Date("2026-11-03T12:11:33Z").toLocaleDateString("es-AR", {
+      day: "numeric",
+      month: "numeric",
+      year: "numeric",
+      timeZone: "America/Argentina/Buenos_Aires",
+    });
     expect(dia).toMatch(/^\d{1,2}\/11\/2026$/);
     expect(ficha).toHaveTextContent(`Empezó el ${dia} a las ${horaCorta("2026-11-03T12:11:33Z")}`);
     // El estado, como una etiqueta.
