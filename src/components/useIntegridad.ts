@@ -95,20 +95,27 @@ export function useIntegridad(sesion: SesionNumerada, onVencida: () => void): Es
     setVerificando(true);
     setFallo(null);
     setSinRed(false);
-    pedirVerificacion(examenId, id, corte.signal)
-      .then((v) => {
+    // Con la conexión directa, lo que verificó otro solo se sabe preguntando antes: el backend guarda también el intento
+    // que no llega a la red, y después devuelve ese.
+    const pedido = modoDeLaRed() === "directo"
+      ? traerVerificacion(examenId, id, corte.signal).catch(() => null)
+        .then(async (previa) => ({ v: await pedirVerificacion(examenId, id, corte.signal), previa }))
+      : pedirVerificacion(examenId, id, corte.signal).then((v) => ({ v, previa: null }));
+    pedido
+      .then(({ v, previa }) => {
         // Con la conexión directa el backend ya la guarda y la devuelve al volver: no hace falta recordarla.
         const conRelevo = modoDeLaRed() !== "directo";
+        // Lo último que se sabe de antes de este intento. Otra pestaña, u otro docente con la conexión directa, pudo
+        // haber verificado después de abrir esta: su resultado es el más reciente y gana sobre el que está en pantalla.
+        // Se lee antes de recordar este intento, que lo pisa.
+        const ajena = conRelevo
+          ? conLaVerificacionPropia(examenId, id, { ...v, result: "" })
+          : previa && previa.result !== "" && previa.result !== "unavailable" ? previa : null;
+        const base = ajena ?? mostrada.current;
         if (conRelevo) recordarVerificacion(examenId, id, v);
-        if (tapariaUnAlterado(v, mostrada.current)) {
-          setSinRed(true);
-          return;
-        }
-        // Otra pestaña pudo haber visto «Alterado» después de abrir esta.
-        const recordada = conRelevo ? conLaVerificacionPropia(examenId, id, { ...v, result: "" }) : null;
-        if (recordada && tapariaUnAlterado(v, recordada)) {
-          setVerificacion(recordada);
-          setPropia(true);
+        if (tapariaUnAlterado(v, base)) {
+          setVerificacion(base);
+          if (ajena) setPropia(conRelevo);
           setSinRed(true);
           return;
         }

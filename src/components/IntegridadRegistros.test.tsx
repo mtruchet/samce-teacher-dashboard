@@ -349,6 +349,42 @@ describe("la última verificación de este docente, con el relevo (HU09, criteri
     expect(screen.getByText(/^Lo verificaste vos el /)).toBeInTheDocument();
   });
 
+  it("si otra pestaña verificó «Íntegro» después, el intento sin red de esta no vuelve al «Alterado» viejo", async () => {
+    vi.spyOn(relevo, "modoDeLaRed").mockReturnValue("relevo");
+    await montar();
+    const pedir = vi.spyOn(servicio, "verificar").mockResolvedValue(verificacion({ ...VERIFICADA, result: "altered" }));
+    fireEvent.click(boton()!);
+    await esperar();
+    recordarVerificacion(3, 7, verificacion({ ...VERIFICADA, verified_at: "2026-12-16T09:00:00.000Z" }));
+    pedir.mockResolvedValue(verificacion({ result: "unavailable", verified_at: "2026-12-16T10:00:00.000Z" }));
+    fireEvent.click(boton()!);
+    await esperar();
+    expect(screen.getByText("No se pudo consultar la red")).toBeInTheDocument();
+    expect(screen.queryByText("Alterado")).toBeNull();
+    cleanup();
+    await montar();
+    expect(screen.queryByText("Alterado")).toBeNull();
+  });
+
+  it("con la conexión directa, un «Alterado» que verificó otro tampoco lo tapa una caída de la red", async () => {
+    vi.spyOn(relevo, "modoDeLaRed").mockReturnValue("directo");
+    const { container, traer } = await montar();
+    // Como el backend: guarda cada verificación, también la que no llegó a la red, y devuelve la última.
+    let guardada = verificacion({ result: "altered", reason: "registros_cambiados", verified_at: "2026-12-15T22:52:00.000Z" });
+    traer.mockImplementation(async () => guardada);
+    vi.spyOn(servicio, "verificar").mockImplementation(async () => {
+      guardada = verificacion({ result: "unavailable", verified_at: "2026-12-16T10:00:00.000Z" });
+      return guardada;
+    });
+    for (let intento = 0; intento < 2; intento++) {
+      fireEvent.click(boton()!);
+      await esperar();
+      expect(screen.getByText("Alterado")).toBeInTheDocument();
+      expect(container.querySelector(".analisis__aviso")).toHaveTextContent("Se sigue mostrando «Alterado»");
+      expect(screen.queryByText(/^Lo verificaste vos/)).toBeNull();
+    }
+  });
+
   it("otro docente en el mismo navegador ve la sesión sin verificar", async () => {
     vi.spyOn(relevo, "modoDeLaRed").mockReturnValue("relevo");
     const { unmount } = await verificarYVolver();
