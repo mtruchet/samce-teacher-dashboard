@@ -179,7 +179,7 @@ describe("Enrutado y acceso", () => {
     await waitFor(() => {
       expect(screen.getByText(/No pudimos validar el acceso/i)).toBeInTheDocument();
     });
-    const motivo = screen.getByText(/vence a los pocos segundos/i);
+    const motivo = screen.getByText(/vence al minuto/i);
     expect(motivo).toHaveTextContent(/se borra de la dirección apenas se abre/);
     // El backend no impide usar el enlace dos veces mientras dura: no se lo promete.
     expect(motivo).not.toHaveTextContent(/una vez/);
@@ -462,7 +462,8 @@ describe("Enrutado y acceso", () => {
     render(<App />);
 
     expect(await screen.findByText(/Se muestran las 1\.000 sesiones más recientes de 1\.200/)).toBeInTheDocument();
-  });
+    // Dibuja mil filas: con toda la suite corriendo a la vez pasaba los cinco segundos.
+  }, 30_000);
 
   it("marca «Captura incompleta» en la lista de sesiones que no la tuvieron, y no en las que sí", async () => {
     guardarSesion();

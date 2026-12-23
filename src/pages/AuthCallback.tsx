@@ -87,7 +87,7 @@ export function AuthCallback() {
         <WarningCircle size={30} weight="duotone" className="traspaso__icono-error" aria-hidden="true" />
         <h1 className="traspaso__titulo">No pudimos validar el acceso</h1>
         <p className="traspaso__texto">
-          El enlace de ingreso vence a los pocos segundos y se borra de la dirección apenas se
+          El enlace de ingreso vence al minuto y se borra de la dirección apenas se
           abre, así que esto es lo esperable si recargaste la página o volviste atrás.
         </p>
         <p className="traspaso__texto">
